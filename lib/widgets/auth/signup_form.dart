@@ -1,0 +1,147 @@
+import 'package:flutter/material.dart';
+import './validators.dart';
+
+const Color primaryColor = Color(0xFF3E4C59); // New refined color
+
+class SignUpForm extends StatefulWidget {
+  @override
+  _SignUpFormState createState() => _SignUpFormState();
+}
+
+class _SignUpFormState extends State<SignUpForm> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
+  bool _agreedToPolicy = false;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    _confirmPasswordController.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!_agreedToPolicy) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('يجب الموافقة على الشروط والأحكام')),
+      );
+      return;
+    }
+
+    if (_formKey.currentState!.validate()) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تم التسجيل بنجاح')),
+      );
+    }
+  }
+
+  InputDecoration _inputDecoration(String label) {
+    return InputDecoration(
+      labelText: label,
+      floatingLabelBehavior: FloatingLabelBehavior.auto,
+      filled: true,
+      fillColor: Colors.white,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: Colors.grey.shade300),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: primaryColor, width: 2),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: Colors.red),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: Colors.red),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Form(
+      key: _formKey,
+      child: Column(
+        children: [
+          TextFormField(
+            controller: _nameController,
+            textAlign: TextAlign.right,
+            decoration: _inputDecoration('الاسم '),
+            validator: validateName,
+          ),
+          SizedBox(height: 16),
+          TextFormField(
+            controller: _emailController,
+            textAlign: TextAlign.right,
+            keyboardType: TextInputType.emailAddress,
+            decoration: _inputDecoration('البريد الإلكتروني'),
+            validator: validateEmail,
+          ),
+          SizedBox(height: 16),
+          TextFormField(
+            controller: _passwordController,
+            textAlign: TextAlign.right,
+            obscureText: true,
+            decoration: _inputDecoration('كلمة المرور'),
+            validator: validatePassword,
+          ),
+          SizedBox(height: 16),
+          TextFormField(
+            controller: _confirmPasswordController,
+            textAlign: TextAlign.right,
+            obscureText: true,
+            decoration: _inputDecoration('تأكيد كلمة المرور'),
+            validator: (value) =>
+                validateConfirmPassword(value, _passwordController.text),
+          ),
+          SizedBox(height: 16),
+          Row(
+            children: [
+              Checkbox(
+                value: _agreedToPolicy,
+                onChanged: (value) {
+                  setState(() => _agreedToPolicy = value ?? false);
+                },
+                activeColor: primaryColor,
+              ),
+              Expanded(
+                child: Text('أوافق على الشروط والأحكام'),
+              ),
+            ],
+          ),
+          SizedBox(height: 24),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: _agreedToPolicy ? _submit : null,
+              style: ElevatedButton.styleFrom(
+                backgroundColor:
+                    _agreedToPolicy ? primaryColor : Colors.grey.shade300,
+                padding: EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: Text(
+                'إنشاء حساب',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: _agreedToPolicy ? Colors.white : Colors.black54,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
