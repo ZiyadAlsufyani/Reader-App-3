@@ -1,6 +1,6 @@
 {
-    "name": "reader_app",
-    "short_name": "reader_app",
+    "name": "lab_forms",
+    "short_name": "lab_forms",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
