@@ -1,3 +1,4 @@
 {
-  "cmake.sourceDirectory": "/Users/meshal/Desktop/Reader-App/linux"
+  "cmake.sourceDirectory": "/Users/meshal/Desktop/Reader-App/linux",
+  "cmake.ignoreCMakeListsMissing": true
 }

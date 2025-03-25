@@ -28,6 +28,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               return OnboardingPage(
                 title: onboardingPages[index]['title']!,
                 subtitle: onboardingPages[index]['subtitle']!,
+                image: onboardingPages[index]['image'],
               );
             },
           ),
