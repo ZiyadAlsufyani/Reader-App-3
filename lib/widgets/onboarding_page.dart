@@ -6,6 +6,7 @@ class OnboardingPage extends StatelessWidget {
   final String? image;
 
   const OnboardingPage({
+    super.key,
     required this.title,
     required this.subtitle,
     this.image,
@@ -31,7 +32,7 @@ class OnboardingPage extends StatelessWidget {
           const SizedBox(height: 20),
           Card(
             elevation: 0,
-            color: Color(0xFFFAF9F6),
+            color: const Color(0xFFFAF9F6),
             child: Padding(
               padding:
                   const EdgeInsets.all(16.0), // Added padding inside the card

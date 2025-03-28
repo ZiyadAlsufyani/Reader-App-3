@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../widgets/auth/login_form.dart';
 
 class LoginScreen extends StatelessWidget {
+  const LoginScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -16,7 +18,7 @@ class LoginScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              const Text(
                 'مرحباً بعودتك!',
                 style: TextStyle(
                   fontSize: 28,
@@ -24,7 +26,7 @@ class LoginScreen extends StatelessWidget {
                   color: Color(0xFF3E4C59),
                 ),
               ),
-              SizedBox(height: 8),
+              const SizedBox(height: 8),
               // Text(
               //   'أدخل بريدك الإلكتروني وكلمة المرور لتسجيل الدخول.',
               //   style: TextStyle(fontSize: 16, color: Colors.grey[700]),

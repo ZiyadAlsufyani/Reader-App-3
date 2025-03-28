@@ -5,6 +5,7 @@ class OnboardingIndicator extends StatelessWidget {
   final int total;
 
   const OnboardingIndicator({
+    super.key,
     required this.currentIndex,
     required this.total,
   });
@@ -20,7 +21,8 @@ class OnboardingIndicator extends StatelessWidget {
           height: currentIndex == index ? 12 : 8,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: currentIndex == index ? Color(0xFF5E548E) : Colors.grey,
+            color:
+                currentIndex == index ? const Color(0xFF5E548E) : Colors.grey,
           ),
         ),
       ),

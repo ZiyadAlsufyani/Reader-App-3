@@ -4,8 +4,9 @@ String? validateName(String? value) {
 }
 
 String? validateEmail(String? value) {
-  if (value == null || value.trim().isEmpty)
+  if (value == null || value.trim().isEmpty) {
     return 'يرجى إدخال البريد الإلكتروني';
+  }
   final emailRegex = RegExp(r'^[^@]+@[^@]+\.[^@]+');
   if (!emailRegex.hasMatch(value)) return 'بريد إلكتروني غير صالح';
   return null;

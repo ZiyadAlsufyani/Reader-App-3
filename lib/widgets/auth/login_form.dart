@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import './validators.dart';
 
 class LoginForm extends StatefulWidget {
+  const LoginForm({super.key});
+
   @override
   _LoginFormState createState() => _LoginFormState();
 }
@@ -14,7 +16,7 @@ class _LoginFormState extends State<LoginForm> {
   void _submit() {
     if (_formKey.currentState!.validate()) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تم تسجيل الدخول بنجاح')),
+        const SnackBar(content: Text('تم تسجيل الدخول بنجاح')),
       );
     }
   }
@@ -32,7 +34,7 @@ class _LoginFormState extends State<LoginForm> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Color(0xFF3E4C59), width: 2),
+        borderSide: const BorderSide(color: Color(0xFF3E4C59), width: 2),
       ),
     );
   }
@@ -50,7 +52,7 @@ class _LoginFormState extends State<LoginForm> {
             decoration: _inputDecoration('البريد الإلكتروني'),
             validator: validateEmail,
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           TextFormField(
             controller: _passwordController,
             textAlign: TextAlign.right,
@@ -58,29 +60,29 @@ class _LoginFormState extends State<LoginForm> {
             decoration: _inputDecoration('كلمة المرور'),
             validator: validatePassword,
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(
               onPressed: () {
                 // TODO: Navigate to forgot password screen
               },
-              child: Text('نسيت كلمة المرور؟'),
+              child: const Text('نسيت كلمة المرور؟'),
             ),
           ),
-          SizedBox(height: 24),
+          const SizedBox(height: 24),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
               onPressed: _submit,
               style: ElevatedButton.styleFrom(
-                backgroundColor: Color(0xFF3E4C59),
-                padding: EdgeInsets.symmetric(vertical: 16),
+                backgroundColor: const Color(0xFF3E4C59),
+                padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: Text('تسجيل الدخول', style: TextStyle(fontSize: 16)),
+              child: const Text('تسجيل الدخول', style: TextStyle(fontSize: 16)),
             ),
           ),
         ],

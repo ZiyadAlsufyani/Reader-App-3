@@ -4,6 +4,8 @@ import './validators.dart';
 const Color primaryColor = Color(0xFF3E4C59); // New refined color
 
 class SignUpForm extends StatefulWidget {
+  const SignUpForm({super.key});
+
   @override
   _SignUpFormState createState() => _SignUpFormState();
 }
@@ -28,14 +30,14 @@ class _SignUpFormState extends State<SignUpForm> {
   void _submit() {
     if (!_agreedToPolicy) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('يجب الموافقة على الشروط والأحكام')),
+        const SnackBar(content: Text('يجب الموافقة على الشروط والأحكام')),
       );
       return;
     }
 
     if (_formKey.currentState!.validate()) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تم التسجيل بنجاح')),
+        const SnackBar(content: Text('تم التسجيل بنجاح')),
       );
     }
   }
@@ -53,15 +55,15 @@ class _SignUpFormState extends State<SignUpForm> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: primaryColor, width: 2),
+        borderSide: const BorderSide(color: primaryColor, width: 2),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.red),
+        borderSide: const BorderSide(color: Colors.red),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.red),
+        borderSide: const BorderSide(color: Colors.red),
       ),
     );
   }
@@ -78,7 +80,7 @@ class _SignUpFormState extends State<SignUpForm> {
             decoration: _inputDecoration('الاسم '),
             validator: validateName,
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           TextFormField(
             controller: _emailController,
             textAlign: TextAlign.right,
@@ -86,7 +88,7 @@ class _SignUpFormState extends State<SignUpForm> {
             decoration: _inputDecoration('البريد الإلكتروني'),
             validator: validateEmail,
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           TextFormField(
             controller: _passwordController,
             textAlign: TextAlign.right,
@@ -94,7 +96,7 @@ class _SignUpFormState extends State<SignUpForm> {
             decoration: _inputDecoration('كلمة المرور'),
             validator: validatePassword,
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           TextFormField(
             controller: _confirmPasswordController,
             textAlign: TextAlign.right,
@@ -103,7 +105,7 @@ class _SignUpFormState extends State<SignUpForm> {
             validator: (value) =>
                 validateConfirmPassword(value, _passwordController.text),
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           Row(
             children: [
               Checkbox(
@@ -113,12 +115,12 @@ class _SignUpFormState extends State<SignUpForm> {
                 },
                 activeColor: primaryColor,
               ),
-              Expanded(
+              const Expanded(
                 child: Text('أوافق على الشروط والأحكام'),
               ),
             ],
           ),
-          SizedBox(height: 24),
+          const SizedBox(height: 24),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
@@ -126,7 +128,7 @@ class _SignUpFormState extends State<SignUpForm> {
               style: ElevatedButton.styleFrom(
                 backgroundColor:
                     _agreedToPolicy ? primaryColor : Colors.grey.shade300,
-                padding: EdgeInsets.symmetric(vertical: 16),
+                padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
