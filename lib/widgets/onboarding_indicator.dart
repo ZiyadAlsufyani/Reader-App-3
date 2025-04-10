@@ -21,8 +21,12 @@ class OnboardingIndicator extends StatelessWidget {
           height: currentIndex == index ? 12 : 8,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
+<<<<<<< HEAD
             color:
                 currentIndex == index ? const Color(0xFF5E548E) : Colors.grey,
+=======
+            color: currentIndex == index ? Colors.black : Colors.white,
+>>>>>>> 7bc58c3 (some pages added)
           ),
         ),
       ),

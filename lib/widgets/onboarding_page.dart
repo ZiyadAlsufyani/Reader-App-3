@@ -26,11 +26,12 @@ class OnboardingPage extends StatelessWidget {
             style: const TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF5E548E), // Primary indigo
+              color: Color(0xFFFFFFFf), // Primary indigo
             ),
           ),
           const SizedBox(height: 20),
           Card(
+<<<<<<< HEAD
             elevation: 0,
             color: const Color(0xFFFAF9F6),
             child: Padding(
@@ -54,6 +55,16 @@ class OnboardingPage extends StatelessWidget {
                       fit: BoxFit.cover, // Adjust image fit
                     ),
                 ],
+=======
+            elevation: 23.4,
+            color: Color(0xFFe0ddcf),
+            child: Text(
+              subtitle,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 18,
+                color: Color(0xFF333333), // Comfortable reading dark gray
+>>>>>>> 7bc58c3 (some pages added)
               ),
             ),
           ),

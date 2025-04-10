@@ -6,7 +6,12 @@ class SignUpScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+<<<<<<< HEAD
     return const Scaffold(
+=======
+    return Scaffold(
+      backgroundColor: Color(0xFFE0DDCF),
+>>>>>>> 7bc58c3 (some pages added)
       body: Center(
         child: SingleChildScrollView(
           padding: EdgeInsets.all(24.0),
