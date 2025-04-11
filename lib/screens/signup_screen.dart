@@ -6,14 +6,14 @@ class SignUpScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return const Scaffold(
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
+          padding: EdgeInsets.all(24.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'سجل معنا!',
                 style: TextStyle(
                   fontSize: 30,
@@ -22,12 +22,12 @@ class SignUpScreen extends StatelessWidget {
                   height: 1.4,
                 ),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
               // Text(
               //   'دخل بياناتك',
               //   style: TextStyle(fontSize: 16, color: Colors.grey[700]),
               // ),
-              const SizedBox(height: 32),
+              SizedBox(height: 32),
               SignUpForm(),
             ],
           ),

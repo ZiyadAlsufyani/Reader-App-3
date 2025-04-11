@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:reader_app/screens/onboarding_screen.dart';
+import './screens/main_menu__screen.dart';
 import './core/theme/theme.dart';
 
 void main() {
@@ -16,6 +17,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: appTheme,
       home: const OnboardingScreen(),
+      // home: const MainMenuPage(),
       builder: (context, child) {
         return Directionality(
           textDirection: TextDirection.rtl,
