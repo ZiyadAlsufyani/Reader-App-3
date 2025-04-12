@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:reader_app/screens/signup_screen.dart';
 import 'package:reader_app/widgets/onboarding_indicator.dart';
+import '../core/constants/constants.dart';
 import '../data/onboarding_data.dart';
 import '../widgets/onboarding_page.dart';
 
@@ -48,20 +49,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor:
-                          Color(0xFF000000), // Background color of the button
+                      backgroundColor: Constants
+                          .primaryButtonColor, // Background color of the button
                     ),
                     onPressed: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (_) => SignUpScreen()),
+                        MaterialPageRoute(builder: (_) => const SignUpScreen()),
                       );
                     },
-                    child: Text(
+                    child: const Text(
                       'تخطي',
                       style: TextStyle(
                         fontSize: 16,
-                        color: Color(0xFF5E548E),
+                        color: Color(0xffffffff),
                       ),
                     ),
                   ),
@@ -77,8 +78,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     padding: EdgeInsets.symmetric(horizontal: 80, vertical: 20),
-                    backgroundColor:
-                        Color(0xFF000000), // Background color of the button
+                    backgroundColor: Constants
+                        .primaryButtonColor, // Background color of the button
                   ),
                   onPressed: () {
                     Navigator.push(
@@ -86,12 +87,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       MaterialPageRoute(builder: (_) => const SignUpScreen()),
                     );
                   },
-                  child: Text(
+                  child: const Text(
                     'ابدأ الآن',
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFFFFFFFFF),
+                      color: Color(0xfffffffff),
                     ),
                   ),
                 ),

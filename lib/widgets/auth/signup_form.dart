@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:reader_app/core/constants/constants.dart';
 import 'package:reader_app/screens/main_menu_screen.dart';
 import './validators.dart';
 
@@ -122,7 +123,7 @@ class _SignUpFormState extends State<SignUpForm> {
                 onChanged: (value) {
                   setState(() => _agreedToPolicy = value ?? false);
                 },
-                activeColor: primaryColor,
+                activeColor: Constants.primaryButtonColor,
               ),
               const Expanded(
                 child: Text('أوافق على الشروط والأحكام'),
@@ -142,8 +143,9 @@ class _SignUpFormState extends State<SignUpForm> {
                     }
                   : null,
               style: ElevatedButton.styleFrom(
-                backgroundColor:
-                    _agreedToPolicy ? primaryColor : Colors.grey.shade300,
+                backgroundColor: _agreedToPolicy
+                    ? Constants.primaryButtonColor
+                    : Colors.grey.shade300,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),

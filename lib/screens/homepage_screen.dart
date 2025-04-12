@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:reader_app/widgets/homppage/NavigationBar.dart';
+import 'package:reader_app/widgets/homepage/NavigationBar.dart';
 
 class HomepageScreen extends StatefulWidget {
   @override

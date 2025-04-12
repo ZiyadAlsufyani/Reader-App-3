@@ -70,7 +70,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       Container(
                         margin: const EdgeInsets.only(right: 16, top: 8),
                         child: Text(
-                          'ابحث عن كتاب ملّخص من مكتبتنا',
+                          'إبحث في محفوظات المكتبة',
                           style: TextStyle(
                             color: Constants.subtitleTextColor,
                             fontSize: 20,
@@ -87,13 +87,18 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: TextField(
                   controller: _searchController,
-                  onChanged: (query) {
+                  onChanged: (query) async {
+                    setState(() {
+                      _isLoading = true;
+                    });
+                    await Future.delayed(const Duration(seconds: 1));
                     setState(() {
                       filteredBooks = sampleBooks
                           .where((book) =>
                               book['title']!.contains(query) ||
                               book['author']!.contains(query))
                           .toList();
+                      _isLoading = false;
                     });
                   },
                   decoration: InputDecoration(

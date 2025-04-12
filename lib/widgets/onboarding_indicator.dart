@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/constants/constants.dart';
 
 class OnboardingIndicator extends StatelessWidget {
   final int currentIndex;
@@ -20,8 +21,11 @@ class OnboardingIndicator extends StatelessWidget {
           width: currentIndex == index ? 12 : 8,
           height: currentIndex == index ? 12 : 8,
           decoration: BoxDecoration(
+            border: Border.all(color: Constants.primaryButtonColor),
             shape: BoxShape.circle,
-            color: currentIndex == index ? Colors.black : Colors.white,
+            color: currentIndex == index
+                ? Constants.primaryButtonColor
+                : Colors.white,
           ),
         ),
       ),
