@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:reader_app/screens/main_menu_screen.dart';
 import './validators.dart';
 
 const Color primaryColor = Color(0xFF3E4C59); // New refined color
@@ -124,7 +125,14 @@ class _SignUpFormState extends State<SignUpForm> {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: _agreedToPolicy ? _submit : null,
+              onPressed: _agreedToPolicy
+                  ? () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const MainMenuPage()),
+                      );
+                    }
+                  : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor:
                     _agreedToPolicy ? primaryColor : Colors.grey.shade300,

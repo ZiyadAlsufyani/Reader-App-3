@@ -3,10 +3,10 @@ import '../constants/constants.dart';
 
 final ThemeData appTheme = ThemeData(
   fontFamily: 'Cairo',
-  scaffoldBackgroundColor: const Color(0xFFFAF9F6),
+  scaffoldBackgroundColor: Constants.backgroundColor,
   colorScheme: ColorScheme.fromSeed(
-    seedColor: primaryColor,
-    primary: primaryColor,
+    seedColor: Constants.primaryButtonColor,
+    primary: Constants.primaryButtonColor,
   ),
   inputDecorationTheme: InputDecorationTheme(
     filled: true,
@@ -18,11 +18,11 @@ final ThemeData appTheme = ThemeData(
     ),
   ),
   checkboxTheme: CheckboxThemeData(
-    fillColor: WidgetStateProperty.all(primaryColor),
+    fillColor: WidgetStateProperty.all(Constants.primaryButtonColor),
   ),
   elevatedButtonTheme: ElevatedButtonThemeData(
     style: ElevatedButton.styleFrom(
-      backgroundColor: primaryColor,
+      backgroundColor: Constants.primaryButtonColor,
       foregroundColor: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),

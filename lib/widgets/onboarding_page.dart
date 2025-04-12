@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/constants/constants.dart';
 
 class OnboardingPage extends StatelessWidget {
   final String title;
@@ -23,10 +24,10 @@ class OnboardingPage extends StatelessWidget {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF5E548E), // Primary indigo
+              color: Constants.mainTextColor, // Primary indigo
             ),
           ),
           const SizedBox(height: 20),
@@ -42,9 +43,10 @@ class OnboardingPage extends StatelessWidget {
                   Text(
                     subtitle,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
-                      color: Color(0xFF333333), // Comfortable reading dark gray
+                      color: Constants
+                          .subtitleTextColor, // Comfortable reading dark gray
                     ),
                   ),
                   const SizedBox(height: 10), // Add spacing before the image

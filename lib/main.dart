@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:reader_app/screens/onboarding_screen.dart';
-import './screens/main_menu__screen.dart';
+import './screens/main_menu_screen.dart';
 import './core/theme/theme.dart';
 
 void main() {
