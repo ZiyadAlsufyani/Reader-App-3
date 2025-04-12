@@ -34,18 +34,52 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               );
             },
           ),
-          Positioned(
-            bottom: 30,
-            left: 20,
-            right: 20,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                OnboardingIndicator(
-                  currentIndex: _currentPage,
-                  total: onboardingPages.length,
-                ),
-                TextButton(
+          if (_currentPage != onboardingPages.length - 1)
+            Positioned(
+              bottom: 30,
+              left: 20,
+              right: 20,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  OnboardingIndicator(
+                    currentIndex: _currentPage,
+                    total: onboardingPages.length,
+                  ),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor:
+                          Color(0xFF000000), // Background color of the button
+                    ),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => SignUpScreen()),
+                      );
+                    },
+                    child: Text(
+                      'تخطي',
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: Color(0xFF5E548E),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          if (_currentPage == onboardingPages.length - 1)
+            Positioned(
+              bottom: 30,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    padding: EdgeInsets.symmetric(horizontal: 80, vertical: 20),
+                    backgroundColor:
+                        Color(0xFF000000), // Background color of the button
+                  ),
                   onPressed: () {
                     Navigator.push(
                       context,
@@ -53,18 +87,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     );
                   },
                   child: Text(
-                    _currentPage == onboardingPages.length - 1
-                        ? 'ابدأ الآن'
-                        : 'تخطي',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      color: Color(0xFF5E548E),
+                    'ابدأ الآن',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFFFFFFFFF),
                     ),
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
         ],
       ),
     );

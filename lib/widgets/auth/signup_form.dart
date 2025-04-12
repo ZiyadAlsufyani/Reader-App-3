@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:reader_app/screens/main_menu_screen.dart';
 import './validators.dart';
 
-const Color primaryColor = Color(0xFF3E4C59); // New refined color
+const Color primaryColor = Color(0xFF90323D); // New refined color
 
 class SignUpForm extends StatefulWidget {
   const SignUpForm({super.key});
@@ -33,13 +33,21 @@ class _SignUpFormState extends State<SignUpForm> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('يجب الموافقة على الشروط والأحكام')),
       );
-      return;
+      return; // Stops the method if the policy is not agreed to
     }
 
     if (_formKey.currentState!.validate()) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('تم التسجيل بنجاح')),
       );
+
+      // Add a slight delay to allow the user to see the message
+      Future.delayed(Duration(seconds: 1), () {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const MainMenuPage()),
+        );
+      });
     }
   }
 
@@ -52,7 +60,7 @@ class _SignUpFormState extends State<SignUpForm> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.grey.shade300),
+        borderSide: BorderSide(color: Colors.white),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -79,7 +87,7 @@ class _SignUpFormState extends State<SignUpForm> {
             controller: _nameController,
             textAlign: TextAlign.right,
             decoration: _inputDecoration('الاسم '),
-            validator: validateName,
+            // validator: validateName,
           ),
           const SizedBox(height: 16),
           TextFormField(
@@ -87,7 +95,7 @@ class _SignUpFormState extends State<SignUpForm> {
             textAlign: TextAlign.right,
             keyboardType: TextInputType.emailAddress,
             decoration: _inputDecoration('البريد الإلكتروني'),
-            validator: validateEmail,
+            // validator: validateEmail,
           ),
           const SizedBox(height: 16),
           TextFormField(
@@ -95,7 +103,7 @@ class _SignUpFormState extends State<SignUpForm> {
             textAlign: TextAlign.right,
             obscureText: true,
             decoration: _inputDecoration('كلمة المرور'),
-            validator: validatePassword,
+            // validator: validatePassword,
           ),
           const SizedBox(height: 16),
           TextFormField(
@@ -103,8 +111,8 @@ class _SignUpFormState extends State<SignUpForm> {
             textAlign: TextAlign.right,
             obscureText: true,
             decoration: _inputDecoration('تأكيد كلمة المرور'),
-            validator: (value) =>
-                validateConfirmPassword(value, _passwordController.text),
+            // validator: (value) =>
+            // validateConfirmPassword(value, _passwordController.text),
           ),
           const SizedBox(height: 16),
           Row(
