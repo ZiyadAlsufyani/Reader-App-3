@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import './validators.dart';
+import './auth_service.dart';
+import 'package:amplify_flutter/amplify_flutter.dart';
+import '../../screens/main_menu_screen.dart';
+import '../../screens/reset_password_screen.dart';
 
 class LoginForm extends StatefulWidget {
   const LoginForm({super.key});
@@ -12,12 +16,55 @@ class _LoginFormState extends State<LoginForm> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  bool _isLoading = false;
 
-  void _submit() {
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
     if (_formKey.currentState!.validate()) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم تسجيل الدخول بنجاح')),
-      );
+      setState(() {
+        _isLoading = true;
+      });
+
+      try {
+        final result = await signInUser(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+        );
+
+        if (result.isSignedIn && mounted) {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (context) => const MainMenuPage()),
+          );
+        }
+      } on AuthException catch (e) {
+        String errorMessage = 'خطأ في تسجيل الدخول';
+        
+        if (e.message.contains('UserNotFoundException')) {
+          errorMessage = 'البريد الإلكتروني غير مسجل';
+        } else if (e.message.contains('NotAuthorizedException')) {
+          errorMessage = 'كلمة المرور غير صحيحة';
+        } else if (e.message.contains('UserNotConfirmedException')) {
+          errorMessage = 'الرجاء تأكيد البريد الإلكتروني أولاً';
+        }
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(errorMessage)),
+          );
+        }
+      } finally {
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+          });
+        }
+      }
     }
   }
 
@@ -50,7 +97,7 @@ class _LoginFormState extends State<LoginForm> {
             textAlign: TextAlign.right,
             keyboardType: TextInputType.emailAddress,
             decoration: _inputDecoration('البريد الإلكتروني'),
-            validator: validateEmail,
+            validator: validateLoginEmail,
           ),
           const SizedBox(height: 16),
           TextFormField(
@@ -58,14 +105,17 @@ class _LoginFormState extends State<LoginForm> {
             textAlign: TextAlign.right,
             obscureText: true,
             decoration: _inputDecoration('كلمة المرور'),
-            validator: validatePassword,
+            validator: validateLoginPassword,
           ),
           const SizedBox(height: 8),
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(
               onPressed: () {
-                // TODO: Navigate to forgot password screen
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const ResetPasswordScreen()),
+                );
               },
               child: const Text('نسيت كلمة المرور؟'),
             ),
@@ -74,7 +124,7 @@ class _LoginFormState extends State<LoginForm> {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: _submit,
+              onPressed: _isLoading ? null : _submit,
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF3E4C59),
                 padding: const EdgeInsets.symmetric(vertical: 16),
@@ -82,7 +132,9 @@ class _LoginFormState extends State<LoginForm> {
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: const Text('تسجيل الدخول', style: TextStyle(fontSize: 16)),
+              child: _isLoading
+                  ? const CircularProgressIndicator(color: Colors.white)
+                  : const Text('تسجيل الدخول', style: TextStyle(fontSize: 16)),
             ),
           ),
         ],
