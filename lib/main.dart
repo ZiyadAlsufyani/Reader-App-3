@@ -34,8 +34,8 @@ class MyApp extends StatelessWidget {
       title: 'ملخصات الكتب',
       debugShowCheckedModeBanner: false,
       theme: appTheme,
-      home: const OnboardingScreen(),
-      // home: const LoginScreen(),
+      //home: const OnboardingScreen(),
+      home: const LoginScreen(),
       // home: const MainMenuPage(),
       builder: (context, child) {
         return Directionality(
