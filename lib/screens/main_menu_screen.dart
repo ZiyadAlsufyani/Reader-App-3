@@ -26,88 +26,67 @@ class _MainMenuPageState extends State<MainMenuPage> {
           // ),
           Positioned.fill(
             child: Container(
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Colors.white.withOpacity(0.3),
-                    Colors.white.withOpacity(0.7),
+                    Color.fromARGB(76, 255, 255, 255),
+                    Color.fromARGB(179, 255, 255, 255),
                   ],
                 ),
               ),
             ),
           ),
           SafeArea(
-            child: Column(
-              children: [
-                Align(
-                  alignment: Alignment.topRight,
-                  child: Container(
-                    margin:
-                        const EdgeInsets.only(top: 24, bottom: 24, right: 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment
-                          .start, // aligns texts to right in RTL
-                      children: [
-                        Container(
-                          margin: const EdgeInsets.only(
-                              right: 16, top: 32), // margin from top and right
-                          child: Text(
-                            'أهلاً بعودتك يا تركي', //TODO: extract the name of the user
-                            style: TextStyle(
-                              color: Constants.mainTextColor,
-                              fontSize: 28,
-                              fontWeight: FontWeight.bold,
+            child: SingleChildScrollView(
+              controller: _scrollController,
+              child: Column(
+                children: [
+                  Align(
+                    alignment: Alignment.topRight,
+                    child: Container(
+                      margin:
+                          const EdgeInsets.only(top: 24, bottom: 24, right: 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            margin: const EdgeInsets.only(right: 16, top: 32),
+                            child: Text(
+                              'أهلاً بعودتك يا تركي', //TODO: extract the name of the user
+                              style: TextStyle(
+                                color: Constants.mainTextColor,
+                                fontSize: 28,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
-                        ),
-                        Container(
-                          margin: const EdgeInsets.only(
-                              right: 16, top: 8), // slight margin between texts
-                          child: Text(
-                            '12 يوم قراءة متواصلة، استمر ✊', //TODO: extract the streak of the user
-                            style: TextStyle(
-                              color: Constants.subtitleTextColor,
-                              fontSize: 20,
+                          Container(
+                            margin: const EdgeInsets.only(right: 16, top: 8),
+                            child: Text(
+                              '12 يوم قراءة متواصلة، استمر ✊', //TODO: extract the streak of the user
+                              style: TextStyle(
+                                color: Constants.subtitleTextColor,
+                                fontSize: 20,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 20),
-                Container(
-                  padding: const EdgeInsets.only(top: 16, bottom: 16),
-                  margin: const EdgeInsets.only(left: 42, right: 42),
-                  decoration: BoxDecoration(
-                      color: const Color.fromARGB(20, 255, 255, 255),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Colors.black45, width: 1.5)),
-                  child: Center(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        _iconButton(Icons.star_outline, 'إنجازات'),
-                        _iconButton(Icons.play_arrow_outlined, 'استكمل'),
-                        _iconButton(Icons.shuffle_outlined, 'كتاب عشوائي'),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Expanded(
-                  child: ListView(
-                    controller: _scrollController,
+                  const SizedBox(height: 20),
+                  Column(
                     children: [
                       _bookSection('الرائجة الآن 🔥'),
+                      _continueBookWidget(),
                       _bookSection('التاريخ والحضارات 📚'),
                       _bookSection('تطوير الذات 🧠'),
                     ],
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],
@@ -116,33 +95,96 @@ class _MainMenuPageState extends State<MainMenuPage> {
     );
   }
 
-  Widget _iconButton(IconData icon, String label) {
-    return Column(
-      children: [
-        Container(
-          decoration: BoxDecoration(
-              color: const Color.fromARGB(50, 255, 255, 255),
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.black54, width: 1)),
-          child: IconButton(
-            icon: Icon(icon, size: 40, color: Colors.black87),
-            onPressed: () {},
-          ),
+  //TODO: after connecting api, make this widget show info about last read book
+  Widget _continueBookWidget() {
+    return GestureDetector(
+      onTap: () {
+        // TODO: make the user go to the last read book (saved locally)
+      },
+      child: Container(
+        height: 120,
+        padding: const EdgeInsets.all(12),
+        margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(colors: [
+            Color.fromARGB(255, 250, 245, 233),
+            Color(0xFFFAF9F6),
+          ], begin: Alignment.bottomRight, end: Alignment.centerLeft),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Colors.black45, width: 0.5),
         ),
-        Text(
-          label,
-          style: const TextStyle(
-            color: Color(0xFF808080),
-            fontSize: 14,
-          ),
-        )
-      ],
+        child: Row(
+          children: [
+            Container(
+              width: 60,
+              height: double.infinity,
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.book, size: 40, color: Colors.black54),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        // TODO: extract the name of last read book title
+                        'عنوان الكتاب',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Constants.mainTextColor,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'اسم الكاتب',
+                        // TODO: extract the name of last read book author
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Constants.subtitleTextColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: 0.4,
+                      backgroundColor: Colors.grey[300],
+                      color: Constants.mainTextColor,
+                      minHeight: 6,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Container(
+              width: 24,
+              alignment: Alignment.center,
+              child:
+                  const Icon(Icons.play_arrow, size: 24, color: Colors.black54),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
   Widget _bookSection(String title) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16),
+      padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
