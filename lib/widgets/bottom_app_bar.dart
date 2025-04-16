@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:reader_app/screens/profilePage.dart';
 import '../core/constants/constants.dart';
 import '../screens/main_menu_screen.dart';
 import '../screens/library_screen.dart';
@@ -22,8 +23,10 @@ class CustomBottomAppBar extends StatelessWidget {
         target = const LibraryScreen();
         break;
       // case 2:
-      //   target = const ExplorePage();
+      //   target = const ProfileScreen();
       //   break;
+      case 3:
+        target = const ProfileScreen();
       default:
         return;
     }
@@ -72,6 +75,16 @@ class CustomBottomAppBar extends StatelessWidget {
             ),
             onPressed: () => _navigate(context, 2),
           ),
+          IconButton(
+            iconSize: 36,
+            icon: Icon(
+              Icons.person,
+              color: selectedIndex == 2
+                  ? Constants.primaryButtonColor
+                  : Constants.sideButtonColor,
+            ),
+            onPressed: () => _navigate(context, 3),
+          )
         ],
       ),
     );
