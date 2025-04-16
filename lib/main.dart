@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:reader_app/screens/BookDetailsScreen%20.dart';
+import 'package:reader_app/screens/MainScreen.dart';
 import 'package:reader_app/screens/onboarding_screen.dart';
 import 'package:reader_app/screens/profilePage.dart';
 import './screens/main_menu_screen.dart';
@@ -18,7 +19,7 @@ class MyApp extends StatelessWidget {
       title: 'ملخصات الكتب',
       debugShowCheckedModeBanner: false,
       theme: appTheme,
-      home: const OnboardingScreen(),
+      home: const MainMenuPage1(),
       // home: const BookDetailScreen(),
       builder: (context, child) {
         return Directionality(
