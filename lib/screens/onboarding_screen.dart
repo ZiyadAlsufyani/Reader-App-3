@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:reader_app/screens/signup_screen.dart';
-import 'package:reader_app/widgets/onboarding_indicator.dart';
+import 'package:reader_app/widgets/onboarding/onboarding_indicator.dart';
 import '../core/constants/constants.dart';
 import '../data/onboarding_data.dart';
-import '../widgets/onboarding_page.dart';
+import '../widgets/onboarding/onboarding_page.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});

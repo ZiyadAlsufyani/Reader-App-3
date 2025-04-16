@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../core/constants/constants.dart';
-import '../screens/main_menu_screen.dart';
-import '../screens/library_screen.dart';
+import '../../core/constants/constants.dart';
+import '../../screens/main_menu_screen.dart';
+import '../../screens/library_screen.dart';
 // import '../screens/EXPLORE_SCREEN.DART'; TODO: explore page
 
 class CustomBottomAppBar extends StatelessWidget {

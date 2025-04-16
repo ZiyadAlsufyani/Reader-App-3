@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/constants/constants.dart';
-import '../widgets/bottom_app_bar.dart';
+import '../widgets/common/bottom_app_bar.dart';
 
 class MainMenuPage extends StatefulWidget {
   const MainMenuPage({super.key});

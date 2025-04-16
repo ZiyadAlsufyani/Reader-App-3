@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:reader_app/core/constants/constants.dart';
-import 'package:reader_app/widgets/bottom_app_bar.dart';
+import 'package:reader_app/widgets/common/bottom_app_bar.dart';
 
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({super.key});

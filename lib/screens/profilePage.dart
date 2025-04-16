@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:reader_app/widgets/bottom_app_bar.dart';
+import 'package:reader_app/widgets/common/bottom_app_bar.dart';
 import 'package:reader_app/widgets/profile/activityGraph.dart.dart';
 import 'package:reader_app/widgets/profile/ThemeModeToggle.dart';
 import 'package:reader_app/widgets/profile/profileHeader.dart';
