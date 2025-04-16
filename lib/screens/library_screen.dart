@@ -19,13 +19,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
     {'title': 'الخيميائي', 'author': 'باولو كويلو'},
     {'title': 'نظرية الفستق', 'author': 'فهد عامر الأحمدي'},
     {'title': 'أب غني أب فقير', 'author': 'روبرت كيوساكي'},
-    {'title': 'أب غني أب فقير', 'author': 'روبرت كيوساكي'},
-    {'title': 'قوة العادات', 'author': 'تشارلز دوهيج'},
-    {'title': 'قوة العادات', 'author': 'تشارلز دوهيج'},
-    {'title': 'الرجال من المريخ', 'author': 'جون جراي'},
-    {'title': 'الرجال من المريخ', 'author': 'جون جراي'},
-    {'title': 'الرجال من المريخ', 'author': 'جون جراي'},
-    {'title': 'عقل غير هادئ', 'author': 'كاي جاميسون'},
   ];
 
   @override
@@ -34,8 +27,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
     _loadBooks();
   }
 
+  // Simulate loading
   Future<void> _loadBooks() async {
-    await Future.delayed(const Duration(seconds: 1)); // Simulate loading
+    await Future.delayed(const Duration(seconds: 1));
     setState(() {
       filteredBooks = sampleBooks;
       _isLoading = false;
@@ -71,7 +65,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       Container(
                         margin: const EdgeInsets.only(right: 16, top: 8),
                         child: Text(
-                          'إبحث في محفوظات المكتبة',
+                          'إبحث في محفوظات مكتبتك',
                           style: TextStyle(
                             color: Constants.subtitleTextColor,
                             fontSize: 20,
@@ -92,7 +86,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     setState(() {
                       _isLoading = true;
                     });
-                    await Future.delayed(const Duration(seconds: 1));
+                    await Future.delayed(const Duration(milliseconds: 5));
                     setState(() {
                       filteredBooks = sampleBooks
                           .where((book) =>
@@ -161,6 +155,18 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+                TextButton(
+                  onPressed: () {
+                    // TODO: make the books deletable from the user's library
+                  },
+                  child: Text(
+                    'تعديل >',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Constants.sideButtonColor,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -177,62 +183,54 @@ class _LibraryScreenState extends State<LibraryScreen> {
             ),
             itemBuilder: (context, index) {
               final book = books[index];
-              return GestureDetector(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const BookDetailScreen()),
-                  );
-                },
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: const Color.fromARGB(255, 243, 241, 234),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Column(
-                    children: [
-                      Expanded(
-                        flex: 2,
-                        child: Container(
-                          margin: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: Colors.grey.shade300,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: const Icon(Icons.book,
-                              size: 40, color: Colors.black54),
+              return Container(
+                decoration: BoxDecoration(
+                  color: const Color.fromARGB(255, 243, 241, 234),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Column(
+                  children: [
+                    Expanded(
+                      flex: 2,
+                      child: Container(
+                        margin: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.shade300,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Icon(Icons.book,
+                            size: 40, color: Colors.black54),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: Text(
+                        book['title'] ?? '',
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Constants.mainTextColor,
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        child: Text(
-                          book['title'] ?? '',
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: Constants.mainTextColor,
-                          ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 4),
+                      child: Text(
+                        book['author'] ?? '',
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Constants.subtitleTextColor,
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 4),
-                        child: Text(
-                          book['author'] ?? '',
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Constants.subtitleTextColor,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               );
             },

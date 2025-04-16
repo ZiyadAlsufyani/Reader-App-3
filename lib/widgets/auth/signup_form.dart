@@ -117,6 +117,7 @@ class _SignUpFormState extends State<SignUpForm> {
           ),
           const SizedBox(height: 16),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Checkbox(
                 value: _agreedToPolicy,
@@ -126,7 +127,11 @@ class _SignUpFormState extends State<SignUpForm> {
                 activeColor: Constants.primaryButtonColor,
               ),
               const Expanded(
-                child: Text('أوافق على الشروط والأحكام'),
+                child: Text(
+                  'أوافق على الشروط والأحكام',
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 2,
+                ),
               ),
             ],
           ),

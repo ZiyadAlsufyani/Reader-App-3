@@ -3,7 +3,7 @@ import 'package:reader_app/screens/profilePage.dart';
 import '../core/constants/constants.dart';
 import '../screens/main_menu_screen.dart';
 import '../screens/library_screen.dart';
-// import ''; TODO: explore page
+// import '../screens/EXPLORE_SCREEN.DART'; TODO: explore page
 
 class CustomBottomAppBar extends StatelessWidget {
   final int selectedIndex;
@@ -23,10 +23,8 @@ class CustomBottomAppBar extends StatelessWidget {
         target = const LibraryScreen();
         break;
       // case 2:
-      //   target = const ProfileScreen();
+      //   target = const ExplorePage();
       //   break;
-      case 3:
-        target = const ProfileScreen();
       default:
         return;
     }
@@ -43,7 +41,7 @@ class CustomBottomAppBar extends StatelessWidget {
       color: Colors.white,
       shape: const CircularNotchedRectangle(),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           IconButton(
             iconSize: 36,
@@ -75,18 +73,26 @@ class CustomBottomAppBar extends StatelessWidget {
             ),
             onPressed: () => _navigate(context, 2),
           ),
-          IconButton(
-            iconSize: 36,
-            icon: Icon(
-              Icons.person,
-              color: selectedIndex == 2
-                  ? Constants.primaryButtonColor
-                  : Constants.sideButtonColor,
-            ),
-            onPressed: () => _navigate(context, 3),
-          )
         ],
       ),
     );
+  }
+
+  Widget _iconButton(context, IconData icon, int caseNumber) {
+    return Expanded(
+        child: InkWell(
+            onTap: () => _navigate(context, caseNumber),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  icon,
+                  size: 36,
+                  color: selectedIndex == caseNumber
+                      ? Constants.primaryButtonColor
+                      : Constants.sideButtonColor,
+                )
+              ],
+            )));
   }
 }
