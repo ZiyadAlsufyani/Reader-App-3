@@ -1,44 +1,75 @@
 import 'package:flutter/material.dart';
-import 'package:reader_app/widgets/bookDetails/BookCoverHeader.dart';
-import 'package:reader_app/widgets/bookDetails/BookInfoCard.dart';
-import 'package:reader_app/widgets/bookDetails/BuyButton.dart';
-import 'package:reader_app/widgets/bookDetails/CategoryChips.dart';
-import 'package:reader_app/widgets/bookDetails/ReadButton.dart';
+import 'package:provider/provider.dart';
+import 'package:reader_app/data/Book.dart';
+import 'package:reader_app/providers/bookProvider.dart';
 
 class BookDetailScreen extends StatelessWidget {
   const BookDetailScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: const Color(0xFFFDF6EF),
-        body: LayoutBuilder(
-          builder: (context, constraints) {
-            return SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: IntrinsicHeight(
-                  child: Column(
-                    children: const [
-                      BookCoverHeader(),
-                      SizedBox(height: 20),
-                      BookDescriptionCard(),
-                      SizedBox(height: 12),
-                      CategoryChips(),
-                      Spacer(), // Push the button to the bottom
-                      Padding(
-                        padding:
-                            EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                        child: ReadButton(),
-                      ),
-                    ],
-                  ),
-                ),
+    final bookProvider = Provider.of<BookProvider>(context);
+    final Book? book = bookProvider.book;
+
+    if (book == null) {
+      return const Scaffold(
+        body: Center(child: Text('لا يوجد كتاب لعرضه')),
+      );
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(book.title),
+        backgroundColor: Colors.black87,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: ListView(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Image.asset(
+                book.imagePath,
+                height: 250,
+                width: double.infinity,
+                fit: BoxFit.cover,
               ),
-            );
-          },
+            ),
+            const SizedBox(height: 16),
+            Text(
+              book.title,
+              style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'بواسطة ${book.author}',
+              style: const TextStyle(
+                fontSize: 16,
+                color: Colors.grey,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              book.description,
+              style: const TextStyle(
+                fontSize: 16,
+                height: 1.6,
+              ),
+            ),
+            const SizedBox(height: 20),
+            Row(
+              children: List.generate(5, (index) {
+                return Icon(
+                  index < book.rating.round() ? Icons.star : Icons.star_border,
+                  color: Colors.amber,
+                  size: 24,
+                );
+              }),
+            ),
+          ],
         ),
       ),
     );

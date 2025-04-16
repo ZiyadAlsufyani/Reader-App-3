@@ -22,9 +22,9 @@ class MainMenuPage1 extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const MainHeader(),
+              const ContinueReadingCard(),
               const SizedBox(height: 20),
               BookSection(title: 'الرائجة الآن 🔥', books: trendingBooks),
-              const ContinueReadingCard(),
               BookSection(title: 'التاريخ والحضارات 📚', books: trendingBooks),
               BookSection(title: 'تطوير الذات 🧠', books: trendingBooks),
             ],

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:reader_app/core/constants/constants.dart';
 import 'package:reader_app/data/Book.dart';
+import 'package:reader_app/providers/bookProvider.dart';
 import 'package:reader_app/screens/BookDetailsScreen%20.dart';
 import 'package:reader_app/widgets/books.dart';
 
@@ -53,12 +55,9 @@ class BookSection extends StatelessWidget {
                       left: 8, right: 8), // 👈 spacing between cards
                   child: GestureDetector(
                     onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => BookDetailScreen(),
-                        ),
-                      );
+                      Provider.of<BookProvider>(context, listen: false)
+                          .setBook(book);
+                      Navigator.pushNamed(context, '/book-details');
                     },
                     child: BookCard(
                       imagePath: book.imagePath,
