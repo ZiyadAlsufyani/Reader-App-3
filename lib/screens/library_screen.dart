@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:reader_app/core/constants/constants.dart';
-import 'package:reader_app/widgets/common/bottom_app_bar.dart';
+import 'package:reader_app/screens/BookDetailsScreen%20.dart';
+import 'package:reader_app/widgets/bottom_app_bar.dart';
 
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({super.key});
@@ -205,7 +206,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 6),
                       child: Text(
                         book['title'] ?? '',
-                        textAlign: TextAlign.start,
+                        textAlign: TextAlign.center,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -220,7 +221,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           horizontal: 6, vertical: 4),
                       child: Text(
                         book['author'] ?? '',
-                        textAlign: TextAlign.start,
+                        textAlign: TextAlign.center,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(

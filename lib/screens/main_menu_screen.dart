@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:reader_app/screens/BookDetailsScreen%20.dart';
+import 'package:reader_app/widgets/homepage/NavigationBar.dart';
 import '../core/constants/constants.dart';
 import '../widgets/common/bottom_app_bar.dart';
 
@@ -92,6 +94,7 @@ class _MainMenuPageState extends State<MainMenuPage> {
         ],
       ),
       bottomNavigationBar: const CustomBottomAppBar(selectedIndex: 0),
+      // bottomNavigationBar: NavigationB(),
     );
   }
 
@@ -200,8 +203,8 @@ class _MainMenuPageState extends State<MainMenuPage> {
             TextButton(
               onPressed: () {
                 // Navigator.push(
-                // context,
-                // MaterialPageRoute(builder: (_) => const 'TODO: name of page to show the full books'()),
+                //   context,
+                //   MaterialPageRoute(builder: (_) => const BookDetailScreen()),
                 // );
               },
               child: Text(
@@ -221,12 +224,22 @@ class _MainMenuPageState extends State<MainMenuPage> {
               itemCount:
                   5, //TODO: list of books length instead of a number (ex: books_hot.length())
               itemBuilder: (context, index) {
-                return Container(
-                  width: 100,
-                  margin: const EdgeInsets.only(right: 10),
-                  decoration: BoxDecoration(
-                    color: const Color.fromARGB(255, 243, 241, 234),
-                    borderRadius: BorderRadius.circular(5),
+                return GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const BookDetailScreen()),
+                    );
+                  },
+                  child: Container(
+                    width: 100,
+                    margin: const EdgeInsets.only(right: 10),
+                    decoration: BoxDecoration(
+                      color: const Color.fromARGB(255, 243, 241, 234),
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                    // Optional: Add content like book cover, title here
                   ),
                 );
               },

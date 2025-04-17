@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:reader_app/screens/profilePage.dart';
 import '../../core/constants/constants.dart';
 import '../../screens/main_menu_screen.dart';
 import '../../screens/library_screen.dart';
@@ -13,26 +14,25 @@ class CustomBottomAppBar extends StatelessWidget {
   });
 
   void _navigate(BuildContext context, int index) {
-    final isSelected = index == selectedIndex;
-
-    if (!isSelected) {
-      switch (index) {
-        case 0:
-          Navigator.pushReplacement(context,
-              MaterialPageRoute(builder: (context) => const MainMenuPage()));
-          break;
-        case 1:
-          Navigator.pushReplacement(context,
-              MaterialPageRoute(builder: (context) => const LibraryScreen()));
-          break;
-        // case 2:
-        //   target = const ExplorePage();
-        //   break;
-
-        default:
-          return;
-      }
+    Widget target;
+    switch (index) {
+      case 0:
+        target = const MainMenuPage();
+        break;
+      case 1:
+        target = const LibraryScreen();
+        break;
+      // case 2:
+      //   target = const ExplorePage();
+      //   break;
+      default:
+        return;
     }
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => target),
+    );
   }
 
   @override
@@ -43,9 +43,36 @@ class CustomBottomAppBar extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          _iconButton(context, Icons.book, 1),
-          _iconButton(context, Icons.home, 0),
-          _iconButton(context, Icons.explore, 2),
+          IconButton(
+            iconSize: 36,
+            icon: Icon(
+              Icons.book,
+              color: selectedIndex == 1
+                  ? Constants.primaryButtonColor
+                  : Constants.sideButtonColor,
+            ),
+            onPressed: () => _navigate(context, 1),
+          ),
+          IconButton(
+            iconSize: 36,
+            icon: Icon(
+              Icons.home,
+              color: selectedIndex == 0
+                  ? Constants.primaryButtonColor
+                  : Constants.sideButtonColor,
+            ),
+            onPressed: () => _navigate(context, 0),
+          ),
+          IconButton(
+            iconSize: 36,
+            icon: Icon(
+              Icons.explore,
+              color: selectedIndex == 2
+                  ? Constants.primaryButtonColor
+                  : Constants.sideButtonColor,
+            ),
+            onPressed: () => _navigate(context, 2),
+          ),
         ],
       ),
     );
