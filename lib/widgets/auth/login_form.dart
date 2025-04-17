@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import './validators.dart';
+import 'package:collection/collection.dart';
+
+import 'package:reader_app/data/User.dart';
+import 'package:reader_app/screens/main_menu_screen.dart';
 
 class LoginForm extends StatefulWidget {
   const LoginForm({super.key});
@@ -14,9 +18,25 @@ class _LoginFormState extends State<LoginForm> {
   final _passwordController = TextEditingController();
 
   void _submit() {
-    if (_formKey.currentState!.validate()) {
+    User? matchedUser = users.firstWhereOrNull(
+      (user) =>
+          user.email == _emailController.text &&
+          user.password == _passwordController.text,
+    );
+
+    if (matchedUser != null) {
+      // Success: Push to main page (replace with your home page)
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const MainMenuPage()),
+      );
+    } else {
+      // Failure: Show error
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم تسجيل الدخول بنجاح')),
+        const SnackBar(
+          content: Text('البريد الإلكتروني أو كلمة المرور غير صحيحة'),
+          backgroundColor: Colors.red,
+        ),
       );
     }
   }

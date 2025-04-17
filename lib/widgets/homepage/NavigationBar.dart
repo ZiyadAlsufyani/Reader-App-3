@@ -16,21 +16,21 @@ class NavigationB extends StatelessWidget {
         BottomNavigationBarItem(
           icon: Icon(Icons.home),
           label: '',
-          backgroundColor: Color(0x00000000000),
+          backgroundColor: Color(0x00000000),
         ),
         BottomNavigationBarItem(
             icon: Icon(Icons.group),
             label: 'Community',
-            backgroundColor: Color(0x0000000000)),
+            backgroundColor: Color(0x00000000)),
         BottomNavigationBarItem(
           icon: Icon(Icons.library_books),
           label: 'Library',
-          backgroundColor: Color(0x0000000000),
+          backgroundColor: Color(0x00000000),
         ),
         BottomNavigationBarItem(
           icon: Icon(Icons.person),
           label: '',
-          backgroundColor: Color(0x0000000000),
+          backgroundColor: Color(0x00000000),
         ),
       ],
     );
