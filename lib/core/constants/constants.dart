@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 class Constants {
   static Color backgroundColor = const Color(0xFFFAF9F6);
+  static Color BookBackgroundColor = const Color(0xFFE9E7DF);
 
   static Color primaryButtonColor = const Color(0xFF3E4C59);
   static Color secondlyButtonColor = const Color(0xFF3E4C59);

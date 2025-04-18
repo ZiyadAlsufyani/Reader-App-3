@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import '../data/user.dart';
+import '../data/User.dart';
 
 class UserProvider with ChangeNotifier {
   late User _user;

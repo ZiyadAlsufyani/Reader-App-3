@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:reader_app/providers/user_provider.dart';
+import 'package:reader_app/screens/forgot_password_screen.dart';
+import 'package:reader_app/screens/signup_screen.dart';
+import 'package:reader_app/widgets/common/main_button.dart';
 import './validators.dart';
 import 'package:collection/collection.dart';
-
 import 'package:reader_app/data/User.dart';
-import 'package:reader_app/screens/main_menu_screen.dart';
+import 'package:reader_app/screens/main_screen.dart';
 
 class LoginForm extends StatefulWidget {
   const LoginForm({super.key});
@@ -25,13 +29,13 @@ class _LoginFormState extends State<LoginForm> {
     );
 
     if (matchedUser != null) {
-      // Success: Push to main page (replace with your home page)
+      Provider.of<UserProvider>(context, listen: false).setUser(matchedUser);
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const MainMenuPage()),
+        MaterialPageRoute(builder: (_) => const MainScreen()),
       );
     } else {
-      // Failure: Show error
+      // failure
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('البريد الإلكتروني أو كلمة المرور غير صحيحة'),
@@ -85,26 +89,37 @@ class _LoginFormState extends State<LoginForm> {
             alignment: Alignment.centerRight,
             child: TextButton(
               onPressed: () {
-                // TODO: Navigate to forgot password screen
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const ForgotPasswordScreen(),
+                  ),
+                );
               },
-              child: const Text('نسيت كلمة المرور؟'),
+              child: const Text(
+                'نسيت كلمة المرور؟',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Color(0xFF3E4C59),
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 24),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: _submit,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF3E4C59),
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+          MainButton(title: 'تسجيل دخول', onPressed: _submit),
+          const SizedBox(height: 24),
+          TextButton(
+              onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const SignUpScreen()),
+                  ),
+              child: const Text(
+                'ليس لديك حساب؟ سجل الآن',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Colors.black87,
                 ),
-              ),
-              child: const Text('تسجيل الدخول', style: TextStyle(fontSize: 16)),
-            ),
-          ),
+              )),
         ],
       ),
     );

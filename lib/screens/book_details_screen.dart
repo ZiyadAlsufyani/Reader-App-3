@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:reader_app/core/constants/constants.dart';
 import 'package:reader_app/data/Book.dart';
-import 'package:reader_app/providers/bookProvider.dart';
+import 'package:reader_app/providers/book_provider.dart';
 
-class BookDetailScreen extends StatelessWidget {
-  const BookDetailScreen({super.key});
+class BookDetailsScreen extends StatelessWidget {
+  const BookDetailsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +21,7 @@ class BookDetailScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(book.title),
-        backgroundColor: Colors.black87,
+        backgroundColor: Constants.BookBackgroundColor,
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
@@ -45,7 +46,7 @@ class BookDetailScreen extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'بواسطة ${book.author}',
+              'الكاتب: ${book.author}',
               style: const TextStyle(
                 fontSize: 16,
                 color: Colors.grey,

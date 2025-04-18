@@ -8,27 +8,35 @@ class ContinueReadingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        // TODO: go to last read book
+        // TODO: go to lastReadBookId details page
+        // Navigator.pushNamed(context, '/book-details', arguments: lastReadBookId);
       },
       child: Container(
         height: 120,
         padding: const EdgeInsets.all(12),
         margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
         decoration: BoxDecoration(
+          boxShadow: [
+            BoxShadow(
+              color: const Color.fromARGB(50, 0, 0, 0),
+              blurRadius: 2,
+              offset: const Offset(0, 4),
+            ),
+          ],
           gradient: const LinearGradient(
             colors: [
-              Color.fromARGB(255, 250, 245, 233),
-              Color(0xFFFAF9F6),
+              Color.fromARGB(255, 233, 231, 223),
+              Color.fromARGB(255, 238, 236, 228)
             ],
             begin: Alignment.bottomRight,
             end: Alignment.centerLeft,
           ),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.black45, width: 0.5),
         ),
         child: Row(
           children: [
             Container(
+              //TODO: bring lastReadBookId cover image
               width: 60,
               height: double.infinity,
               decoration: BoxDecoration(
@@ -47,7 +55,7 @@ class ContinueReadingCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'عنوان الكتاب',
+                        'عنوان الكتاب', //TODO: bring lastReadBookId title
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -58,7 +66,7 @@ class ContinueReadingCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'اسم الكاتب',
+                        'اسم الكاتب', //TODO: bring lastReadBookId author's name
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -71,8 +79,11 @@ class ContinueReadingCard extends StatelessWidget {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(4),
                     child: LinearProgressIndicator(
-                      value: 0.4,
-                      backgroundColor: Colors.grey[300],
+                      value: 0.8, //TODO: bring lastReadBookId progress
+                      backgroundColor: Constants.backgroundColor,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        Constants.mainTextColor,
+                      ),
                       color: Constants.mainTextColor,
                       minHeight: 6,
                     ),

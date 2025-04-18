@@ -53,7 +53,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           .primaryButtonColor, // Background color of the button
                     ),
                     onPressed: () {
-                      Navigator.push(
+                      Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(builder: (_) => const SignUpScreen()),
                       );
@@ -82,7 +82,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         .primaryButtonColor, // Background color of the button
                   ),
                   onPressed: () {
-                    Navigator.push(
+                    Navigator.pushReplacement(
                       context,
                       MaterialPageRoute(builder: (_) => const SignUpScreen()),
                     );

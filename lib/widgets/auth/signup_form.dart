@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:reader_app/core/constants/constants.dart';
-import 'package:reader_app/screens/main_menu_screen.dart';
 import 'package:reader_app/screens/login_screen.dart';
+import 'package:reader_app/screens/main_screen.dart';
 import './validators.dart';
 
 const Color primaryColor = Color(0xFF90323D); // New refined color
@@ -47,7 +47,7 @@ class _SignUpFormState extends State<SignUpForm> {
       Future.delayed(Duration(seconds: 1), () {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (context) => const MainMenuPage()),
+          MaterialPageRoute(builder: (context) => const MainScreen()),
         );
       });
     }
@@ -144,7 +144,7 @@ class _SignUpFormState extends State<SignUpForm> {
                   ? () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (_) => const MainMenuPage()),
+                        MaterialPageRoute(builder: (_) => const MainScreen()),
                       );
                     }
                   : null,
@@ -167,29 +167,18 @@ class _SignUpFormState extends State<SignUpForm> {
             ),
           ),
           const SizedBox(height: 24),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
+          TextButton(
               onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const LoginScreen()),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Constants.primaryButtonColor,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: Text(
-                'تسجيل الدخول',
+                    context,
+                    MaterialPageRoute(builder: (_) => const LoginScreen()),
+                  ),
+              child: const Text(
+                'هل لديك حساب بالفعل؟',
                 style: TextStyle(
                   fontSize: 16,
-                  color: Colors.white,
+                  color: Colors.black87,
                 ),
-              ),
-            ),
-          ),
+              )),
         ],
       ),
     );

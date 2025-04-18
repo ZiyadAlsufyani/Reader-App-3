@@ -7,8 +7,8 @@ import '../core/constants/constants.dart';
 
 import '../widgets/common/bottom_app_bar.dart';
 
-class MainMenuPage1 extends StatelessWidget {
-  const MainMenuPage1({super.key});
+class MainScreen extends StatelessWidget {
+  const MainScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -22,9 +22,9 @@ class MainMenuPage1 extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const MainHeader(),
-              const ContinueReadingCard(),
               const SizedBox(height: 20),
               BookSection(title: 'الرائجة الآن 🔥', books: trendingBooks),
+              const ContinueReadingCard(),
               BookSection(title: 'التاريخ والحضارات 📚', books: trendingBooks),
               BookSection(title: 'تطوير الذات 🧠', books: trendingBooks),
             ],

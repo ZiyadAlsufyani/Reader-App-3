@@ -13,10 +13,11 @@ class LoginScreen extends StatelessWidget {
       //   centerTitle: true,
       // ),
       body: Center(
-        child: SingleChildScrollView(
+        child: Padding(
           padding: EdgeInsets.all(24.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
                 'مرحباً بعودتك!',

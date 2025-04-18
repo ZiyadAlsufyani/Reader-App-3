@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:reader_app/core/constants/constants.dart';
-import 'package:reader_app/screens/BookDetailsScreen%20.dart';
+import 'package:reader_app/screens/book_details_screen.dart';
 import 'package:reader_app/widgets/common/bottom_app_bar.dart';
 
 class LibraryScreen extends StatefulWidget {
@@ -82,20 +82,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: TextField(
                   controller: _searchController,
-                  onChanged: (query) async {
-                    setState(() {
-                      _isLoading = true;
-                    });
-                    await Future.delayed(const Duration(milliseconds: 5));
-                    setState(() {
-                      filteredBooks = sampleBooks
-                          .where((book) =>
-                              book['title']!.contains(query) ||
-                              book['author']!.contains(query))
-                          .toList();
-                      _isLoading = false;
-                    });
-                  },
+                  // onChanged: (value) => ,
                   decoration: InputDecoration(
                     hintText: 'ابحث عن كتاب...',
                     prefixIcon: const Icon(Icons.search),
@@ -185,7 +172,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
               final book = books[index];
               return Container(
                 decoration: BoxDecoration(
-                  color: const Color.fromARGB(255, 243, 241, 234),
+                  color: Constants.BookBackgroundColor,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Column(

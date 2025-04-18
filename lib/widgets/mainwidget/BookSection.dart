@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:reader_app/core/constants/constants.dart';
 import 'package:reader_app/data/Book.dart';
-import 'package:reader_app/providers/bookProvider.dart';
-import 'package:reader_app/screens/BookDetailsScreen%20.dart';
-import 'package:reader_app/widgets/books.dart';
+import 'package:reader_app/providers/book_provider.dart';
+import 'package:reader_app/screens/book_details_screen.dart';
+import 'package:reader_app/widgets/common/books.dart';
 
 class BookSection extends StatelessWidget {
   final String title;
@@ -30,7 +30,8 @@ class BookSection extends StatelessWidget {
             ),
             TextButton(
               onPressed: () {
-                // TODO: Navigate to full list of books
+                // TODO: Navigate to full list of books for current tab (ex: books_hot)
+                // Navigator.push(
               },
               child: Text(
                 'عرض الكل >',

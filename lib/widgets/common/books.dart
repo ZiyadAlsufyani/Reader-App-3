@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:reader_app/core/constants/constants.dart';
 
 class BookCard extends StatelessWidget {
   final String imagePath;
@@ -20,11 +21,18 @@ class BookCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: 140,
-      height: 260, // ✅ Fix the full height
-      margin: const EdgeInsets.symmetric(horizontal: 8),
+      height: 260,
+      margin: const EdgeInsets.only(right: 4, left: 4, bottom: 6),
       decoration: BoxDecoration(
-        color: Colors.black87,
-        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: const Color.fromARGB(50, 0, 0, 0),
+            blurRadius: 2,
+            offset: const Offset(0, 4),
+          ),
+        ],
+        color: Constants.BookBackgroundColor,
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -32,8 +40,8 @@ class BookCard extends StatelessWidget {
           // Book Image
           ClipRRect(
             borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(12),
-              topRight: Radius.circular(12),
+              topLeft: Radius.circular(14),
+              topRight: Radius.circular(14),
             ),
             child: Image.asset(
               imagePath,
@@ -60,7 +68,7 @@ class BookCard extends StatelessWidget {
                       Text(
                         category,
                         style: const TextStyle(
-                          color: Colors.grey,
+                          color: Color.fromARGB(255, 0, 0, 0),
                           fontSize: 12,
                         ),
                       ),
@@ -68,7 +76,7 @@ class BookCard extends StatelessWidget {
                       Text(
                         title,
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: Color.fromARGB(255, 0, 0, 0),
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
                         ),
@@ -79,7 +87,7 @@ class BookCard extends StatelessWidget {
                       Text(
                         author,
                         style: const TextStyle(
-                          color: Colors.white70,
+                          color: Color.fromARGB(255, 0, 0, 0),
                           fontSize: 12,
                         ),
                         maxLines: 1,
@@ -87,14 +95,14 @@ class BookCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  Text(
-                    '\$${price.toStringAsFixed(2)}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  )
+                  // Text(
+                  //   '\$${price.toStringAsFixed(2)}',
+                  //   style: const TextStyle(
+                  //     color: Color.fromARGB(255, 0, 0, 0),
+                  //     fontSize: 16,
+                  //     fontWeight: FontWeight.bold,
+                  //   ),
+                  // )
                 ],
               ),
             ),
