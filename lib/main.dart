@@ -1,13 +1,75 @@
 import 'package:flutter/material.dart';
-import 'package:reader_app/screens/onboarding_screen.dart';
-import './core/theme/theme.dart';
+import 'package:provider/provider.dart';
+import 'package:reader_app/core/theme/theme.dart';
+import 'package:reader_app/providers/book_provider.dart';
+import 'package:reader_app/screens/book_details_screen.dart';
+import 'package:reader_app/screens/main_screen.dart';
+import 'package:reader_app/providers/user_provider.dart';
+import './screens/login_screen.dart';
+import 'package:amplify_flutter/amplify_flutter.dart';
+import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
+import 'amplifyconfiguration.dart';
 
-void main() {
-  runApp(const MyApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await _configureAmplify();
+  
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => BookProvider()),
+        ChangeNotifierProvider(create: (_) => UserProvider()),
+      ],
+      child: const MyApp(),
+    ),
+  );
 }
 
-class MyApp extends StatelessWidget {
+Future<void> _configureAmplify() async {
+  try {
+    if (!Amplify.isConfigured) {
+      final auth = AmplifyAuthCognito();
+      await Amplify.addPlugin(auth);
+      await Amplify.configure(amplifyconfig);
+      safePrint('Successfully configured Amplify');
+    }
+  } catch (e) {
+    safePrint('Error configuring Amplify: $e');
+  }
+}
+
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  bool _isLoading = true;
+  bool _isSignedIn = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkAuthStatus();
+  }
+
+  Future<void> _checkAuthStatus() async {
+    try {
+      final result = await Amplify.Auth.fetchAuthSession();
+      setState(() {
+        _isSignedIn = result.isSignedIn;
+        _isLoading = false;
+      });
+    } catch (e) {
+      safePrint('Error checking auth status: $e');
+      setState(() {
+        _isSignedIn = false;
+        _isLoading = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -15,12 +77,24 @@ class MyApp extends StatelessWidget {
       title: 'ملخصات الكتب',
       debugShowCheckedModeBanner: false,
       theme: appTheme,
-      home: const OnboardingScreen(),
+      home: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : _isSignedIn
+              ? const MainScreen()
+              : const LoginScreen(),
       builder: (context, child) {
         return Directionality(
           textDirection: TextDirection.rtl,
           child: child!,
         );
+      },
+      onGenerateRoute: (settings) {
+        if (settings.name == '/book-details') {
+          return MaterialPageRoute(
+            builder: (_) => const BookDetailsScreen(),
+          );
+        }
+        return null;
       },
     );
   }

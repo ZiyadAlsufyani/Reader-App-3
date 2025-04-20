@@ -6,19 +6,20 @@ class LoginScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return const Scaffold(
       // appBar: AppBar(
       //   backgroundColor: Color(0xFF3E4C59),
       //   title: Text('تسجيل الدخول'),
       //   centerTitle: true,
       // ),
       body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
+        child: Padding(
+          padding: EdgeInsets.all(24.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text(
+              Text(
                 'مرحباً بعودتك!',
                 style: TextStyle(
                   fontSize: 28,
@@ -26,7 +27,7 @@ class LoginScreen extends StatelessWidget {
                   color: Color(0xFF3E4C59),
                 ),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 16),
               // Text(
               //   'أدخل بريدك الإلكتروني وكلمة المرور لتسجيل الدخول.',
               //   style: TextStyle(fontSize: 16, color: Colors.grey[700]),

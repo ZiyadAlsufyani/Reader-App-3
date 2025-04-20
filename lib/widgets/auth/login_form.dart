@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:reader_app/screens/forgot_password_screen.dart';
+import 'package:reader_app/screens/signup_screen.dart';
+import 'package:reader_app/widgets/common/main_button.dart';
 import './validators.dart';
+import './auth_service.dart';
+import 'package:amplify_flutter/amplify_flutter.dart';
+import '../../screens/main_screen.dart';
 
 class LoginForm extends StatefulWidget {
   const LoginForm({super.key});
@@ -12,12 +18,55 @@ class _LoginFormState extends State<LoginForm> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  bool _isLoading = false;
 
-  void _submit() {
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
     if (_formKey.currentState!.validate()) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم تسجيل الدخول بنجاح')),
-      );
+      setState(() {
+        _isLoading = true;
+      });
+
+      try {
+        final result = await signInUser(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+        );
+
+        if (result.isSignedIn && mounted) {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (context) => const MainScreen()),
+          );
+        }
+      } on AuthException catch (e) {
+        String errorMessage = 'خطأ في تسجيل الدخول';
+        
+        if (e.message.contains('UserNotFoundException')) {
+          errorMessage = 'البريد الإلكتروني غير مسجل';
+        } else if (e.message.contains('NotAuthorizedException')) {
+          errorMessage = 'كلمة المرور غير صحيحة';
+        } else if (e.message.contains('UserNotConfirmedException')) {
+          errorMessage = 'الرجاء تأكيد البريد الإلكتروني أولاً';
+        }
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(errorMessage)),
+          );
+        }
+      } finally {
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+          });
+        }
+      }
     }
   }
 
@@ -50,7 +99,7 @@ class _LoginFormState extends State<LoginForm> {
             textAlign: TextAlign.right,
             keyboardType: TextInputType.emailAddress,
             decoration: _inputDecoration('البريد الإلكتروني'),
-            validator: validateEmail,
+            validator: validateLoginEmail,
           ),
           const SizedBox(height: 16),
           TextFormField(
@@ -58,33 +107,44 @@ class _LoginFormState extends State<LoginForm> {
             textAlign: TextAlign.right,
             obscureText: true,
             decoration: _inputDecoration('كلمة المرور'),
-            validator: validatePassword,
+            validator: validateLoginPassword,
           ),
           const SizedBox(height: 8),
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(
               onPressed: () {
-                // TODO: Navigate to forgot password screen
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const ForgotPasswordScreen(),
+                  ),
+                );
               },
-              child: const Text('نسيت كلمة المرور؟'),
+              child: const Text(
+                'نسيت كلمة المرور؟',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Color(0xFF3E4C59),
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 24),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: _submit,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF3E4C59),
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+          MainButton(title: 'تسجيل دخول', onPressed: _submit),
+          const SizedBox(height: 24),
+          TextButton(
+              onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const SignUpScreen()),
+                  ),
+              child: const Text(
+                'ليس لديك حساب؟ سجل الآن',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Colors.black87,
                 ),
-              ),
-              child: const Text('تسجيل الدخول', style: TextStyle(fontSize: 16)),
-            ),
-          ),
+              )),
         ],
       ),
     );
