@@ -1,9 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:reader_app/providers/user_provider.dart';
+import 'package:reader_app/screens/forgot_password_screen.dart';
+import 'package:reader_app/screens/signup_screen.dart';
+import 'package:reader_app/widgets/common/main_button.dart';
 import './validators.dart';
 import './auth_service.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import '../../screens/main_menu_screen.dart';
 import '../../screens/reset_password_screen.dart';
+import 'package:collection/collection.dart';
+import 'package:reader_app/data/User.dart';
+import 'package:reader_app/screens/main_screen.dart';
 
 class LoginForm extends StatefulWidget {
   const LoginForm({super.key});
@@ -114,29 +122,35 @@ class _LoginFormState extends State<LoginForm> {
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const ResetPasswordScreen()),
+                  MaterialPageRoute(
+                    builder: (_) => const ForgotPasswordScreen(),
+                  ),
                 );
               },
-              child: const Text('نسيت كلمة المرور؟'),
+              child: const Text(
+                'نسيت كلمة المرور؟',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Color(0xFF3E4C59),
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 24),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: _isLoading ? null : _submit,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF3E4C59),
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+          MainButton(title: 'تسجيل دخول', onPressed: _submit),
+          const SizedBox(height: 24),
+          TextButton(
+              onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const SignUpScreen()),
+                  ),
+              child: const Text(
+                'ليس لديك حساب؟ سجل الآن',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Colors.black87,
                 ),
-              ),
-              child: _isLoading
-                  ? const CircularProgressIndicator(color: Colors.white)
-                  : const Text('تسجيل الدخول', style: TextStyle(fontSize: 16)),
-            ),
-          ),
+              )),
         ],
       ),
     );

@@ -13,10 +13,11 @@ class LoginScreen extends StatelessWidget {
       //   centerTitle: true,
       // ),
       body: Center(
-        child: SingleChildScrollView(
+        child: Padding(
           padding: EdgeInsets.all(24.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
                 'مرحباً بعودتك!',
@@ -26,7 +27,7 @@ class LoginScreen extends StatelessWidget {
                   color: Color(0xFF3E4C59),
                 ),
               ),
-              SizedBox(height: 8),
+              SizedBox(height: 16),
               // Text(
               //   'أدخل بريدك الإلكتروني وكلمة المرور لتسجيل الدخول.',
               //   style: TextStyle(fontSize: 16, color: Colors.grey[700]),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:reader_app/core/constants/constants.dart';
-import 'package:reader_app/widgets/bottom_app_bar.dart';
+import 'package:reader_app/screens/book_details_screen.dart';
+import 'package:reader_app/widgets/common/bottom_app_bar.dart';
 
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({super.key});
@@ -18,13 +19,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
     {'title': 'الخيميائي', 'author': 'باولو كويلو'},
     {'title': 'نظرية الفستق', 'author': 'فهد عامر الأحمدي'},
     {'title': 'أب غني أب فقير', 'author': 'روبرت كيوساكي'},
-    {'title': 'أب غني أب فقير', 'author': 'روبرت كيوساكي'},
-    {'title': 'قوة العادات', 'author': 'تشارلز دوهيج'},
-    {'title': 'قوة العادات', 'author': 'تشارلز دوهيج'},
-    {'title': 'الرجال من المريخ', 'author': 'جون جراي'},
-    {'title': 'الرجال من المريخ', 'author': 'جون جراي'},
-    {'title': 'الرجال من المريخ', 'author': 'جون جراي'},
-    {'title': 'عقل غير هادئ', 'author': 'كاي جاميسون'},
   ];
 
   @override
@@ -33,8 +27,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
     _loadBooks();
   }
 
+  // Simulate loading
   Future<void> _loadBooks() async {
-    await Future.delayed(const Duration(seconds: 1)); // Simulate loading
+    await Future.delayed(const Duration(seconds: 1));
     setState(() {
       filteredBooks = sampleBooks;
       _isLoading = false;
@@ -70,7 +65,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       Container(
                         margin: const EdgeInsets.only(right: 16, top: 8),
                         child: Text(
-                          'إبحث في محفوظات المكتبة',
+                          'إبحث في محفوظات مكتبتك',
                           style: TextStyle(
                             color: Constants.subtitleTextColor,
                             fontSize: 20,
@@ -87,20 +82,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: TextField(
                   controller: _searchController,
-                  onChanged: (query) async {
-                    setState(() {
-                      _isLoading = true;
-                    });
-                    await Future.delayed(const Duration(seconds: 1));
-                    setState(() {
-                      filteredBooks = sampleBooks
-                          .where((book) =>
-                              book['title']!.contains(query) ||
-                              book['author']!.contains(query))
-                          .toList();
-                      _isLoading = false;
-                    });
-                  },
+                  // onChanged: (value) => ,
                   decoration: InputDecoration(
                     hintText: 'ابحث عن كتاب...',
                     prefixIcon: const Icon(Icons.search),
@@ -160,6 +142,18 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+                TextButton(
+                  onPressed: () {
+                    // TODO: make the books deletable from the user's library
+                  },
+                  child: Text(
+                    'تعديل >',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Constants.sideButtonColor,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -178,7 +172,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
               final book = books[index];
               return Container(
                 decoration: BoxDecoration(
-                  color: const Color.fromARGB(255, 243, 241, 234),
+                  color: Constants.BookBackgroundColor,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Column(

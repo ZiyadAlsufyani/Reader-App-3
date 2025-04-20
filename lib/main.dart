@@ -1,17 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:reader_app/core/theme/theme.dart';
+import 'package:reader_app/providers/book_provider.dart';
+import 'package:reader_app/screens/book_details_screen.dart';
+import 'package:reader_app/screens/main_screen.dart';
+import 'package:reader_app/providers/user_provider.dart';
 import 'package:reader_app/screens/onboarding_screen.dart';
 import 'package:reader_app/widgets/auth/login_form.dart';
-import './screens/main_menu_screen.dart';
+import 'package:reader_app/screens/profile_screen.dart';
 import './screens/login_screen.dart';
-import './core/theme/theme.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
 import 'amplifyconfiguration.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await _configureAmplify();
-  runApp(const MyApp());
+void main() {
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => BookProvider()),
+        ChangeNotifierProvider(create: (_) => UserProvider()),
+      ],
+      child: const MyApp(),
+    ),
+  );
 }
 
 Future<void> _configureAmplify() async {
@@ -34,14 +45,22 @@ class MyApp extends StatelessWidget {
       title: 'ملخصات الكتب',
       debugShowCheckedModeBanner: false,
       theme: appTheme,
+      // home: const MainScreen(),
       //home: const OnboardingScreen(),
       home: const LoginScreen(),
-      // home: const MainMenuPage(),
       builder: (context, child) {
         return Directionality(
           textDirection: TextDirection.rtl,
           child: child!,
         );
+      },
+      onGenerateRoute: (settings) {
+        if (settings.name == '/book-details') {
+          return MaterialPageRoute(
+            builder: (_) => const BookDetailsScreen(),
+          );
+        }
+        return null;
       },
     );
   }
