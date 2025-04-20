@@ -5,15 +5,15 @@ import 'package:reader_app/providers/book_provider.dart';
 import 'package:reader_app/screens/book_details_screen.dart';
 import 'package:reader_app/screens/main_screen.dart';
 import 'package:reader_app/providers/user_provider.dart';
-import 'package:reader_app/screens/onboarding_screen.dart';
-import 'package:reader_app/widgets/auth/login_form.dart';
-import 'package:reader_app/screens/profile_screen.dart';
 import './screens/login_screen.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
 import 'amplifyconfiguration.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await _configureAmplify();
+  
   runApp(
     MultiProvider(
       providers: [
@@ -27,17 +27,49 @@ void main() {
 
 Future<void> _configureAmplify() async {
   try {
-    final auth = AmplifyAuthCognito();
-    await Amplify.addPlugin(auth);
-    await Amplify.configure(amplifyconfig);
-    print('Successfully configured Amplify');
+    if (!Amplify.isConfigured) {
+      final auth = AmplifyAuthCognito();
+      await Amplify.addPlugin(auth);
+      await Amplify.configure(amplifyconfig);
+      safePrint('Successfully configured Amplify');
+    }
   } catch (e) {
-    print('Error configuring Amplify: $e');
+    safePrint('Error configuring Amplify: $e');
   }
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  bool _isLoading = true;
+  bool _isSignedIn = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkAuthStatus();
+  }
+
+  Future<void> _checkAuthStatus() async {
+    try {
+      final result = await Amplify.Auth.fetchAuthSession();
+      setState(() {
+        _isSignedIn = result.isSignedIn;
+        _isLoading = false;
+      });
+    } catch (e) {
+      safePrint('Error checking auth status: $e');
+      setState(() {
+        _isSignedIn = false;
+        _isLoading = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,9 +77,11 @@ class MyApp extends StatelessWidget {
       title: 'ملخصات الكتب',
       debugShowCheckedModeBanner: false,
       theme: appTheme,
-      // home: const MainScreen(),
-      //home: const OnboardingScreen(),
-      home: const LoginScreen(),
+      home: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : _isSignedIn
+              ? const MainScreen()
+              : const LoginScreen(),
       builder: (context, child) {
         return Directionality(
           textDirection: TextDirection.rtl,

@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:reader_app/core/constants/constants.dart';
 import 'package:reader_app/screens/login_screen.dart';
-import 'package:reader_app/screens/main_screen.dart';
 import './validators.dart';
 import 'package:reader_app/widgets/auth/auth_service.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
-import '../../screens/login_screen.dart';
 
 const Color primaryColor = Color(0xFF90323D); // New refined color
 
@@ -219,14 +217,7 @@ class _SignUpFormState extends State<SignUpForm> {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: _agreedToPolicy
-                  ? () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const MainScreen()),
-                      );
-                    }
-                  : null,
+              onPressed: _isLoading ? null : (_agreedToPolicy ? _submit : null),
               style: ElevatedButton.styleFrom(
                 backgroundColor: _agreedToPolicy
                     ? Constants.primaryButtonColor
