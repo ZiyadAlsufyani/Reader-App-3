@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:reader_app/providers/user_provider.dart';
 import 'package:reader_app/screens/forgot_password_screen.dart';
 import 'package:reader_app/screens/signup_screen.dart';
 import 'package:reader_app/widgets/common/main_button.dart';
 import './validators.dart';
-import 'package:collection/collection.dart';
-import 'package:reader_app/data/User.dart';
-import 'package:reader_app/screens/main_screen.dart';
+import './auth_service.dart';
+import 'package:amplify_flutter/amplify_flutter.dart';
+import '../../screens/main_screen.dart';
 
 class LoginForm extends StatefulWidget {
   const LoginForm({super.key});
@@ -20,28 +18,55 @@ class _LoginFormState extends State<LoginForm> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  bool _isLoading = false;
 
-  void _submit() {
-    User? matchedUser = users.firstWhereOrNull(
-      (user) =>
-          user.email == _emailController.text &&
-          user.password == _passwordController.text,
-    );
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
 
-    if (matchedUser != null) {
-      Provider.of<UserProvider>(context, listen: false).setUser(matchedUser);
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const MainScreen()),
-      );
-    } else {
-      // failure
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('البريد الإلكتروني أو كلمة المرور غير صحيحة'),
-          backgroundColor: Colors.red,
-        ),
-      );
+  Future<void> _submit() async {
+    if (_formKey.currentState!.validate()) {
+      setState(() {
+        _isLoading = true;
+      });
+
+      try {
+        final result = await signInUser(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+        );
+
+        if (result.isSignedIn && mounted) {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (context) => const MainScreen()),
+          );
+        }
+      } on AuthException catch (e) {
+        String errorMessage = 'خطأ في تسجيل الدخول';
+        
+        if (e.message.contains('UserNotFoundException')) {
+          errorMessage = 'البريد الإلكتروني غير مسجل';
+        } else if (e.message.contains('NotAuthorizedException')) {
+          errorMessage = 'كلمة المرور غير صحيحة';
+        } else if (e.message.contains('UserNotConfirmedException')) {
+          errorMessage = 'الرجاء تأكيد البريد الإلكتروني أولاً';
+        }
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(errorMessage)),
+          );
+        }
+      } finally {
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+          });
+        }
+      }
     }
   }
 
@@ -74,7 +99,7 @@ class _LoginFormState extends State<LoginForm> {
             textAlign: TextAlign.right,
             keyboardType: TextInputType.emailAddress,
             decoration: _inputDecoration('البريد الإلكتروني'),
-            validator: validateEmail,
+            validator: validateLoginEmail,
           ),
           const SizedBox(height: 16),
           TextFormField(
@@ -82,7 +107,7 @@ class _LoginFormState extends State<LoginForm> {
             textAlign: TextAlign.right,
             obscureText: true,
             decoration: _inputDecoration('كلمة المرور'),
-            validator: validatePassword,
+            validator: validateLoginPassword,
           ),
           const SizedBox(height: 8),
           Align(
