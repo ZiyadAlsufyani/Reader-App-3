@@ -1,0 +1,143 @@
+# This "input" configures a global authorization rule to enable public access to
+# all models in this schema. Learn more about authorization rules here: https://docs.amplify.aws/cli/graphql/authorization-rules
+input AMPLIFY { globalAuthRule: AuthRule = { allow: public } } # FOR TESTING ONLY!
+
+###################
+# 1. Reading Models
+###################
+
+type Book @model {
+  id: ID!
+  title: String!
+  description: String
+  coverImagelUrl: String!                             # S3 key
+
+  authorId: ID! @index(name: "byAuthor", sortKeyFields: [])  
+  author: Author @belongsTo(fields: ["authorId"])
+
+  slides: [Slide] @hasMany(indexName: "byBook", fields: ["id"])
+
+  totalSlides: Int!                    # To track reading progress percentage
+  category: String!                    # For book categorization
+  tags: [String]                       # For better book discovery
+  publishedDate: AWSDateTime!
+  readCount: Int!                      # Track popularity
+  averageRating: Float                 # Book rating
+  bookmarks: [UserBookmark] @hasMany(indexName: "byBook", fields: ["id"])  # Add this line
+}
+
+type Slide @model {
+  id: ID!
+  bookId: ID! @index(name: "byBook", sortKeyFields: ["slideNumber"])
+  book: Book   @belongsTo(fields: ["bookId"])
+
+  slideNumber: Int!
+  text: String!
+  imageUrl: String!                                 # S3 key
+}
+
+type Author @model {
+  id: ID!
+  name: String!
+  bio: String
+
+  books: [Book] @hasMany(indexName: "byAuthor", fields: ["id"])
+}
+
+# #####################
+# # 2. Community Models
+# #####################
+
+# type Thread @model {
+#   id: ID!
+#   bookId: ID
+#   title: String!
+
+#   comments: [Comment] @hasMany(indexName: "byThread", fields: ["id"])
+# }
+
+# type Comment @model {
+#   id: ID!
+#   threadId: ID! @index(name: "byThread", sortKeyFields: ["createdAt"])
+#   thread: Thread @belongsTo(fields: ["threadId"])
+
+#   authorId: ID!
+#   content: String!
+#   createdAt: AWSDateTime!                          # auto-timestamp
+# }
+
+############################
+# 3. User Profile & Activity
+############################
+
+type User @model
+  @auth(rules: [{ allow: owner, ownerField: "id", identityClaim: "sub" }]) {
+  id: ID! 
+    @auth(rules: [
+      # owners may read their own ID…
+      { allow: owner, ownerField: "id", identityClaim: "sub", operations: [read] }
+      # …but may NOT update it
+    ])                                         # Cognito sub
+  username: String!
+  email: String!
+  dailyStreak: Int!
+  lastActive: AWSDateTime!
+
+  progress:     [UserBookProgress] @hasMany(indexName: "byUser", fields: ["id"])
+  # achievements: [Achievement]       @hasMany(indexName: "byUser", fields: ["id"])
+  badges:       [Badge]             @hasMany(indexName: "byUser", fields: ["id"])
+  bookmarks:    [UserBookmark]      @hasMany(indexName: "byUser", fields: ["id"])  # Add this line
+  stats:        UserReadingStats    @hasOne
+}
+
+type UserBookProgress @model {
+  id: ID!
+  userId: ID! @index(name: "byUser", sortKeyFields: [])  
+  user: User @belongsTo(fields: ["userId"])
+
+  bookId: ID!
+  lastSlideNumber: Int!
+  updatedAt: AWSDateTime!                          # auto-timestamp
+}
+
+# type Achievement @model {
+#   id: ID!
+#   userId: ID! @index(name: "byUser", sortKeyFields: [])  
+#   user: User @belongsTo(fields: ["userId"])
+
+#   name: String!
+#   description: String
+#   unlockedAt: AWSDateTime!
+# }
+
+type Badge @model {
+  id: ID!
+  userId: ID! @index(name: "byUser", sortKeyFields: [])  
+  user: User @belongsTo(fields: ["userId"])
+
+  name: String!
+  iconUrl: String                                  # S3 key
+  earnedAt: AWSDateTime!
+}
+
+type UserBookmark @model {
+  id: ID!
+  userId: ID! @index(name: "byUser")
+  bookId: ID! @index(name: "byBook")
+  user: User @belongsTo(fields: ["userId"])
+  book: Book @belongsTo(fields: ["bookId"])
+  createdAt: AWSDateTime!
+}
+
+type UserReadingStats @model {
+  id: ID!
+  userId: ID! @index(name: "byUser")
+  user: User @belongsTo(fields: ["userId"])
+  
+  totalBooksRead: Int!
+  totalSlidesRead: Int!
+  readingTime: Int!                    # Total minutes spent reading
+  currentStreak: Int!
+  longestStreak: Int!
+  lastReadAt: AWSDateTime!
+}
