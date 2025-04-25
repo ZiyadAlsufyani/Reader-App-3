@@ -16,5 +16,11 @@ export type AmplifyDependentResourcesAttributes = {
       "UserPoolId": "string",
       "UserPoolName": "string"
     }
+  },
+  "storage": {
+    "readerAppContentStorage": {
+      "BucketName": "string",
+      "Region": "string"
+    }
   }
 }
