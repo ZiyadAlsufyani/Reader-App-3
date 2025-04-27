@@ -1,6 +1,7 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
-import '../../models/ModelProvider.dart';
+import 'package:amplify_api/amplify_api.dart';
+import 'package:reader_app/models/User.dart';
 
 /// Signs a user up with a username, password, and email. The required
 /// attributes may be different depending on your app's configuration.
@@ -69,7 +70,7 @@ Future<SignInResult> signInUser({
       username: email,
       password: password,
     );
-    
+
     if (result.isSignedIn) {
       try {
         // Try to create user record - this will only succeed for first-time users
@@ -80,7 +81,7 @@ Future<SignInResult> signInUser({
         safePrint('User record may already exist: $e');
       }
     }
-    
+
     return result;
   } on AuthException catch (e) {
     safePrint('Error signing in: ${e.message}');
@@ -139,20 +140,31 @@ Future<void> _createUserRecord(
   String userId,
   String username,
   String email,
-  String givenName,  // Add givenName parameter
+  String givenName,
 ) async {
   try {
     final user = User(
       id: userId,
       username: username,
       email: email,
-      givenName: givenName,  // Add givenName field
+      givenName: givenName,
       dailyStreak: 0,
       lastActive: TemporalDateTime.now(),
     );
 
-    await Amplify.DataStore.save(user);
-    safePrint('User record created in DataStore');
+    final request = ModelMutations.create(user);
+    final response = await Amplify.API.mutate(request: request).response;
+
+    if (response.errors.isNotEmpty) {
+      throw Exception(
+          'Failed to create user: ${response.errors.first.message}');
+    }
+
+    if (response.data == null) {
+      throw Exception('Failed to create user: No data returned');
+    }
+
+    safePrint('User record created in AppSync: ${response.data}');
   } catch (e) {
     safePrint('Error creating user record: $e');
     throw Exception('Failed to create user record');
@@ -164,7 +176,7 @@ Future<void> initializeUserRecord() async {
     // Get the current authenticated user
     final cognitoPlugin = Amplify.Auth.getPlugin(
       AmplifyAuthCognito.pluginKey,
-    );    
+    );
     final currentUser = await cognitoPlugin.getCurrentUser();
     final userId = currentUser.userId;
 
@@ -174,8 +186,8 @@ Future<void> initializeUserRecord() async {
             element.userAttributeKey == AuthUserAttributeKey.preferredUsername)
         .value;
     final email = attributes
-        .firstWhere((element) =>
-            element.userAttributeKey == AuthUserAttributeKey.email)
+        .firstWhere(
+            (element) => element.userAttributeKey == AuthUserAttributeKey.email)
         .value;
     final givenName = attributes
         .firstWhere((element) =>
@@ -187,7 +199,7 @@ Future<void> initializeUserRecord() async {
       userId,
       username,
       email,
-      givenName,  // Pass givenName to _createUserRecord
+      givenName,
     );
   } catch (e) {
     safePrint('Error initializing user record: $e');
