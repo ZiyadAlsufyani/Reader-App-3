@@ -45,6 +45,7 @@ type User @model
   id: ID!
   username: String!
   email: String!
+  givenName: String!
   dailyStreak: Int!
   lastActive: AWSDateTime!
 

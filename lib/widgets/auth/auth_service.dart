@@ -1,32 +1,34 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
+import '../../models/ModelProvider.dart';
 
 /// Signs a user up with a username, password, and email. The required
 /// attributes may be different depending on your app's configuration.
 Future<void> signUpUser({
- required String email,
- required String username,
- required String givenName,
- required String password,
+  required String email,
+  required String username,
+  required String givenName,
+  required String password,
 }) async {
- try {
-   final userAttributes = {
-     AuthUserAttributeKey.email: email,
-     AuthUserAttributeKey.givenName: givenName,
-     AuthUserAttributeKey.preferredUsername: username,
-     // additional attributes as needed
-   };
-   final result = await Amplify.Auth.signUp(
-     username: email,
-     password: password,
-     options: SignUpOptions(
-       userAttributes: userAttributes,
-     ),
-   );
-   await _handleSignUpResult(result);
- } on AuthException catch (e) {
-   safePrint('Error signing up user: ${e.message}');
- }
+  try {
+    final userAttributes = {
+      AuthUserAttributeKey.email: email,
+      AuthUserAttributeKey.givenName: givenName,
+      AuthUserAttributeKey.preferredUsername: username,
+      // additional attributes as needed
+    };
+    final result = await Amplify.Auth.signUp(
+      username: email,
+      password: password,
+      options: SignUpOptions(
+        userAttributes: userAttributes,
+      ),
+    );
+    await _handleSignUpResult(result);
+  } on AuthException catch (e) {
+    safePrint('Error signing up user: ${e.message}');
+    throw e;
+  }
 }
 
 Future<void> _handleSignUpResult(SignUpResult result) async {
@@ -50,6 +52,7 @@ Future<bool> confirmSignUp({
       username: email,
       confirmationCode: confirmationCode,
     );
+
     return result.isSignUpComplete;
   } on AuthException catch (e) {
     safePrint('Error confirming sign up: ${e.message}');
@@ -68,7 +71,14 @@ Future<SignInResult> signInUser({
     );
     
     if (result.isSignedIn) {
-      safePrint('Sign in successful');
+      try {
+        // Try to create user record - this will only succeed for first-time users
+        // since the User model has owner-based authorization
+        await initializeUserRecord();
+      } catch (e) {
+        // If the user record already exists, this will fail silently
+        safePrint('User record may already exist: $e');
+      }
     }
     
     return result;
@@ -84,7 +94,6 @@ void _handleCodeDelivery(AuthCodeDeliveryDetails codeDeliveryDetails) {
     'Please check your ${codeDeliveryDetails.deliveryMedium.name} for the code.',
   );
 }
-
 
 Future<void> resetPassword(String username) async {
   try {
@@ -123,5 +132,65 @@ Future<void> confirmResetPassword({
     safePrint('Password reset complete: ${result.isPasswordReset}');
   } on AuthException catch (e) {
     safePrint('Error resetting password: ${e.message}');
+  }
+}
+
+Future<void> _createUserRecord(
+  String userId,
+  String username,
+  String email,
+  String givenName,  // Add givenName parameter
+) async {
+  try {
+    final user = User(
+      id: userId,
+      username: username,
+      email: email,
+      givenName: givenName,  // Add givenName field
+      dailyStreak: 0,
+      lastActive: TemporalDateTime.now(),
+    );
+
+    await Amplify.DataStore.save(user);
+    safePrint('User record created in DataStore');
+  } catch (e) {
+    safePrint('Error creating user record: $e');
+    throw Exception('Failed to create user record');
+  }
+}
+
+Future<void> initializeUserRecord() async {
+  try {
+    // Get the current authenticated user
+    final cognitoPlugin = Amplify.Auth.getPlugin(
+      AmplifyAuthCognito.pluginKey,
+    );    
+    final currentUser = await cognitoPlugin.getCurrentUser();
+    final userId = currentUser.userId;
+
+    final attributes = await Amplify.Auth.fetchUserAttributes();
+    final username = attributes
+        .firstWhere((element) =>
+            element.userAttributeKey == AuthUserAttributeKey.preferredUsername)
+        .value;
+    final email = attributes
+        .firstWhere((element) =>
+            element.userAttributeKey == AuthUserAttributeKey.email)
+        .value;
+    final givenName = attributes
+        .firstWhere((element) =>
+            element.userAttributeKey == AuthUserAttributeKey.givenName)
+        .value;
+
+    // Create user record with Cognito sub as id
+    await _createUserRecord(
+      userId,
+      username,
+      email,
+      givenName,  // Pass givenName to _createUserRecord
+    );
+  } catch (e) {
+    safePrint('Error initializing user record: $e');
+    throw e;
   }
 }
