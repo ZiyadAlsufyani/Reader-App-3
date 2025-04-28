@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:reader_app/screens/BookContentScreen.dart';
 
 class ReadButton extends StatelessWidget {
   const ReadButton({super.key});
@@ -14,6 +15,12 @@ class ReadButton extends StatelessWidget {
         ),
       ),
       onPressed: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const BookContentScreen(),
+          ),
+        );
         // TODO: Navigate to reading screen
       },
       child: const Text(
