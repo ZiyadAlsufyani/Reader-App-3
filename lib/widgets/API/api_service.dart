@@ -60,7 +60,8 @@ class ApiService {
     QueryPredicate? where,
     int? limit,
   }) async {
-    final basePredicate = Slide.READ.eq(readId);
+    final readIdField = QueryField(fieldName: "readId");
+    final basePredicate = readIdField.eq(readId);
     final predicate = where != null ? basePredicate.and(where) : basePredicate;
     try {
       final request = ModelQueries.list(
@@ -100,9 +101,51 @@ class ApiService {
     }
   }
 
+  /// Create a new slide
+  static Future<Slide> createSlide(Slide slide) async {
+    final request = ModelMutations.create(slide);
+    final response = await Amplify.API.mutate(request: request).response;
+    return response.data!;
+  }
+
+  /// Update an existing slide
+  static Future<Slide> updateSlide(Slide slide) async {
+    final request = ModelMutations.update(slide);
+    final response = await Amplify.API.mutate(request: request).response;
+    return response.data!;
+  }
+
+  /// Delete a slide
+  static Future<Slide> deleteSlide(Slide slide) async {
+    final request = ModelMutations.delete(slide);
+    final response = await Amplify.API.mutate(request: request).response;
+    return response.data!;
+  }
+
   // ------------------------
   // User Profile Operations
   // ------------------------
+
+  /// Get a user by their ID
+  static Future<User?> getUserById(String userId) async {
+    try {
+      final request = ModelQueries.get(
+        User.classType,
+        UserModelIdentifier(
+          id: userId,
+        ),
+      );
+      final response = await Amplify.API.query(request: request).response;
+      final user = response.data;
+      if (user == null) {
+        safePrint('Errors: ${response.errors}');
+      }
+      return user;
+    } on ApiException catch (e) {
+      safePrint('Query failed: $e');
+      return null;
+    }
+  }
 
   /// Get a user profile by passing a User instance
   static Future<User?> getUser(User queriedUser) async {
@@ -123,13 +166,35 @@ class ApiService {
     }
   }
 
+  /// Create a new user profile
+  static Future<User> createUser(User user) async {
+    final request = ModelMutations.create(user);
+    final response = await Amplify.API.mutate(request: request).response;
+    return response.data!;
+  }
+
+  /// Update a user profile
+  static Future<User> updateUser(User user) async {
+    final request = ModelMutations.update(user);
+    final response = await Amplify.API.mutate(request: request).response;
+    return response.data!;
+  }
+
+  /// Delete a user profile
+  static Future<User> deleteUser(User user) async {
+    final request = ModelMutations.delete(user);
+    final response = await Amplify.API.mutate(request: request).response;
+    return response.data!;
+  }
+
   /// List user book progress entries for a given userId
   static Future<List<UserBookProgress?>> listProgressByUser(
     String userId, {
     QueryPredicate? where,
     int? limit,
   }) async {
-    final basePredicate = UserBookProgress.USER.eq(userId);
+    final userIdField = QueryField(fieldName: "userId");
+    final basePredicate = userIdField.eq(userId);
     final predicate = where != null ? basePredicate.and(where) : basePredicate;
     try {
       final request = ModelQueries.list(
@@ -150,13 +215,36 @@ class ApiService {
     }
   }
 
+  /// Create or update progress (upsert)
+  static Future<UserBookProgress> saveProgress(
+    UserBookProgress progress,
+  ) async {
+    final request = ModelMutations.create(progress);
+    final response = await Amplify.API.mutate(request: request).response;
+    return response.data!;
+  }
+
+  /// Delete a progress entry
+  static Future<UserBookProgress> deleteProgress(
+    UserBookProgress progress,
+  ) async {
+    final request = ModelMutations.delete(progress);
+    final response = await Amplify.API.mutate(request: request).response;
+    return response.data!;
+  }
+
+  // ------------------------
+  // Achievement Queries & Mutations
+  // ------------------------
+
   /// List achievements for a given userId
   static Future<List<Achievement?>> listAchievementsByUser(
     String userId, {
     QueryPredicate? where,
     int? limit,
   }) async {
-    final basePredicate = Achievement.USER.eq(userId);
+    final userIdField = QueryField(fieldName: "userId");
+    final basePredicate = userIdField.eq(userId);
     final predicate = where != null ? basePredicate.and(where) : basePredicate;
     try {
       final request = ModelQueries.list(
@@ -177,13 +265,36 @@ class ApiService {
     }
   }
 
+  /// Create an achievement
+  static Future<Achievement> createAchievement(
+    Achievement achievement,
+  ) async {
+    final request = ModelMutations.create(achievement);
+    final response = await Amplify.API.mutate(request: request).response;
+    return response.data!;
+  }
+
+  /// Delete an achievement
+  static Future<Achievement> deleteAchievement(
+    Achievement achievement,
+  ) async {
+    final request = ModelMutations.delete(achievement);
+    final response = await Amplify.API.mutate(request: request).response;
+    return response.data!;
+  }
+
+  // ------------------------
+  // Badge Queries & Mutations
+  // ------------------------
+
   /// List badges for a given userId
   static Future<List<Badge?>> listBadgesByUser(
     String userId, {
     QueryPredicate? where,
     int? limit,
   }) async {
-    final basePredicate = Badge.USER.eq(userId);
+    final userIdField = QueryField(fieldName: "userId");
+    final basePredicate = userIdField.eq(userId);
     final predicate = where != null ? basePredicate.and(where) : basePredicate;
     try {
       final request = ModelQueries.list(
@@ -204,27 +315,21 @@ class ApiService {
     }
   }
 
-  // ------------------------
-  // Mutation methods remain unchanged
-  // ------------------------
-
-  static Future<Read> createRead(Read read) async {
-    final request = ModelMutations.create(read);
+  /// Create a badge
+  static Future<Badge> createBadge(
+    Badge badge,
+  ) async {
+    final request = ModelMutations.create(badge);
     final response = await Amplify.API.mutate(request: request).response;
     return response.data!;
   }
 
-  static Future<Read> updateRead(Read read) async {
-    final request = ModelMutations.update(read);
+  /// Delete a badge
+  static Future<Badge> deleteBadge(
+    Badge badge,
+  ) async {
+    final request = ModelMutations.delete(badge);
     final response = await Amplify.API.mutate(request: request).response;
     return response.data!;
   }
-
-  static Future<Read> deleteRead(Read read) async {
-    final request = ModelMutations.delete(read);
-    final response = await Amplify.API.mutate(request: request).response;
-    return response.data!;
-  }
-
-  // (Other mutation methods for Slide, User, Progress, Achievement, Badge follow the same pattern...)
 }
