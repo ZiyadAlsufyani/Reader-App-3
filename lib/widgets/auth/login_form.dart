@@ -6,6 +6,8 @@ import './validators.dart';
 import './auth_service.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import '../../screens/main_screen.dart';
+import 'package:reader_app/providers/user_provider.dart';
+import 'package:provider/provider.dart';
 
 class LoginForm extends StatefulWidget {
   const LoginForm({super.key});
@@ -46,7 +48,7 @@ class _LoginFormState extends State<LoginForm> {
         }
       } on AuthException catch (e) {
         String errorMessage = 'خطأ في تسجيل الدخول';
-        
+
         if (e.message.contains('UserNotFoundException')) {
           errorMessage = 'البريد الإلكتروني غير مسجل';
         } else if (e.message.contains('NotAuthorizedException')) {
@@ -134,7 +136,7 @@ class _LoginFormState extends State<LoginForm> {
           MainButton(title: 'تسجيل دخول', onPressed: _submit),
           const SizedBox(height: 24),
           TextButton(
-              onPressed: () => Navigator.push(
+              onPressed: () => Navigator.pushReplacement(
                     context,
                     MaterialPageRoute(builder: (_) => const SignUpScreen()),
                   ),

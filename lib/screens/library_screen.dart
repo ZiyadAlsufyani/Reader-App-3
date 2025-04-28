@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:reader_app/core/constants/constants.dart';
 import 'package:reader_app/screens/book_details_screen.dart';
 import 'package:reader_app/widgets/common/bottom_app_bar.dart';
+import 'package:amplify_flutter/amplify_flutter.dart';
+import 'package:file_picker/file_picker.dart';
 
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({super.key});
@@ -25,6 +27,40 @@ class _LibraryScreenState extends State<LibraryScreen> {
   void initState() {
     super.initState();
     _loadBooks();
+  }
+
+  Future<void> uploadImage() async {
+    // Select a file from the device
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      withData: false,
+      // Ensure to get file stream for better performance
+      withReadStream: true,
+      allowedExtensions: ['jpg', 'png', 'gif'],
+    );
+
+    if (result == null) {
+      safePrint('No file selected');
+      return;
+    }
+
+    // Upload file using the filename
+    final platformFile = result.files.single;
+    try {
+      final result = await Amplify.Storage.uploadFile(
+        localFile: AWSFile.fromStream(
+          platformFile.readStream!,
+          size: platformFile.size,
+        ),
+        path: StoragePath.fromString('public/${platformFile.name}'),
+        onProgress: (progress) {
+          safePrint('Fraction completed: ${progress.fractionCompleted}');
+        },
+      ).result;
+      safePrint('Successfully uploaded file: ${result.uploadedItem.path}');
+    } on StorageException catch (e) {
+      safePrint(e.message);
+    }
   }
 
   // Simulate loading
@@ -115,6 +151,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 )
               else
                 _bookSection('النتائج', filteredBooks),
+
+              Container(
+                child: ElevatedButton(
+                    onPressed: () => uploadImage(),
+                    child: const Text('إضافة صورة جديد')),
+              )
             ],
           ),
         ),
