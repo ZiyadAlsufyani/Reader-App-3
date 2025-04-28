@@ -173,28 +173,38 @@ Future<void> _createUserRecord(
 
 Future<void> initializeUserRecord() async {
   try {
-    // Get the current authenticated user
+    // 1. Get the current authenticated user
     final cognitoPlugin = Amplify.Auth.getPlugin(
       AmplifyAuthCognito.pluginKey,
     );
     final currentUser = await cognitoPlugin.getCurrentUser();
     final userId = currentUser.userId;
 
+    // 2. Try to fetch an existing User with that id
+    final getRequest = ModelQueries.get<User>(
+      User.classType,
+      UserModelIdentifier(id: userId),
+    );
+    final getResponse = await Amplify.API.query(request: getRequest).response;
+
+    if (getResponse.data != null) {
+      // A record already exists – no need to create one.
+      safePrint('User record already exists in AppSync: ${getResponse.data}');
+      return;
+    }
+
+    // 3. No existing record, so fetch attributes and create the record
     final attributes = await Amplify.Auth.fetchUserAttributes();
     final username = attributes
-        .firstWhere((element) =>
-            element.userAttributeKey == AuthUserAttributeKey.preferredUsername)
+        .firstWhere((attr) => attr.userAttributeKey == AuthUserAttributeKey.preferredUsername)
         .value;
     final email = attributes
-        .firstWhere(
-            (element) => element.userAttributeKey == AuthUserAttributeKey.email)
+        .firstWhere((attr) => attr.userAttributeKey == AuthUserAttributeKey.email)
         .value;
     final givenName = attributes
-        .firstWhere((element) =>
-            element.userAttributeKey == AuthUserAttributeKey.givenName)
+        .firstWhere((attr) => attr.userAttributeKey == AuthUserAttributeKey.givenName)
         .value;
 
-    // Create user record with Cognito sub as id
     await _createUserRecord(
       userId,
       username,
