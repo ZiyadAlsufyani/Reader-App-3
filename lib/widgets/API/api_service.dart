@@ -126,6 +126,27 @@ class ApiService {
   // User Profile Operations
   // ------------------------
 
+  /// Get a user by their ID
+  static Future<User?> getUserById(String userId) async {
+    try {
+      final request = ModelQueries.get(
+        User.classType,
+        UserModelIdentifier(
+          id: userId,
+        ),
+      );
+      final response = await Amplify.API.query(request: request).response;
+      final user = response.data;
+      if (user == null) {
+        safePrint('Errors: ${response.errors}');
+      }
+      return user;
+    } on ApiException catch (e) {
+      safePrint('Query failed: $e');
+      return null;
+    }
+  }
+
   /// Get a user profile by passing a User instance
   static Future<User?> getUser(User queriedUser) async {
     try {

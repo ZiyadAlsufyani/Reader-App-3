@@ -1,7 +1,7 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
-import 'package:amplify_api/amplify_api.dart';
 import 'package:reader_app/models/User.dart';
+import 'package:reader_app/widgets/API/api_service.dart';
 
 /// Signs a user up with a username, password, and email. The required
 /// attributes may be different depending on your app's configuration.
@@ -152,19 +152,8 @@ Future<void> _createUserRecord(
       lastActive: TemporalDateTime.now(),
     );
 
-    final request = ModelMutations.create(user);
-    final response = await Amplify.API.mutate(request: request).response;
-
-    if (response.errors.isNotEmpty) {
-      throw Exception(
-          'Failed to create user: ${response.errors.first.message}');
-    }
-
-    if (response.data == null) {
-      throw Exception('Failed to create user: No data returned');
-    }
-
-    safePrint('User record created in AppSync: ${response.data}');
+    final createdUser = await ApiService.createUser(user);
+    safePrint('User record created in AppSync: $createdUser');
   } catch (e) {
     safePrint('Error creating user record: $e');
     throw Exception('Failed to create user record');
@@ -181,15 +170,11 @@ Future<void> initializeUserRecord() async {
     final userId = currentUser.userId;
 
     // 2. Try to fetch an existing User with that id
-    final getRequest = ModelQueries.get<User>(
-      User.classType,
-      UserModelIdentifier(id: userId),
-    );
-    final getResponse = await Amplify.API.query(request: getRequest).response;
+    final existingUser = await ApiService.getUserById(userId);
 
-    if (getResponse.data != null) {
+    if (existingUser != null) {
       // A record already exists – no need to create one.
-      safePrint('User record already exists in AppSync: ${getResponse.data}');
+      safePrint('User record already exists in AppSync: $existingUser');
       return;
     }
 
