@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:reader_app/data/Book.dart';
-import 'package:reader_app/widgets/mainwidget/BookSection.dart';
-import 'package:reader_app/widgets/mainwidget/ContinueReadingCard.dart';
-import 'package:reader_app/widgets/mainwidget/MainHeader.dart';
+import 'package:reader_app/widgets/mainwidget/book_section.dart';
+import 'package:reader_app/widgets/mainwidget/continue_reading_card.dart';
+import 'package:reader_app/widgets/mainwidget/main_header.dart';
 import '../core/constants/constants.dart';
 
 import '../widgets/common/bottom_app_bar.dart';
