@@ -22,6 +22,14 @@ class BookDetailsScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(book.title),
         backgroundColor: Constants.BookBackgroundColor,
+        iconTheme: IconThemeData(
+          color: Constants.mainTextColor,
+        ),
+        titleTextStyle: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.bold,
+          color: Constants.mainTextColor,
+        ),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),

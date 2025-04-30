@@ -17,7 +17,7 @@ class MainHeader extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             color: Constants.BookBackgroundColor,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(28),
             boxShadow: [
               BoxShadow(
                 color: const Color.fromARGB(50, 0, 0, 0),
