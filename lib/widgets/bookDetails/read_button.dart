@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:reader_app/screens/BookContentScreen.dart';
+import 'package:reader_app/screens/book_content_screen.dart';
 
 class ReadButton extends StatelessWidget {
   const ReadButton({super.key});

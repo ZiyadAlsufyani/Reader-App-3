@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:reader_app/data/BookPageModel.dart';
-import 'package:reader_app/providers/BookProgressProvider.dart';
-import 'package:reader_app/widgets/slideshow/bookContentPage.dart';
-import '../providers/book_provider.dart'; // your real provider
+import 'package:reader_app/providers/book_progress_provider.dart';
+import 'package:reader_app/providers/book_provider.dart';
+import 'package:reader_app/widgets/slideshow/book_content_page.dart';
 
 class BookContentScreen extends StatefulWidget {
   const BookContentScreen({Key? key}) : super(key: key);

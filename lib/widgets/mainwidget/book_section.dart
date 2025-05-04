@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import 'package:reader_app/core/constants/constants.dart';
 import 'package:reader_app/data/Book.dart';
 import 'package:reader_app/providers/book_provider.dart';
-import 'package:reader_app/screens/book_details_screen.dart';
 import 'package:reader_app/widgets/common/books.dart';
 
 class BookSection extends StatelessWidget {

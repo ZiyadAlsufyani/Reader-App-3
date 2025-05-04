@@ -16,7 +16,7 @@ class MainHeader extends StatelessWidget {
         },
         child: Container(
           decoration: BoxDecoration(
-            color: Constants.BookBackgroundColor,
+            color: Constants.bookBackgroundColor,
             borderRadius: BorderRadius.circular(28),
             boxShadow: [
               BoxShadow(

@@ -31,7 +31,7 @@ class BookCard extends StatelessWidget {
             offset: const Offset(0, 4),
           ),
         ],
-        color: Constants.BookBackgroundColor,
+        color: Constants.bookBackgroundColor,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(

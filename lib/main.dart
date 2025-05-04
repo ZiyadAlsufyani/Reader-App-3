@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:reader_app/core/theme/theme.dart';
-import 'package:reader_app/providers/BookProgressProvider.dart';
+import 'package:reader_app/providers/book_progress_provider.dart';
 import 'package:reader_app/providers/book_provider.dart';
-import 'package:reader_app/screens/BookContentScreen.dart';
 import 'package:reader_app/screens/book_details_screen.dart';
 import 'package:reader_app/screens/main_screen.dart';
 import 'package:reader_app/providers/user_provider.dart';

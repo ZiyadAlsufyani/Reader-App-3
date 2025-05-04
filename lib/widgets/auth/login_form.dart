@@ -6,8 +6,6 @@ import './validators.dart';
 import './auth_service.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import '../../screens/main_screen.dart';
-import 'package:reader_app/providers/user_provider.dart';
-import 'package:provider/provider.dart';
 
 class LoginForm extends StatefulWidget {
   const LoginForm({super.key});

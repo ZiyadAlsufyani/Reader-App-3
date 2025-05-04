@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:reader_app/core/constants/constants.dart';
-import 'package:reader_app/screens/book_details_screen.dart';
 import 'package:reader_app/widgets/common/bottom_app_bar.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:file_picker/file_picker.dart';
@@ -152,11 +151,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
               else
                 _bookSection('النتائج', filteredBooks),
 
-              Container(
-                child: ElevatedButton(
-                    onPressed: () => uploadImage(),
-                    child: const Text('إضافة صورة جديد')),
-              )
+              ElevatedButton(
+                  onPressed: () => uploadImage(),
+                  child: const Text('إضافة صورة جديد'))
             ],
           ),
         ),
@@ -214,7 +211,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
               final book = books[index];
               return Container(
                 decoration: BoxDecoration(
-                  color: Constants.BookBackgroundColor,
+                  color: Constants.bookBackgroundColor,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Column(

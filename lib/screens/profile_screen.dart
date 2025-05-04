@@ -15,7 +15,7 @@ class ProfileScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text('الملف الشخصي'),
-        backgroundColor: Constants.BookBackgroundColor,
+        backgroundColor: Constants.bookBackgroundColor,
         iconTheme: IconThemeData(
           color: Constants.mainTextColor,
         ),

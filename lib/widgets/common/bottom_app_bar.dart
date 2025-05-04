@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:reader_app/screens/main_screen.dart';
-import 'package:reader_app/screens/profile_screen.dart';
 import '../../core/constants/constants.dart';
 import '../../screens/library_screen.dart';
 // import '../screens/EXPLORE_SCREEN.DART'; TODO: explore page
