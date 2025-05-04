@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:reader_app/providers/book_provider.dart';
-import 'package:reader_app/widgets/bookDetails/BookCoverHeader.dart';
-import 'package:reader_app/widgets/bookDetails/BookInfoCard.dart';
-import 'package:reader_app/widgets/bookDetails/CategoryChips.dart';
-import 'package:reader_app/widgets/bookDetails/ReadButton.dart';
+import 'package:reader_app/widgets/bookDetails/book_cover_header.dart';
+import 'package:reader_app/widgets/bookDetails/book_info_card.dart';
+import 'package:reader_app/widgets/bookDetails/category_chips.dart';
+import 'package:reader_app/widgets/bookDetails/read_button.dart';
 
 class BookDetailsScreen extends StatelessWidget {
   const BookDetailsScreen({Key? key}) : super(key: key);
