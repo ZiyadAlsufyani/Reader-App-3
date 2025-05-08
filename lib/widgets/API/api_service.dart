@@ -233,6 +233,34 @@ class ApiService {
     return response.data!;
   }
 
+  /// Get the most recent book progress for a user
+  static Future<UserBookProgress?> getLastReadProgress(String userId) async {
+    try {
+      final userIdField = QueryField(fieldName: "userId");
+      final basePredicate = userIdField.eq(userId);
+      
+      final request = ModelQueries.list(
+        UserBookProgress.classType,
+        where: basePredicate,
+        // Get the most recent one first
+        limit: 1,
+      );
+      
+      final response = await Amplify.API.query(request: request).response;
+      final progresses = response.data?.items;
+      
+      if (progresses == null || progresses.isEmpty) {
+        return null;
+      }
+      
+      // Return the most recent progress
+      return progresses.first;
+    } on ApiException catch (e) {
+      safePrint('Query failed: $e');
+      return null;
+    }
+  }
+
   // ------------------------
   // Achievement Queries & Mutations
   // ------------------------
