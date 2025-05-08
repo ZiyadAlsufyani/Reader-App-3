@@ -8,11 +8,7 @@ class ReadButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return ElevatedButton(
       style: ElevatedButton.styleFrom(
-        backgroundColor: const Color(0xFF004225),
         minimumSize: const Size(double.infinity, 50),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
       ),
       onPressed: () {
         Navigator.push(
@@ -23,9 +19,9 @@ class ReadButton extends StatelessWidget {
         );
         // TODO: Navigate to reading screen
       },
-      child: const Text(
+      child: Text(
         'إقرأ الآن',
-        style: TextStyle(fontSize: 18, color: Colors.white),
+        style: Theme.of(context).textTheme.bodyMedium,
       ),
     );
   }

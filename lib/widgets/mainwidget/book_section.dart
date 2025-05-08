@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:reader_app/core/constants/constants.dart';
-import 'package:reader_app/data/Book.dart';
+// import 'package:reader_app/data/Book.dart';
+import 'package:reader_app/models/Read.dart';
 import 'package:reader_app/providers/book_provider.dart';
+import 'package:reader_app/widgets/API/api_service.dart';
 import 'package:reader_app/widgets/common/books.dart';
 
 class BookSection extends StatelessWidget {
   final String title;
-  final List<Book> books;
+  final Future<List<Read?>> books;
 
   const BookSection({super.key, required this.title, required this.books});
 
@@ -21,11 +23,7 @@ class BookSection extends StatelessWidget {
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             Text(
               title,
-              style: TextStyle(
-                color: Constants.mainTextColor,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: Theme.of(context).textTheme.titleMedium,
             ),
             TextButton(
               onPressed: () {
@@ -34,39 +32,51 @@ class BookSection extends StatelessWidget {
               },
               child: Text(
                 'عرض الكل >',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Constants.sideButtonColor,
-                ),
+                style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
           ]),
           const SizedBox(height: 8),
           SizedBox(
             height: 260,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemCount: books.length,
-              itemBuilder: (context, index) {
-                final book = books[index];
+            child: FutureBuilder<List<Read?>>(
+              future: books,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                } else if (snapshot.hasError) {
+                  return Center(child: Text('خطأ: ${snapshot.error}'));
+                } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                  return const Center(child: Text('لا توجد نتائج للبحث'));
+                }
 
-                return Padding(
-                  padding: const EdgeInsets.only(
-                      left: 8, right: 8), // 👈 spacing between cards
-                  child: GestureDetector(
-                    onTap: () {
-                      Provider.of<BookProvider>(context, listen: false)
-                          .setBook(book);
-                      Navigator.pushNamed(context, '/book-details');
-                    },
-                    child: BookCard(
-                      imagePath: book.imagePath,
-                      category: book.categories.first,
-                      title: book.title,
-                      author: book.author,
-                      price: 25.0,
-                    ),
-                  ),
+                final bookList = snapshot.data!;
+                return ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: bookList.length,
+                  itemBuilder: (context, index) {
+                    final book = bookList[index];
+
+                    return Padding(
+                      padding: const EdgeInsets.only(
+                          left: 8, right: 8), // spacing between cards
+                      child: GestureDetector(
+                        onTap: () {
+                          Navigator.pushNamed(
+                            context,
+                            '/book-details',
+                            arguments: book,
+                          );
+                        },
+                        child: BookCard(
+                          imagePath: book?.thumbnailUrl ?? '',
+                          category: '',
+                          title: book?.title ?? '',
+                          author: book?.AuthorName ?? '',
+                        ),
+                      ),
+                    );
+                  },
                 );
               },
             ),

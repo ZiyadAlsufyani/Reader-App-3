@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:reader_app/core/constants/constants.dart';
-import 'package:reader_app/widgets/common/bottom_app_bar.dart';
 import 'package:reader_app/widgets/profile/activity_graph.dart.dart';
 import 'package:reader_app/widgets/profile/theme_mode_toggle.dart';
 import 'package:reader_app/widgets/profile/profile_header.dart';
@@ -15,15 +13,7 @@ class ProfileScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text('الملف الشخصي'),
-        backgroundColor: Constants.bookBackgroundColor,
-        iconTheme: IconThemeData(
-          color: Constants.mainTextColor,
-        ),
-        titleTextStyle: TextStyle(
-          fontSize: 20,
-          fontWeight: FontWeight.bold,
-          color: Constants.mainTextColor,
-        ),
+        titleTextStyle: Theme.of(context).textTheme.titleMedium,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -35,7 +25,7 @@ class ProfileScreen extends StatelessWidget {
             SectionTitle(title: 'الوضع'),
             ThemeModeToggle(),
             SizedBox(height: 20),
-            SectionTitle(title: 'ْعملية القراءة'),
+            SectionTitle(title: 'عملية القراءة'),
             ReadingProgressIndicator(),
             SizedBox(height: 20),
             SectionTitle(title: 'التقرير الشهري'),
@@ -43,7 +33,6 @@ class ProfileScreen extends StatelessWidget {
           ],
         ),
       ),
-      bottomNavigationBar: const CustomBottomAppBar(selectedIndex: 3),
     );
   }
 }

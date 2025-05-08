@@ -4,6 +4,11 @@ import '../../core/constants/constants.dart';
 import '../../screens/library_screen.dart';
 // import '../screens/EXPLORE_SCREEN.DART'; TODO: explore page
 
+// bottom app bar widget, which is used in the main screen and library screen and
+// (later Explore page), it has 3 buttons, home, library and explore
+// when the user clicks on any of the buttons, it navigates to the corresponding screen
+// when user clicks on the current screen button, it does nothing
+
 class CustomBottomAppBar extends StatelessWidget {
   final int selectedIndex;
 
@@ -37,7 +42,6 @@ class CustomBottomAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BottomAppBar(
-      color: Colors.white,
       shape: const CircularNotchedRectangle(),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -53,7 +57,9 @@ class CustomBottomAppBar extends StatelessWidget {
   Widget _iconButton(context, IconData icon, int caseNumber) {
     return Expanded(
         child: InkWell(
-            onTap: () => _navigate(context, caseNumber),
+            onTap: () => (caseNumber != selectedIndex)
+                ? _navigate(context, caseNumber)
+                : null,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [

@@ -6,6 +6,8 @@ import './validators.dart';
 import './auth_service.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import '../../screens/main_screen.dart';
+import 'package:reader_app/providers/user_provider.dart';
+import 'package:provider/provider.dart';
 
 class LoginForm extends StatefulWidget {
   const LoginForm({super.key});
@@ -33,6 +35,16 @@ class _LoginFormState extends State<LoginForm> {
         _isLoading = true;
       });
 
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext context) {
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
+        },
+      );
+
       try {
         final result = await signInUser(
           email: _emailController.text.trim(),
@@ -40,9 +52,12 @@ class _LoginFormState extends State<LoginForm> {
         );
 
         if (result.isSignedIn && mounted) {
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (context) => const MainScreen()),
-          );
+          // Load user data after successful sign in
+          await Provider.of<UserProvider>(context, listen: false).loadUser();
+
+          // Navigator.of(context).pushReplacement(
+          //   MaterialPageRoute(builder: (context) => const MainScreen()),
+          // );
         }
       } on AuthException catch (e) {
         String errorMessage = 'خطأ في تسجيل الدخول';
@@ -65,6 +80,10 @@ class _LoginFormState extends State<LoginForm> {
           setState(() {
             _isLoading = false;
           });
+          Navigator.of(context).pop();
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (context) => const MainScreen()),
+          );
         }
       }
     }

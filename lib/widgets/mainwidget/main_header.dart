@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:reader_app/providers/user_provider.dart';
 import 'package:reader_app/screens/profile_screen.dart';
-import '../../core/constants/constants.dart';
 
 class MainHeader extends StatelessWidget {
   const MainHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
+    String? name = Provider.of<UserProvider>(context).user?.givenName ?? 'زائر';
+    int? dailyStreak = Provider.of<UserProvider>(context).user?.dailyStreak;
+
     return Align(
       alignment: Alignment.topRight,
       child: GestureDetector(
@@ -16,8 +20,10 @@ class MainHeader extends StatelessWidget {
         },
         child: Container(
           decoration: BoxDecoration(
-            color: Constants.bookBackgroundColor,
-            borderRadius: BorderRadius.circular(28),
+            color: Theme.of(context).colorScheme.primary,
+            borderRadius: BorderRadius.only(
+                bottomLeft: Radius.circular(28),
+                bottomRight: Radius.circular(28)),
             boxShadow: [
               BoxShadow(
                 color: const Color.fromARGB(50, 0, 0, 0),
@@ -35,18 +41,14 @@ class MainHeader extends StatelessWidget {
                 children: [
                   const CircleAvatar(
                     radius: 26,
+                    backgroundColor: Color.fromARGB(255, 128, 128, 128),
                     // backgroundImage: TODO: bring user's avatar
-                    backgroundColor: Colors.grey,
                   ),
                   Container(
                     margin: const EdgeInsets.only(right: 16, top: 32),
                     child: Text(
-                      'أهلاً بعودتك يا تركي', //TODO: bring the name of the user
-                      style: TextStyle(
-                        color: Constants.mainTextColor,
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      'أهلاً بعودتك يا ${name}',
+                      style: Theme.of(context).textTheme.headlineLarge,
                     ),
                   ),
                 ],
@@ -55,18 +57,14 @@ class MainHeader extends StatelessWidget {
               Container(
                 margin: const EdgeInsets.only(right: 16, top: 8),
                 child: Text(
-                  '12 يوم قراءة متواصلة، استمر ✊', //TODO: extract the streak of the user
-                  style: TextStyle(
-                    color: Constants.subtitleTextColor,
-                    fontSize: 18,
-                  ),
+                  '${dailyStreak} يوم قراءة متواصلة،', //TODO: extract the streak of the user
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
               SizedBox(height: 20),
               Center(
                 child: Icon(
                   Icons.keyboard_double_arrow_down_rounded,
-                  color: Constants.mainTextColor,
                   size: 16,
                 ),
               )
@@ -75,44 +73,5 @@ class MainHeader extends StatelessWidget {
         ),
       ),
     );
-    // return Padding(
-    //   padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16),
-    //   child: Row(
-    //     crossAxisAlignment: CrossAxisAlignment.center,
-    //     children: [
-    //       // ✅ Avatar
-    //       const CircleAvatar(
-    //         radius: 26,
-    //         // backgroundImage: AssetImage('assets/images/avatar.png'), // update this path
-    //         backgroundColor: Colors.grey,
-    //       ),
-    //       const SizedBox(width: 12),
-
-    //       // ✅ Welcome Text
-    //       Expanded(
-    //         child: Text.rich(
-    //           TextSpan(
-    //             text: 'أهلاً بعودتك يا ',
-    //             style: TextStyle(
-    //               color: Constants.mainTextColor,
-    //               fontSize: 20,
-    //               fontWeight: FontWeight.w600,
-    //             ),
-    //             children: const [
-    //               TextSpan(
-    //                 text: 'تركي',
-    //                 style: TextStyle(
-    //                   color: Color(0xFF5B4DB1),
-    //                   fontWeight: FontWeight.bold,
-    //                 ),
-    //               ),
-    //             ],
-    //           ),
-    //           textAlign: TextAlign.start,
-    //         ),
-    //       ),
-    //     ],
-    //   ),
-    // );
   }
 }

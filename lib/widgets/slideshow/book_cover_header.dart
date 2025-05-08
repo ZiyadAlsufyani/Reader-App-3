@@ -15,12 +15,12 @@ class BookCoverHeader extends StatelessWidget {
       child: Container(
         height: screenHeight * 0.5,
         decoration: BoxDecoration(
-          color: const Color(0xFFFCEEDB),
+          color: Theme.of(context).colorScheme.primary,
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
               color: const Color.fromARGB(50, 0, 0, 0),
-              blurRadius: 10,
+              blurRadius: 2,
               offset: const Offset(0, 4),
             ),
           ],
@@ -83,14 +83,11 @@ class BookCoverHeader extends StatelessWidget {
                 const SizedBox(height: 16),
                 Text(
                   book.title,
-                  style: const TextStyle(
-                      fontSize: 20, fontWeight: FontWeight.bold),
+                  style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  'بواسطة ${book.author}',
-                  style: const TextStyle(fontSize: 14, color: Colors.grey),
-                ),
+                Text('بواسطة ${book.author}',
+                    style: Theme.of(context).textTheme.bodySmall),
                 const SizedBox(height: 8),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,

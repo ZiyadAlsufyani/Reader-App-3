@@ -6,7 +6,6 @@ class BookCard extends StatelessWidget {
   final String category;
   final String title;
   final String author;
-  final double price;
 
   const BookCard({
     super.key,
@@ -14,7 +13,6 @@ class BookCard extends StatelessWidget {
     required this.category,
     required this.title,
     required this.author,
-    required this.price,
   });
 
   @override
@@ -31,7 +29,7 @@ class BookCard extends StatelessWidget {
             offset: const Offset(0, 4),
           ),
         ],
-        color: Constants.bookBackgroundColor,
+        color: Theme.of(context).colorScheme.primary,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
@@ -67,42 +65,24 @@ class BookCard extends StatelessWidget {
                     children: [
                       Text(
                         category,
-                        style: const TextStyle(
-                          color: Color.fromARGB(255, 0, 0, 0),
-                          fontSize: 12,
-                        ),
+                        style: Theme.of(context).textTheme.bodySmall,
                       ),
                       const SizedBox(height: 2),
                       Text(
                         title,
-                        style: const TextStyle(
-                          color: Color.fromARGB(255, 0, 0, 0),
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                        ),
+                        style: Theme.of(context).textTheme.bodyMedium,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 2),
                       Text(
                         author,
-                        style: const TextStyle(
-                          color: Color.fromARGB(255, 0, 0, 0),
-                          fontSize: 12,
-                        ),
+                        style: Theme.of(context).textTheme.bodySmall,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
-                  // Text(
-                  //   '\$${price.toStringAsFixed(2)}',
-                  //   style: const TextStyle(
-                  //     color: Color.fromARGB(255, 0, 0, 0),
-                  //     fontSize: 16,
-                  //     fontWeight: FontWeight.bold,
-                  //   ),
-                  // )
                 ],
               ),
             ),

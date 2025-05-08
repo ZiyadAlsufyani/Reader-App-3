@@ -22,7 +22,6 @@ class BookDetailsScreen extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: Colors.white,
         body: Column(
           children: [
             Expanded(

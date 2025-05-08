@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:reader_app/providers/user_provider.dart';
 
 class ProfileHeader extends StatefulWidget {
   const ProfileHeader({super.key});
@@ -9,13 +11,20 @@ class ProfileHeader extends StatefulWidget {
 
 class _ProfileHeaderState extends State<ProfileHeader> {
   bool isEditing = false;
-  String name = "Meshal Alfaifi"; // For now, static
+  String? name;
+  String? email;
   final TextEditingController _controller = TextEditingController();
 
   @override
-  void initState() {
-    super.initState();
-    _controller.text = name;
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    final user = Provider.of<UserProvider>(context).user;
+    if (user != null) {
+      name = user.givenName;
+      email = user.email;
+      _controller.text = name!;
+    }
   }
 
   void _toggleEdit() {
@@ -40,7 +49,7 @@ class _ProfileHeaderState extends State<ProfileHeader> {
             ? TextField(
                 controller: _controller,
                 decoration: InputDecoration(
-                  labelText: 'Name',
+                  labelText: 'الأسم',
                   suffixIcon: IconButton(
                     icon: const Icon(Icons.check),
                     onPressed: _saveName,
@@ -50,9 +59,8 @@ class _ProfileHeaderState extends State<ProfileHeader> {
             : Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(name,
-                      style: const TextStyle(
-                          fontSize: 22, fontWeight: FontWeight.bold)),
+                  Text(name ?? 'لا يوجد اسم',
+                      style: Theme.of(context).textTheme.titleMedium),
                   IconButton(
                     icon: const Icon(Icons.edit),
                     onPressed: _toggleEdit,
@@ -60,7 +68,8 @@ class _ProfileHeaderState extends State<ProfileHeader> {
                 ],
               ),
         const SizedBox(height: 8),
-        const Text('meshal@example.com', style: TextStyle(fontSize: 16)),
+        Text(email ?? 'لا يوجد بريد إلكتروني',
+            style: Theme.of(context).textTheme.bodyMedium),
       ],
     );
   }
