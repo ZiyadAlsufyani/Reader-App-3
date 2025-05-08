@@ -1,47 +1,51 @@
-import 'package:flutter/foundation.dart';
-import '../data/User.dart';
+import 'package:flutter/material.dart';
+import 'package:amplify_flutter/amplify_flutter.dart';
+import '../models/User.dart';
+import '../widgets/API/api_service.dart';
+import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
 
-class UserProvider with ChangeNotifier {
-  late User _user;
 
-  User get user => _user;
+class UserProvider extends ChangeNotifier {
+  User? _user;
+  bool _isLoading = false;
 
-  void setUser(User newUser) {
-    _user = newUser;
+  User? get user => _user;
+  bool get isLoading => _isLoading;
+
+  Future<void> loadUser() async {
+    _isLoading = true;
     notifyListeners();
-  }
 
-  void updateLastReadBook(String bookId) {
-    _user.lastReadBookId = bookId;
-    notifyListeners();
-  }
+    try {
+      // Get the current authenticated user's ID
+      final cognitoPlugin = Amplify.Auth.getPlugin(AmplifyAuthCognito.pluginKey);
+      final currentUser = await cognitoPlugin.getCurrentUser();
+      final userId = currentUser.userId;
 
-  void updateLastLogin(DateTime dateTime) {
-    _user.lastLogin = dateTime;
-    notifyListeners();
-  }
-
-  void updateName(String name) {
-    _user.name = name;
-    notifyListeners();
-  }
-
-  void updateProfilePicture(String url) {
-    _user.profilePictureUrl = url;
-    notifyListeners();
-  }
-
-  void addToLibrary(String bookId) {
-    if (!_user.library.contains(bookId)) {
-      _user.library.add(bookId);
+      // Fetch user data from AppSync
+      final userData = await ApiService.getUserById(userId);
+      _user = userData;
+    } catch (e) {
+      safePrint('Error loading user data: $e');
+    } finally {
+      _isLoading = false;
       notifyListeners();
     }
   }
 
-  void removeFromLibrary(String bookId) {
-    if (_user.library.contains(bookId)) {
-      _user.library.remove(bookId);
+  Future<void> updateUserData(User updatedUser) async {
+    try {
+      final updatedUserData = await ApiService.updateUser(updatedUser);
+      _user = updatedUserData;
       notifyListeners();
+    } catch (e) {
+      safePrint('Error updating user data: $e');
+      throw e;
     }
+  }
+
+  void clearUser() {
+    _user = null;
+    notifyListeners();
   }
 }

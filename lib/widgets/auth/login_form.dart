@@ -42,6 +42,9 @@ class _LoginFormState extends State<LoginForm> {
         );
 
         if (result.isSignedIn && mounted) {
+          // Load user data after successful sign in
+          await Provider.of<UserProvider>(context, listen: false).loadUser();
+          
           Navigator.of(context).pushReplacement(
             MaterialPageRoute(builder: (context) => const MainScreen()),
           );
