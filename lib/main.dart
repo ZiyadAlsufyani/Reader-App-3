@@ -76,17 +76,32 @@ class _MyAppState extends State<MyApp> {
 
   Future<void> _checkAuthStatus() async {
     try {
-      final result = await Amplify.Auth.fetchAuthSession();
-      setState(() {
-        _isSignedIn = result.isSignedIn;
-        _isLoading = false;
-      });
+      final session = await Amplify.Auth.fetchAuthSession();
+      final signedIn = session.isSignedIn;
+
+      if (mounted) {
+        setState(() {
+          _isSignedIn = signedIn;
+        });
+      }
+
+      if (signedIn && mounted) {
+        // Load user data once, immediately after sign-in is confirmed
+        await Provider.of<UserProvider>(context, listen: false).loadUser();
+      }
     } catch (e) {
       safePrint('Error checking auth status: $e');
-      setState(() {
-        _isSignedIn = false;
-        _isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isSignedIn = false;
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 
