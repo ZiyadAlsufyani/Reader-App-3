@@ -4,7 +4,7 @@ import 'package:amplify_flutter/amplify_flutter.dart';
 
 
 /// Downloads a public PNG from S3 and returns it as an Image widget.
-Future<Image> downloadPngImage(String key) async {
+Future<Image> downloadImage(String key) async {
   try {
     // Adjust the path to point at your PNG file in S3
     final result = await Amplify.Storage.downloadData(
