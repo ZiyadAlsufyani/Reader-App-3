@@ -62,18 +62,14 @@ class BookSection extends StatelessWidget {
                           left: 8, right: 8), // spacing between cards
                       child: GestureDetector(
                         onTap: () {
+                          print('Book being passed: ${book?.title}');
                           Navigator.pushNamed(
                             context,
                             '/book-details',
                             arguments: book,
                           );
                         },
-                        child: BookCard(
-                          imagePath: book?.thumbnailUrl ?? '',
-                          category: '',
-                          title: book?.title ?? '',
-                          author: book?.AuthorName ?? '',
-                        ),
+                        child: BookCard(book: book!),
                       ),
                     );
                   },

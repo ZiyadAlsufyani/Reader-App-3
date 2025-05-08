@@ -1,19 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:reader_app/models/Read.dart'; // ✅ Your Amplify model
 import 'package:reader_app/core/constants/constants.dart';
 
 class BookCard extends StatelessWidget {
-  final String imagePath;
-  final String category;
-  final String title;
-  final String author;
+  final Read book;
 
-  const BookCard({
-    super.key,
-    required this.imagePath,
-    required this.category,
-    required this.title,
-    required this.author,
-  });
+  const BookCard({super.key, required this.book});
 
   @override
   Widget build(BuildContext context) {
@@ -41,42 +33,43 @@ class BookCard extends StatelessWidget {
               topLeft: Radius.circular(14),
               topRight: Radius.circular(14),
             ),
-            child: Image.asset(
-              imagePath,
-              height: 140, // ✅ Enough room, not too tall
+            child: Image.network(
+              book.thumbnailUrl ??
+                  '', // ✅ Update to match your Read model field
+              height: 140,
               width: double.infinity,
               fit: BoxFit.cover,
               alignment: Alignment.topCenter,
+              errorBuilder: (context, error, stackTrace) =>
+                  const Icon(Icons.book),
             ),
           ),
 
           // Text content
           Expanded(
-            // ✅ This takes remaining space safely
             child: Padding(
               padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment:
-                    MainAxisAlignment.spaceBetween, // ✅ EVEN layout
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        category,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
+                      // Text(
+                      //   book.category ?? 'بدون تصنيف',
+                      //   style: Theme.of(context).textTheme.bodySmall,
+                      // ),
                       const SizedBox(height: 2),
                       Text(
-                        title,
+                        book.title,
                         style: Theme.of(context).textTheme.bodyMedium,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        author,
+                        book.AuthorName ?? 'مجهول',
                         style: Theme.of(context).textTheme.bodySmall,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

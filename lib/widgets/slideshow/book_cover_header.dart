@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:reader_app/data/Book.dart';
+import 'package:reader_app/models/Read.dart';
 
 class BookCoverHeader extends StatelessWidget {
-  final Book book;
+  final Read book;
 
   const BookCoverHeader({required this.book, Key? key}) : super(key: key);
 
@@ -68,7 +69,7 @@ class BookCoverHeader extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(16),
                     image: DecorationImage(
-                      image: AssetImage(book.imagePath),
+                      image: AssetImage(book.thumbnailUrl),
                       fit: BoxFit.cover,
                     ),
                     boxShadow: [
@@ -86,21 +87,21 @@ class BookCoverHeader extends StatelessWidget {
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: 4),
-                Text('بواسطة ${book.author}',
+                Text('بواسطة ${book.AuthorName}',
                     style: Theme.of(context).textTheme.bodySmall),
                 const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(5, (index) {
-                    return Icon(
-                      index < book.rating.round()
-                          ? Icons.star
-                          : Icons.star_border,
-                      color: Colors.amber,
-                      size: 20,
-                    );
-                  }),
-                ),
+                // Row(
+                //   mainAxisAlignment: MainAxisAlignment.center,
+                //   children: List.generate(5, (index) {
+                //     // return Icon(
+                //     //   index < book.
+                //     //       ? Icons.star
+                //     //       : Icons.star_border,
+                //     //   color: Colors.amber,
+                //     //   size: 20,
+                //     // );
+                //   }),
+                // ),
               ],
             ),
           ],
