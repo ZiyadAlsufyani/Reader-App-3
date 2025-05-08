@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:reader_app/core/theme/theme.dart';
+import 'package:reader_app/providers/book_progress_provider.dart';
 import 'package:reader_app/providers/book_provider.dart';
+import 'package:reader_app/providers/theme_provider.dart';
 import 'package:reader_app/screens/book_details_screen.dart';
 import 'package:reader_app/screens/main_screen.dart';
 import 'package:reader_app/providers/user_provider.dart';
@@ -22,6 +24,8 @@ void main() async {
       providers: [
         ChangeNotifierProvider(create: (_) => BookProvider()),
         ChangeNotifierProvider(create: (_) => UserProvider()),
+        ChangeNotifierProvider(create: (_) => BookProgressProvider()),
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
       ],
       child: const MyApp(),
     ),
@@ -88,10 +92,13 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
     return MaterialApp(
       title: 'ملخصات الكتب',
       debugShowCheckedModeBanner: false,
-      theme: appTheme,
+      themeMode: themeProvider.themeMode,
+      theme: lightTheme,
+      darkTheme: darkTheme,
       home: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _isSignedIn

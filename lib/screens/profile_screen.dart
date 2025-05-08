@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:reader_app/widgets/common/bottom_app_bar.dart';
-import 'package:reader_app/widgets/profile/activityGraph.dart.dart';
-import 'package:reader_app/widgets/profile/ThemeModeToggle.dart';
-import 'package:reader_app/widgets/profile/profileHeader.dart';
+import 'package:reader_app/widgets/profile/activity_graph.dart.dart';
+import 'package:reader_app/widgets/profile/theme_mode_toggle.dart';
+import 'package:reader_app/widgets/profile/profile_header.dart';
 import 'package:reader_app/widgets/profile/reading_progress_indicator.dart';
-import 'package:reader_app/widgets/profile/sectionTitle.dart';
+import 'package:reader_app/widgets/profile/section_title.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -13,7 +12,8 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('حسابك'),
+        title: Text('الملف الشخصي'),
+        titleTextStyle: Theme.of(context).textTheme.titleMedium,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -25,7 +25,7 @@ class ProfileScreen extends StatelessWidget {
             SectionTitle(title: 'الوضع'),
             ThemeModeToggle(),
             SizedBox(height: 20),
-            SectionTitle(title: 'ْعملية القراءة'),
+            SectionTitle(title: 'عملية القراءة'),
             ReadingProgressIndicator(),
             SizedBox(height: 20),
             SectionTitle(title: 'التقرير الشهري'),
@@ -33,7 +33,6 @@ class ProfileScreen extends StatelessWidget {
           ],
         ),
       ),
-      bottomNavigationBar: const CustomBottomAppBar(selectedIndex: 3),
     );
   }
 }

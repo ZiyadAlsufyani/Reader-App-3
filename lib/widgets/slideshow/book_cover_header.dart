@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:reader_app/data/Book.dart';
 
 class BookCoverHeader extends StatelessWidget {
-  const BookCoverHeader({super.key});
+  final Book book;
+
+  const BookCoverHeader({required this.book, Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -10,21 +13,20 @@ class BookCoverHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Container(
-        height: screenHeight * 0.5, // 🔥 Half the screen
+        height: screenHeight * 0.5,
         decoration: BoxDecoration(
-          color: const Color(0xFFFCEEDB),
+          color: Theme.of(context).colorScheme.primary,
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
               color: const Color.fromARGB(50, 0, 0, 0),
-              blurRadius: 10,
+              blurRadius: 2,
               offset: const Offset(0, 4),
             ),
           ],
         ),
         child: Stack(
           children: [
-            // Top Icons Row (Back, Like, More)
             Positioned(
               top: 12,
               right: 12,
@@ -32,41 +34,41 @@ class BookCoverHeader extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Back button
                   IconButton(
                     icon: const Icon(Icons.arrow_back_ios),
                     onPressed: () {
-                      Navigator.of(context).pop(); // go back
+                      Navigator.of(context).pop();
                     },
                   ),
                   Row(
                     children: [
                       IconButton(
                         icon: const Icon(Icons.favorite_border),
-                        onPressed: () {},
+                        onPressed: () {
+                          // TODO: Add to favorites
+                        },
                       ),
                       IconButton(
                         icon: const Icon(Icons.more_vert),
-                        onPressed: () {},
+                        onPressed: () {
+                          // TODO: Show more options (report, share, etc.)
+                        },
                       ),
                     ],
                   ),
                 ],
               ),
             ),
-
-            // Main Content (Image + Info)
             Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // Book Image
                 Container(
                   height: screenHeight * 0.3,
                   width: 180,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(16),
-                    image: const DecorationImage(
-                      image: AssetImage('assets/images/goldfinch.jpg'),
+                    image: DecorationImage(
+                      image: AssetImage(book.imagePath),
                       fit: BoxFit.cover,
                     ),
                     boxShadow: [
@@ -79,22 +81,21 @@ class BookCoverHeader extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-
-                const Text(
-                  'الكتاب الذهبي',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                Text(
+                  book.title,
+                  style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: 4),
-                const Text(
-                  'بواسطة دونا تارت',
-                  style: TextStyle(fontSize: 14, color: Colors.grey),
-                ),
+                Text('بواسطة ${book.author}',
+                    style: Theme.of(context).textTheme.bodySmall),
                 const SizedBox(height: 8),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: List.generate(5, (index) {
                     return Icon(
-                      index < 4 ? Icons.star : Icons.star_border,
+                      index < book.rating.round()
+                          ? Icons.star
+                          : Icons.star_border,
                       color: Colors.amber,
                       size: 20,
                     );
