@@ -9,7 +9,7 @@ class PopUpMessage {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
-        backgroundColor: Constants.BookBackgroundColor,
+        backgroundColor: Constants.bookBackgroundColor,
         contentPadding: const EdgeInsets.all(20),
         content: Text(
           label,

@@ -19,8 +19,6 @@ class ReadingProgressIndicator extends StatelessWidget {
         const SizedBox(height: 10),
         LinearProgressIndicator(
           value: progress,
-          minHeight: 10,
-          borderRadius: BorderRadius.circular(6),
         ),
       ],
     );

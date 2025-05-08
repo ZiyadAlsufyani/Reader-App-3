@@ -4,6 +4,21 @@ import '../../core/constants/constants.dart';
 class ContinueReadingCard extends StatelessWidget {
   const ContinueReadingCard({super.key});
 
+  // lastReadBookId;
+
+  // void didChangeDependencies() {
+  //   super.didChangeDependencies();
+
+  //   final lastReadBookId = Provider.of<#####>(context).book;
+  //   if (user != null) {
+  //     title = book.title;
+  //     author = book.author;
+  //     cover = book.cover;
+  //     progress = book.progress;
+  //     lastReadBookId = book.lastReadBookId;
+  //   }
+  // }
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -23,14 +38,7 @@ class ContinueReadingCard extends StatelessWidget {
               offset: const Offset(0, 4),
             ),
           ],
-          gradient: const LinearGradient(
-            colors: [
-              Color.fromARGB(255, 233, 231, 223),
-              Color.fromARGB(255, 238, 236, 228)
-            ],
-            begin: Alignment.bottomRight,
-            end: Alignment.centerLeft,
-          ),
+          color: Theme.of(context).colorScheme.primary,
           borderRadius: BorderRadius.circular(14),
         ),
         child: Row(
@@ -40,10 +48,9 @@ class ContinueReadingCard extends StatelessWidget {
               width: 60,
               height: double.infinity,
               decoration: BoxDecoration(
-                color: Colors.grey[300],
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(Icons.book, size: 40, color: Colors.black54),
+              child: const Icon(Icons.book, size: 40),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -58,41 +65,30 @@ class ContinueReadingCard extends StatelessWidget {
                         'عنوان الكتاب', //TODO: bring lastReadBookId title
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: Constants.mainTextColor,
-                        ),
+                        style: Theme.of(context).textTheme.bodyMedium,
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'اسم الكاتب', //TODO: bring lastReadBookId author's name
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Constants.subtitleTextColor,
-                        ),
+                        style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
                   ),
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
                     child: LinearProgressIndicator(
                       value: 0.8, //TODO: bring lastReadBookId progress
-                      backgroundColor: Constants.backgroundColor,
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        Constants.mainTextColor,
-                      ),
-                      color: Constants.mainTextColor,
-                      minHeight: 6,
                     ),
                   ),
                 ],
               ),
             ),
             const SizedBox(width: 12),
-            const Icon(Icons.play_arrow, size: 24, color: Colors.black54),
+            const Icon(
+              Icons.play_arrow,
+              size: 28,
+            ),
           ],
         ),
       ),
