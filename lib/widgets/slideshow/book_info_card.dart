@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:reader_app/data/Book.dart';
+import 'package:reader_app/models/Read.dart';
 
 class BookDescriptionCard extends StatelessWidget {
-  final Book book;
+  final Read book;
 
   const BookDescriptionCard({required this.book, Key? key}) : super(key: key);
 
@@ -19,14 +19,18 @@ class BookDescriptionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'الوصف',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
             ),
             const SizedBox(height: 10),
             Text(
-              book.description,
-              style: const TextStyle(fontSize: 14, height: 1.6),
+              book.description ?? "لايوجد وصف",
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    height: 1.6,
+                  ),
             ),
           ],
         ),
