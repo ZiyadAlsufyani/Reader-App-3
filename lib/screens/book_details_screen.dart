@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:reader_app/models/Read.dart';
-import 'package:reader_app/widgets/bookDetails/book_cover_header.dart';
-import 'package:reader_app/widgets/bookDetails/book_info_card.dart';
-import 'package:reader_app/widgets/bookDetails/read_button.dart';
 import 'package:reader_app/widgets/slideshow/book_cover_header.dart';
 import 'package:reader_app/widgets/slideshow/book_info_card.dart';
 import 'package:reader_app/widgets/slideshow/read_button.dart';
@@ -10,7 +7,7 @@ import 'package:reader_app/widgets/slideshow/read_button.dart';
 class BookDetailsScreen extends StatelessWidget {
   final Read book;
 
-  const BookDetailsScreen({Key? key, required this.book}) : super(key: key);
+  const BookDetailsScreen({super.key, required this.book});
 
   @override
   Widget build(BuildContext context) {

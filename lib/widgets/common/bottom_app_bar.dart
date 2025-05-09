@@ -65,9 +65,15 @@ class CustomBottomAppBar extends StatelessWidget {
               children: [
                 Icon(
                   icon,
-                  size: 36,
+                  size: 40,
+                  shadows: <Shadow>[
+                    Shadow(
+                        color: const Color.fromARGB(50, 0, 0, 0),
+                        offset: const Offset(0, 2),
+                        blurRadius: 8)
+                  ],
                   color: selectedIndex == caseNumber
-                      ? Constants.primaryButtonColor
+                      ? Theme.of(context).iconTheme.color
                       : Constants.sideButtonColor,
                 )
               ],

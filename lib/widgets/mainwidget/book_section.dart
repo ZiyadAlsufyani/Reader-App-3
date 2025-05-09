@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:reader_app/core/constants/constants.dart';
 // import 'package:reader_app/data/Book.dart';
 import 'package:reader_app/models/Read.dart';
 import 'package:reader_app/providers/book_provider.dart';
@@ -28,7 +27,7 @@ class BookSection extends StatelessWidget {
             TextButton(
               onPressed: () {
                 // TODO: Navigate to full list of books for current tab (ex: books_hot)
-                // Navigator.push(
+                // Navigator.push();
               },
               child: Text(
                 'عرض الكل >',
@@ -38,7 +37,7 @@ class BookSection extends StatelessWidget {
           ]),
           const SizedBox(height: 8),
           SizedBox(
-            height: 260,
+            height: 230,
             child: FutureBuilder<List<Read?>>(
               future: books,
               builder: (context, snapshot) {
@@ -61,7 +60,7 @@ class BookSection extends StatelessWidget {
                       padding: const EdgeInsets.only(left: 8, right: 8),
                       child: GestureDetector(
                         onTap: () {
-                          print('Book being passed: ${book?.title}');
+                          print('Book being passed: ${book.title}');
                           Navigator.pushNamed(
                             context,
                             '/book-details',

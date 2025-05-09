@@ -22,14 +22,14 @@ class _BookCoverHeaderState extends State<BookCoverHeader> {
 
   Future<void> _loadImage() async {
     try {
-      final image = await downloadImage(widget.book.thumbnailUrl);
+      final image = await S3Service.downloadImage(widget.book.thumbnailUrl);
       if (mounted) {
         setState(() {
           s3Image = image;
         });
       }
     } catch (e) {
-      debugPrint('❌ Failed to load S3 image: $e');
+      debugPrint('حدث خطأ: $e');
     }
   }
 
@@ -43,7 +43,9 @@ class _BookCoverHeaderState extends State<BookCoverHeader> {
         height: screenHeight * 0.5,
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.primary,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.only(
+              bottomLeft: Radius.circular(16),
+              bottomRight: Radius.circular(16)),
           boxShadow: const [
             BoxShadow(
               color: Color.fromARGB(50, 0, 0, 0),
@@ -93,11 +95,11 @@ class _BookCoverHeaderState extends State<BookCoverHeader> {
                   const SizedBox(height: 16),
                   Text(
                     widget.book.title,
-                    style: Theme.of(context).textTheme.headlineSmall,
+                    style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'بواسطة ${widget.book.AuthorName ?? 'مجهول'}',
+                    'بواسطة ${widget.book.AuthorName}',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],

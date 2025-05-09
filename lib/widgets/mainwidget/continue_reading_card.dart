@@ -58,7 +58,7 @@ class _ContinueReadingCardState extends State<ContinueReadingCard> {
         margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.primary,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           boxShadow: const [
             BoxShadow(
                 color: Color.fromARGB(50, 0, 0, 0),

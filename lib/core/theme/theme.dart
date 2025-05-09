@@ -59,8 +59,13 @@ final ThemeData lightTheme = ThemeData(
     style: ElevatedButton.styleFrom(
       backgroundColor: Color(0xFF3E4C59),
       foregroundColor: Colors.white,
+      elevation: 8,
+      textStyle: TextStyle(
+        fontSize: 20,
+        color: Colors.white,
+      ),
       padding: EdgeInsets.symmetric(vertical: 14, horizontal: 24),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
   ),
   // progressIndicatorTheme for loading indicators
@@ -132,8 +137,13 @@ final ThemeData darkTheme = ThemeData(
     style: ElevatedButton.styleFrom(
       backgroundColor: Color(0xFF3E4C59),
       foregroundColor: Colors.white,
+      elevation: 8,
+      textStyle: TextStyle(
+        fontSize: 20,
+        color: Colors.white,
+      ),
       padding: EdgeInsets.symmetric(vertical: 14, horizontal: 24),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
   ),
   // progressIndicatorTheme for loading indicators

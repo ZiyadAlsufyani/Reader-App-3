@@ -32,14 +32,14 @@ class _BookCardState extends State<BookCard> {
         return;
       }
 
-      final image = await downloadImage(widget.book.thumbnailUrl);
+      final image = await S3Service.downloadImage(widget.book.thumbnailUrl);
       if (mounted) {
         setState(() {
           s3Image = image;
         });
       }
     } catch (e) {
-      debugPrint('❌ Error loading image: $e');
+      debugPrint('حدث خطأ: $e');
     }
   }
 
@@ -66,7 +66,7 @@ class _BookCardState extends State<BookCard> {
             ),
           ],
           color: Theme.of(context).colorScheme.primary,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -74,8 +74,8 @@ class _BookCardState extends State<BookCard> {
             // Book Image
             ClipRRect(
               borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(14),
-                topRight: Radius.circular(14),
+                topLeft: Radius.circular(16),
+                topRight: Radius.circular(16),
               ),
               child: SizedBox(
                 height: 140,
@@ -107,7 +107,7 @@ class _BookCardState extends State<BookCard> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          widget.book.AuthorName ?? 'مجهول',
+                          widget.book.AuthorName,
                           style: Theme.of(context).textTheme.bodySmall,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

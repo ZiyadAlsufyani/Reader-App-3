@@ -21,7 +21,6 @@ class ReadButton extends StatelessWidget {
       },
       child: Text(
         'إقرأ الآن',
-        style: Theme.of(context).textTheme.bodyMedium,
       ),
     );
   }

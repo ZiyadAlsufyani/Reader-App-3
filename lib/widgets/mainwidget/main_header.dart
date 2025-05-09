@@ -9,7 +9,21 @@ class MainHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     String? name = Provider.of<UserProvider>(context).user?.givenName ?? 'زائر';
-    int? dailyStreak = Provider.of<UserProvider>(context).user?.dailyStreak;
+    // int? dailyStreak = Provider.of<UserProvider>(context).user?.dailyStreak;
+    int? dailyStreak = 11;
+    String dailyStreakString = 'عد غداً لتبدأ سلسلة القراءة المتواصلة';
+
+    if (dailyStreak == null || dailyStreak == 0) {
+      dailyStreakString = 'عد غداً لتبدأ سلسلة القراءة المتواصلة';
+    } else if (dailyStreak == 1) {
+      dailyStreakString = 'يوم واحد قراءة متواصلة.';
+    } else if (dailyStreak == 2) {
+      dailyStreakString = 'ثاني يوم قراءة متواصلة ✨';
+    } else if (dailyStreak >= 3 && dailyStreak <= 10) {
+      dailyStreakString = '$dailyStreak أيام قراءة متواصلة 🔥';
+    } else if (dailyStreak > 10) {
+      dailyStreakString = '$dailyStreak يوم قراءة متواصلة 🔥🔥🔥';
+    }
 
     return Align(
       alignment: Alignment.topRight,
@@ -39,15 +53,15 @@ class MainHeader extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  const CircleAvatar(
-                    radius: 26,
-                    backgroundColor: Color.fromARGB(255, 128, 128, 128),
-                    // backgroundImage: TODO: bring user's avatar
-                  ),
+                  // const CircleAvatar(
+                  //   radius: 26,
+                  //   backgroundColor: Color.fromARGB(255, 128, 128, 128),
+                  //   // backgroundImage: TODO: bring user's avatar
+                  // ),
                   Container(
                     margin: const EdgeInsets.only(right: 16, top: 32),
                     child: Text(
-                      'أهلاً بعودتك يا ${name}',
+                      'أهلاً بعودتك يا $name,',
                       style: Theme.of(context).textTheme.headlineLarge,
                     ),
                   ),
@@ -57,7 +71,7 @@ class MainHeader extends StatelessWidget {
               Container(
                 margin: const EdgeInsets.only(right: 16, top: 8),
                 child: Text(
-                  '${dailyStreak} يوم قراءة متواصلة،', //TODO: extract the streak of the user
+                  dailyStreakString,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
