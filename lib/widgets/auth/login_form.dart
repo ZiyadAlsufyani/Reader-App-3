@@ -35,6 +35,7 @@ class _LoginFormState extends State<LoginForm> {
         _isLoading = true;
       });
 
+      // Show loading indicator while signing in
       showDialog(
         context: context,
         barrierDismissible: false,
@@ -45,21 +46,24 @@ class _LoginFormState extends State<LoginForm> {
         },
       );
 
+      // Attempt to sign in the user
       try {
         final result = await signInUser(
           email: _emailController.text.trim(),
           password: _passwordController.text,
         );
-
+        // Check if the user is signed in
         if (result.isSignedIn && mounted) {
           // Load user data after successful sign in
           await Provider.of<UserProvider>(context, listen: false).loadUser();
 
-          // Navigator.of(context).pushReplacement(
-          //   MaterialPageRoute(builder: (context) => const MainScreen()),
-          // );
+          // Navigate to the main screen
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (context) => const MainScreen()),
+          );
         }
       } on AuthException catch (e) {
+        // Handle specific Auth exceptions
         String errorMessage = 'خطأ في تسجيل الدخول';
 
         if (e.message.contains('UserNotFoundException')) {
@@ -71,19 +75,18 @@ class _LoginFormState extends State<LoginForm> {
         }
 
         if (mounted) {
+          // Show error message only if the widget is still mounted
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(errorMessage)),
           );
         }
       } finally {
+        // Always hide the loading indicator after the operation
         if (mounted) {
           setState(() {
             _isLoading = false;
           });
           Navigator.of(context).pop();
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (context) => const MainScreen()),
-          );
         }
       }
     }

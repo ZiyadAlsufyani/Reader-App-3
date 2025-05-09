@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:reader_app/core/constants/constants.dart';
+import 'package:reader_app/widgets/API/S3_service.dart';
 
-class BookCard extends StatelessWidget {
+class BookCard extends StatefulWidget {
   final String imagePath;
   final String category;
   final String title;
@@ -14,6 +14,19 @@ class BookCard extends StatelessWidget {
     required this.title,
     required this.author,
   });
+
+  @override
+  _BookCardState createState() => _BookCardState();
+}
+
+class _BookCardState extends State<BookCard> {
+  late Future<Image> image;
+
+  // @override
+  // void initState() {
+  //   super.initState();
+  //   image = S3Service.downloadImage(widget.imagePath);
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -41,8 +54,8 @@ class BookCard extends StatelessWidget {
               topLeft: Radius.circular(14),
               topRight: Radius.circular(14),
             ),
-            child: Image.asset(
-              imagePath,
+            child: Image.network(
+              widget.imagePath,
               height: 140, // ✅ Enough room, not too tall
               width: double.infinity,
               fit: BoxFit.cover,
@@ -64,19 +77,19 @@ class BookCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        category,
+                        widget.category,
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        title,
+                        widget.title,
                         style: Theme.of(context).textTheme.bodyMedium,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        author,
+                        widget.author,
                         style: Theme.of(context).textTheme.bodySmall,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

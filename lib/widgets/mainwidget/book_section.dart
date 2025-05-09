@@ -58,8 +58,7 @@ class BookSection extends StatelessWidget {
                     final book = bookList[index];
 
                     return Padding(
-                      padding: const EdgeInsets.only(
-                          left: 8, right: 8), // spacing between cards
+                      padding: const EdgeInsets.only(left: 8, right: 8),
                       child: GestureDetector(
                         onTap: () {
                           Navigator.pushNamed(

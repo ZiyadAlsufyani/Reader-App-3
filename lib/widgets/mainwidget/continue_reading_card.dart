@@ -1,55 +1,76 @@
 import 'package:flutter/material.dart';
-import '../../core/constants/constants.dart';
+import 'package:provider/provider.dart';
+import 'package:reader_app/models/Read.dart';
+import 'package:reader_app/models/UserBookProgress.dart';
+import 'package:reader_app/providers/user_provider.dart';
+import 'package:reader_app/widgets/API/api_service.dart';
 
-class ContinueReadingCard extends StatelessWidget {
+class ContinueReadingCard extends StatefulWidget {
   const ContinueReadingCard({super.key});
 
-  // lastReadBookId;
+  @override
+  State<ContinueReadingCard> createState() => _ContinueReadingCardState();
+}
 
-  // void didChangeDependencies() {
-  //   super.didChangeDependencies();
+class _ContinueReadingCardState extends State<ContinueReadingCard> {
+  Read? read;
+  UserBookProgress? progress;
+  bool isLoading = true;
 
-  //   final lastReadBookId = Provider.of<#####>(context).book;
-  //   if (user != null) {
-  //     title = book.title;
-  //     author = book.author;
-  //     cover = book.cover;
-  //     progress = book.progress;
-  //     lastReadBookId = book.lastReadBookId;
-  //   }
-  // }
+  @override
+  void initState() {
+    super.initState();
+    loadContinueReadingData();
+  }
+
+  Future<void> loadContinueReadingData() async {
+    final user = Provider.of<UserProvider>(context, listen: false).user;
+    if (user == null) return;
+
+    final fetchedProgress = await ApiService.getLastReadProgress(user.id);
+    if (fetchedProgress == null) {
+      setState(() => isLoading = false);
+      return;
+    }
+
+    final fetchedRead = await ApiService.getReadById(fetchedProgress.bookId!);
+
+    setState(() {
+      progress = fetchedProgress;
+      read = fetchedRead;
+      isLoading = false;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (isLoading) return const SizedBox(); // or loading widget
+    if (read == null) return const SizedBox(); // no book found
+
     return GestureDetector(
       onTap: () {
-        // TODO: go to lastReadBookId details page
-        // Navigator.pushNamed(context, '/book-details', arguments: lastReadBookId);
+        // You can pass `read` or just the ID
+        Navigator.pushNamed(context, '/book-details', arguments: read);
       },
       child: Container(
         height: 120,
         padding: const EdgeInsets.all(12),
         margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
         decoration: BoxDecoration(
-          boxShadow: [
-            BoxShadow(
-              color: const Color.fromARGB(50, 0, 0, 0),
-              blurRadius: 2,
-              offset: const Offset(0, 4),
-            ),
-          ],
           color: Theme.of(context).colorScheme.primary,
           borderRadius: BorderRadius.circular(14),
+          boxShadow: const [
+            BoxShadow(
+                color: Color.fromARGB(50, 0, 0, 0),
+                blurRadius: 2,
+                offset: Offset(0, 4)),
+          ],
         ),
         child: Row(
           children: [
             Container(
-              //TODO: bring lastReadBookId cover image
               width: 60,
-              height: double.infinity,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-              ),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
               child: const Icon(Icons.book, size: 40),
             ),
             const SizedBox(width: 12),
@@ -62,14 +83,14 @@ class ContinueReadingCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'عنوان الكتاب', //TODO: bring lastReadBookId title
+                        read!.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'اسم الكاتب', //TODO: bring lastReadBookId author's name
+                        read!.AuthorName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall,
@@ -78,17 +99,15 @@ class ContinueReadingCard extends StatelessWidget {
                   ),
                   ClipRRect(
                     child: LinearProgressIndicator(
-                      value: 0.8, //TODO: bring lastReadBookId progress
+                      value: (progress!.lastSlideNumber ?? 0) /
+                          (read!.slides?.length ?? 1),
                     ),
                   ),
                 ],
               ),
             ),
             const SizedBox(width: 12),
-            const Icon(
-              Icons.play_arrow,
-              size: 28,
-            ),
+            const Icon(Icons.play_arrow, size: 28),
           ],
         ),
       ),
