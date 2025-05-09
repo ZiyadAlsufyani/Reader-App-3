@@ -127,8 +127,9 @@ class _MyAppState extends State<MyApp> {
       },
       onGenerateRoute: (settings) {
         if (settings.name == '/book-details') {
+          final book = settings.arguments as Read;
           return MaterialPageRoute(
-            builder: (_) => const BookDetailsScreen(),
+            builder: (_) => BookDetailsScreen(book: book),
           );
         }
         return null;
