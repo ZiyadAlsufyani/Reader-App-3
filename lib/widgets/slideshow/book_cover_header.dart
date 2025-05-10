@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:reader_app/models/Read.dart';
 import 'package:reader_app/widgets/API/S3_service.dart';
 
 class BookCoverHeader extends StatefulWidget {
-  final Read book;
+  final String author;
+  final String title;
+  final String imageUrl;
 
-  const BookCoverHeader({required this.book, Key? key}) : super(key: key);
+  const BookCoverHeader({
+    super.key,
+    required this.author,
+    required this.title,
+    required this.imageUrl,
+  });
 
   @override
   State<BookCoverHeader> createState() => _BookCoverHeaderState();
@@ -22,7 +28,7 @@ class _BookCoverHeaderState extends State<BookCoverHeader> {
 
   Future<void> _loadImage() async {
     try {
-      final image = await S3Service.downloadImage(widget.book.thumbnailUrl);
+      final image = await S3Service.downloadImage(widget.imageUrl);
       if (mounted) {
         setState(() {
           s3Image = image;
@@ -94,12 +100,12 @@ class _BookCoverHeaderState extends State<BookCoverHeader> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    widget.book.title,
+                    widget.title,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'بواسطة ${widget.book.AuthorName}',
+                    'بواسطة ${widget.author}',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],

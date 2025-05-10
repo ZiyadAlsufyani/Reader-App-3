@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:reader_app/core/theme/theme.dart';
 import 'package:reader_app/providers/book_progress_provider.dart';
-import 'package:reader_app/providers/book_provider.dart';
+import 'package:reader_app/providers/read_provider.dart';
 import 'package:reader_app/providers/theme_provider.dart';
 import 'package:reader_app/screens/book_details_screen.dart';
 import 'package:reader_app/screens/main_screen.dart';
@@ -22,7 +22,7 @@ void main() async {
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => BookProvider()),
+        ChangeNotifierProvider(create: (_) => ReadProvider()),
         ChangeNotifierProvider(create: (_) => UserProvider()),
         ChangeNotifierProvider(create: (_) => BookProgressProvider()),
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
@@ -129,7 +129,7 @@ class _MyAppState extends State<MyApp> {
         if (settings.name == '/book-details') {
           final book = settings.arguments as Read;
           return MaterialPageRoute(
-            builder: (_) => BookDetailsScreen(book: book),
+            builder: (_) => BookDetailsScreen(read: book),
           );
         }
         return null;

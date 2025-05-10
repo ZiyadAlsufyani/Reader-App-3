@@ -1,10 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:reader_app/data/BookPageModel.dart';
+import 'package:reader_app/models/Slide.dart';
+import 'package:reader_app/widgets/API/S3_service.dart';
 
-class BookContentPage extends StatelessWidget {
-  final BookPageModel page;
+class BookContentPage extends StatefulWidget {
+  final Slide? slide;
 
-  const BookContentPage({Key? key, required this.page}) : super(key: key);
+  const BookContentPage({super.key, required this.slide});
+
+  @override
+  State<BookContentPage> createState() => _BookContentPageState();
+}
+
+class _BookContentPageState extends State<BookContentPage> {
+  late final Future<Image> slideImage;
+
+  @override
+  void initState() {
+    super.initState();
+    slideImage = S3Service.downloadImage(widget.slide!.imageUrl);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -12,32 +26,35 @@ class BookContentPage extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          if (page.generatedTitle != null)
-            Text(
-              page.generatedTitle!,
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
           const SizedBox(height: 10),
           Text(
-            page.summarizedText ?? page.originalText,
-            style: const TextStyle(
-              fontSize: 18,
-              height: 1.6,
-            ),
-            textAlign: TextAlign.right,
+            widget.slide!.text,
+            style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: 20),
-          if (page.titleImageUrl != null)
-            Image.network(
-              page.titleImageUrl!,
-              height: 250,
-              width: double.infinity,
-              fit: BoxFit.cover,
-            ),
+          SizedBox(
+            child: slideImage != null
+                ? FittedBox(
+                    fit: BoxFit.fill,
+                    clipBehavior: Clip.hardEdge,
+                    child: FutureBuilder<Image>(
+                      future: slideImage,
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState == ConnectionState.done &&
+                            snapshot.hasData) {
+                          return snapshot.data!;
+                        } else if (snapshot.hasError) {
+                          return const Text('Error loading image');
+                        } else {
+                          return const CircularProgressIndicator();
+                        }
+                      },
+                    ),
+                  )
+                : const Text('لاتوجد صورة'),
+          )
         ],
       ),
     );

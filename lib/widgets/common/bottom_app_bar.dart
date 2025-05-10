@@ -63,6 +63,7 @@ class CustomBottomAppBar extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                // Add a shadow to the icon to make it look like a button
                 Icon(
                   icon,
                   size: 40,

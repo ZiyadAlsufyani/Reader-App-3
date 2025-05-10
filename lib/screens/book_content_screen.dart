@@ -1,53 +1,41 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:reader_app/data/BookPageModel.dart';
+import 'package:reader_app/models/Slide.dart';
 import 'package:reader_app/providers/book_progress_provider.dart';
-import 'package:reader_app/providers/book_provider.dart';
+import 'package:reader_app/providers/read_provider.dart';
+import 'package:reader_app/widgets/API/api_service.dart';
 import 'package:reader_app/widgets/slideshow/book_content_page.dart';
 
 class BookContentScreen extends StatefulWidget {
-  const BookContentScreen({Key? key}) : super(key: key);
+  const BookContentScreen(
+      {super.key, required this.readId, required this.readTitle});
 
+  final String readId;
+  final String readTitle;
   @override
   State<BookContentScreen> createState() => _BookContentScreenState();
 }
 
 class _BookContentScreenState extends State<BookContentScreen> {
   final PageController _pageController = PageController();
+  Future<List<Slide?>>? _futureSlides;
 
-  final List<BookPageModel> bookPages = [
-    BookPageModel(
-      pageId: '1',
-      bookId: 'book1',
-      pageNumber: 1,
-      originalText: "هذه صفحة الاختبار الأولى",
-      summarizedText: "تلخيص الصفحة الأولى",
-      generatedTitle: "الفصل الأول",
-      titleImageUrl: 'assets/illustrations/introduction.png',
-      createdAt: DateTime.now(),
-    ),
-    BookPageModel(
-      pageId: '2',
-      bookId: 'book1',
-      pageNumber: 2,
-      originalText: "هذه صفحة الاختبار الثانية",
-      summarizedText: "تلخيص الصفحة الثانية",
-      generatedTitle: "الفصل الثاني",
-      titleImageUrl: 'assets/illustrations/introduction.png',
-      createdAt: DateTime.now(),
-    ),
-  ];
-
+  // @override
+  // void initState() {
+  //   super.initState();
+  //   Future.microtask(() async {
+  //     final progressProvider =
+  //         Provider.of<BookProgressProvider>(context, listen: false);
+  //     progressProvider.setTotalPages(bookPages.length);
+  //     await progressProvider.loadProgress();
+  //     _pageController.jumpToPage(progressProvider.currentPage);
+  //   });
+  // }
+  // Start by getting the read slides from API services
   @override
   void initState() {
     super.initState();
-    Future.microtask(() async {
-      final progressProvider =
-          Provider.of<BookProgressProvider>(context, listen: false);
-      progressProvider.setTotalPages(bookPages.length);
-      await progressProvider.loadProgress();
-      _pageController.jumpToPage(progressProvider.currentPage);
-    });
+    _futureSlides = ApiService.listSlidesByRead(widget.readId);
   }
 
   void _onPageChanged(int index) {
@@ -57,26 +45,13 @@ class _BookContentScreenState extends State<BookContentScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final bookProvider = Provider.of<BookProvider>(context);
     final progressProvider = Provider.of<BookProgressProvider>(context);
-
-    final book = bookProvider.book;
-
-    if (book == null) {
-      return const Scaffold(
-        body: Center(
-          child: Text('لم يتم تحديد كتاب'),
-        ),
-      );
-    }
 
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: Colors.white,
         appBar: AppBar(
-          title: Text(book.title),
-          centerTitle: true,
+          title: Text(widget.readTitle),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
             onPressed: () {
@@ -84,35 +59,46 @@ class _BookContentScreenState extends State<BookContentScreen> {
             },
           ),
         ),
-        body: Column(
-          children: [
-            Expanded(
-              child: PageView.builder(
-                controller: _pageController,
-                reverse: true,
-                itemCount: bookPages.length,
-                onPageChanged: _onPageChanged,
-                itemBuilder: (context, index) {
-                  return BookContentPage(page: bookPages[index]);
-                },
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: progressProvider.totalPages > 0
-                  ? LinearProgressIndicator(
-                      value: (progressProvider.currentPage + 1) /
-                          progressProvider.totalPages,
-                      minHeight: 10,
-                      backgroundColor: Colors.grey[300],
-                    )
-                  : const LinearProgressIndicator(
-                      value: 0,
-                      minHeight: 10,
-                      backgroundColor: Colors.grey,
-                    ),
-            ),
-          ],
+        body: FutureBuilder<List<Slide?>>(
+          future: _futureSlides,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            } else if (snapshot.hasError) {
+              return Center(
+                child: Text('خطأ في تحميل المحتوى: ${snapshot.error}'),
+              );
+            } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+              return const Center(child: Text('لا توجد شرائح لهذا الكتاب.'));
+            }
+
+            final readSlides = snapshot.data!;
+            progressProvider.setTotalPages(readSlides.length);
+
+            return Column(
+              children: [
+                Expanded(
+                  child: PageView.builder(
+                    controller: _pageController,
+                    itemCount: readSlides.length,
+                    onPageChanged: _onPageChanged,
+                    itemBuilder: (context, index) {
+                      return BookContentPage(slide: readSlides[index]);
+                    },
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: LinearProgressIndicator(
+                    value: (progressProvider.currentPage + 1) /
+                        progressProvider.totalPages,
+                    minHeight: 10,
+                    backgroundColor: Colors.grey[300],
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

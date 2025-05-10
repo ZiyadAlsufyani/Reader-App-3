@@ -12,6 +12,7 @@ class ProfileHeader extends StatefulWidget {
 class _ProfileHeaderState extends State<ProfileHeader> {
   bool isEditing = false;
   String? name;
+  String? username;
   String? email;
   final TextEditingController _controller = TextEditingController();
 
@@ -23,6 +24,7 @@ class _ProfileHeaderState extends State<ProfileHeader> {
     if (user != null) {
       name = user.givenName;
       email = user.email;
+      username = user.username;
       _controller.text = name!;
     }
   }
@@ -60,13 +62,17 @@ class _ProfileHeaderState extends State<ProfileHeader> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(name ?? 'لا يوجد اسم',
-                      style: Theme.of(context).textTheme.titleMedium),
+                      style: Theme.of(context).textTheme.bodyMedium),
                   IconButton(
                     icon: const Icon(Icons.edit),
                     onPressed: _toggleEdit,
                   )
                 ],
               ),
+        const SizedBox(height: 4),
+        Text(
+          '@$username',
+        ),
         const SizedBox(height: 8),
         Text(email ?? 'لا يوجد بريد إلكتروني',
             style: Theme.of(context).textTheme.bodyMedium),

@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:reader_app/models/Read.dart';
 
 class BookDescriptionCard extends StatelessWidget {
-  final Read book;
+  final String? description;
 
-  const BookDescriptionCard({required this.book, Key? key}) : super(key: key);
+  const BookDescriptionCard({required this.description, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +31,7 @@ class BookDescriptionCard extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Text(
-              book.description ?? "لايوجد وصف",
+              description ?? 'لا يوجد وصف متاح لهذا الكتاب.',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     height: 1.6,
                   ),

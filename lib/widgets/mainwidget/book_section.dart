@@ -1,9 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-// import 'package:reader_app/data/Book.dart';
 import 'package:reader_app/models/Read.dart';
-import 'package:reader_app/providers/book_provider.dart';
-import 'package:reader_app/widgets/API/api_service.dart';
 import 'package:reader_app/widgets/common/books.dart';
 
 class BookSection extends StatelessWidget {
@@ -37,7 +33,8 @@ class BookSection extends StatelessWidget {
           ]),
           const SizedBox(height: 8),
           SizedBox(
-            height: 230,
+            // height of the list that contains the reads
+            height: 250,
             child: FutureBuilder<List<Read?>>(
               future: books,
               builder: (context, snapshot) {
@@ -48,27 +45,19 @@ class BookSection extends StatelessWidget {
                 } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
                   return const Center(child: Text('لا توجد نتائج للبحث'));
                 }
-
+                // Here we build list of Read Cards in horizontal list
                 final bookList = snapshot.data!;
                 return ListView.builder(
                   scrollDirection: Axis.horizontal,
                   itemCount: bookList.length,
                   itemBuilder: (context, index) {
-                    final book = bookList[index];
+                    final read = bookList[index];
 
+                    // here is the widget of the read
                     return Padding(
                       padding: const EdgeInsets.only(left: 8, right: 8),
-                      child: GestureDetector(
-                        onTap: () {
-                          print('Book being passed: ${book.title}');
-                          Navigator.pushNamed(
-                            context,
-                            '/book-details',
-                            arguments: book,
-                          );
-                        },
-                        child: BookCard(book: book!),
-                      ),
+                      // shows its title and image and author
+                      child: BookCard(read: read!),
                     );
                   },
                 );

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:reader_app/screens/forgot_password_screen.dart';
 import 'package:reader_app/screens/signup_screen.dart';
-import 'package:reader_app/widgets/common/main_button.dart';
 import './validators.dart';
 import './auth_service.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
@@ -58,9 +57,15 @@ class _LoginFormState extends State<LoginForm> {
           await Provider.of<UserProvider>(context, listen: false).loadUser();
 
           // Navigate to the main screen
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (context) => const MainScreen()),
-          );
+          if (mounted) {
+            setState(() {
+              _isLoading = false;
+            });
+            Navigator.of(context).pop();
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(builder: (context) => const MainScreen()),
+            );
+          }
         }
       } on AuthException catch (e) {
         // Handle specific Auth exceptions
@@ -75,18 +80,14 @@ class _LoginFormState extends State<LoginForm> {
         }
 
         if (mounted) {
-          // Show error message only if the widget is still mounted
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(errorMessage)),
-          );
-        }
-      } finally {
-        // Always hide the loading indicator after the operation
-        if (mounted) {
           setState(() {
             _isLoading = false;
           });
           Navigator.of(context).pop();
+          // Show error message only if the widget is still mounted
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(errorMessage)),
+          );
         }
       }
     }
@@ -153,7 +154,17 @@ class _LoginFormState extends State<LoginForm> {
             ),
           ),
           const SizedBox(height: 24),
-          MainButton(title: 'تسجيل دخول', onPressed: _submit),
+          // MainButton(title: 'تسجيل دخول', onPressed: _submit),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: _submit,
+              style: ElevatedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+              ),
+              child: Text('تسجيل دخول'),
+            ),
+          ),
           const SizedBox(height: 24),
           TextButton(
               onPressed: () => Navigator.pushReplacement(
