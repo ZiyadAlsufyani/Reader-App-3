@@ -1,0 +1,679 @@
+type Read @aws_iam @aws_cognito_user_pools {
+  id: ID!
+  title: String!
+  description: String
+  thumbnailUrl: String!
+  AuthorName: String!
+  userId: ID!
+  user: User
+  slides(slideNumber: ModelIntKeyConditionInput, filter: ModelSlideFilterInput, sortDirection: ModelSortDirection, limit: Int, nextToken: String): ModelSlideConnection
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+  owner: String
+}
+
+type Slide @aws_iam @aws_cognito_user_pools {
+  id: ID!
+  readId: ID!
+  read: Read
+  slideNumber: Int!
+  text: String!
+  imageUrl: String!
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+  owner: String
+}
+
+type User @aws_iam @aws_cognito_user_pools {
+  id: ID!
+  username: String!
+  email: String!
+  givenName: String!
+  dailyStreak: Int!
+  lastActive: AWSDateTime!
+  reads(filter: ModelReadFilterInput, sortDirection: ModelSortDirection, limit: Int, nextToken: String): ModelReadConnection
+  progress(filter: ModelUserBookProgressFilterInput, sortDirection: ModelSortDirection, limit: Int, nextToken: String): ModelUserBookProgressConnection
+  achievements(filter: ModelAchievementFilterInput, sortDirection: ModelSortDirection, limit: Int, nextToken: String): ModelAchievementConnection
+  badges(filter: ModelBadgeFilterInput, sortDirection: ModelSortDirection, limit: Int, nextToken: String): ModelBadgeConnection
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+}
+
+type UserBookProgress @aws_iam @aws_cognito_user_pools {
+  id: ID!
+  userId: ID!
+  user: User
+  bookId: ID!
+  lastSlideNumber: Int!
+  updatedAt: AWSDateTime!
+  createdAt: AWSDateTime!
+}
+
+type Achievement @aws_iam @aws_cognito_user_pools {
+  id: ID!
+  userId: ID!
+  user: User
+  name: String!
+  description: String
+  unlockedAt: AWSDateTime!
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+}
+
+type Badge @aws_iam @aws_cognito_user_pools {
+  id: ID!
+  userId: ID!
+  user: User
+  name: String!
+  iconUrl: String
+  earnedAt: AWSDateTime!
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+}
+
+input ModelStringInput {
+  ne: String
+  eq: String
+  le: String
+  lt: String
+  ge: String
+  gt: String
+  contains: String
+  notContains: String
+  between: [String]
+  beginsWith: String
+  attributeExists: Boolean
+  attributeType: ModelAttributeTypes
+  size: ModelSizeInput
+}
+
+input ModelIntInput {
+  ne: Int
+  eq: Int
+  le: Int
+  lt: Int
+  ge: Int
+  gt: Int
+  between: [Int]
+  attributeExists: Boolean
+  attributeType: ModelAttributeTypes
+}
+
+input ModelFloatInput {
+  ne: Float
+  eq: Float
+  le: Float
+  lt: Float
+  ge: Float
+  gt: Float
+  between: [Float]
+  attributeExists: Boolean
+  attributeType: ModelAttributeTypes
+}
+
+input ModelBooleanInput {
+  ne: Boolean
+  eq: Boolean
+  attributeExists: Boolean
+  attributeType: ModelAttributeTypes
+}
+
+input ModelIDInput {
+  ne: ID
+  eq: ID
+  le: ID
+  lt: ID
+  ge: ID
+  gt: ID
+  contains: ID
+  notContains: ID
+  between: [ID]
+  beginsWith: ID
+  attributeExists: Boolean
+  attributeType: ModelAttributeTypes
+  size: ModelSizeInput
+}
+
+input ModelSubscriptionStringInput {
+  ne: String
+  eq: String
+  le: String
+  lt: String
+  ge: String
+  gt: String
+  contains: String
+  notContains: String
+  between: [String]
+  beginsWith: String
+  in: [String]
+  notIn: [String]
+}
+
+input ModelSubscriptionIntInput {
+  ne: Int
+  eq: Int
+  le: Int
+  lt: Int
+  ge: Int
+  gt: Int
+  between: [Int]
+  in: [Int]
+  notIn: [Int]
+}
+
+input ModelSubscriptionFloatInput {
+  ne: Float
+  eq: Float
+  le: Float
+  lt: Float
+  ge: Float
+  gt: Float
+  between: [Float]
+  in: [Float]
+  notIn: [Float]
+}
+
+input ModelSubscriptionBooleanInput {
+  ne: Boolean
+  eq: Boolean
+}
+
+input ModelSubscriptionIDInput {
+  ne: ID
+  eq: ID
+  le: ID
+  lt: ID
+  ge: ID
+  gt: ID
+  contains: ID
+  notContains: ID
+  between: [ID]
+  beginsWith: ID
+  in: [ID]
+  notIn: [ID]
+}
+
+enum ModelAttributeTypes {
+  binary
+  binarySet
+  bool
+  list
+  map
+  number
+  numberSet
+  string
+  stringSet
+  _null
+}
+
+input ModelSizeInput {
+  ne: Int
+  eq: Int
+  le: Int
+  lt: Int
+  ge: Int
+  gt: Int
+  between: [Int]
+}
+
+enum ModelSortDirection {
+  ASC
+  DESC
+}
+
+type ModelReadConnection @aws_iam @aws_cognito_user_pools {
+  items: [Read]!
+  nextToken: String
+}
+
+input ModelReadFilterInput {
+  id: ModelIDInput
+  title: ModelStringInput
+  description: ModelStringInput
+  thumbnailUrl: ModelStringInput
+  AuthorName: ModelStringInput
+  userId: ModelIDInput
+  createdAt: ModelStringInput
+  updatedAt: ModelStringInput
+  and: [ModelReadFilterInput]
+  or: [ModelReadFilterInput]
+  not: ModelReadFilterInput
+  owner: ModelStringInput
+}
+
+type Query {
+  getRead(id: ID!): Read @aws_iam @aws_cognito_user_pools
+  listReads(filter: ModelReadFilterInput, limit: Int, nextToken: String): ModelReadConnection @aws_iam @aws_cognito_user_pools
+  readsByUserId(userId: ID!, sortDirection: ModelSortDirection, filter: ModelReadFilterInput, limit: Int, nextToken: String): ModelReadConnection @aws_iam @aws_cognito_user_pools
+  getSlide(id: ID!): Slide @aws_iam @aws_cognito_user_pools
+  listSlides(filter: ModelSlideFilterInput, limit: Int, nextToken: String): ModelSlideConnection @aws_iam @aws_cognito_user_pools
+  slidesByReadIdAndSlideNumber(readId: ID!, slideNumber: ModelIntKeyConditionInput, sortDirection: ModelSortDirection, filter: ModelSlideFilterInput, limit: Int, nextToken: String): ModelSlideConnection @aws_iam @aws_cognito_user_pools
+  getUser(id: ID!): User @aws_iam @aws_cognito_user_pools
+  listUsers(filter: ModelUserFilterInput, limit: Int, nextToken: String): ModelUserConnection @aws_iam @aws_cognito_user_pools
+  getUserBookProgress(id: ID!): UserBookProgress @aws_iam @aws_cognito_user_pools
+  listUserBookProgresses(filter: ModelUserBookProgressFilterInput, limit: Int, nextToken: String): ModelUserBookProgressConnection @aws_iam @aws_cognito_user_pools
+  userBookProgressesByUserId(userId: ID!, sortDirection: ModelSortDirection, filter: ModelUserBookProgressFilterInput, limit: Int, nextToken: String): ModelUserBookProgressConnection @aws_iam @aws_cognito_user_pools
+  getAchievement(id: ID!): Achievement @aws_iam @aws_cognito_user_pools
+  listAchievements(filter: ModelAchievementFilterInput, limit: Int, nextToken: String): ModelAchievementConnection @aws_iam @aws_cognito_user_pools
+  achievementsByUserId(userId: ID!, sortDirection: ModelSortDirection, filter: ModelAchievementFilterInput, limit: Int, nextToken: String): ModelAchievementConnection @aws_iam @aws_cognito_user_pools
+  getBadge(id: ID!): Badge @aws_iam @aws_cognito_user_pools
+  listBadges(filter: ModelBadgeFilterInput, limit: Int, nextToken: String): ModelBadgeConnection @aws_iam @aws_cognito_user_pools
+  badgesByUserId(userId: ID!, sortDirection: ModelSortDirection, filter: ModelBadgeFilterInput, limit: Int, nextToken: String): ModelBadgeConnection @aws_iam @aws_cognito_user_pools
+}
+
+input ModelReadConditionInput {
+  title: ModelStringInput
+  description: ModelStringInput
+  thumbnailUrl: ModelStringInput
+  AuthorName: ModelStringInput
+  userId: ModelIDInput
+  and: [ModelReadConditionInput]
+  or: [ModelReadConditionInput]
+  not: ModelReadConditionInput
+  createdAt: ModelStringInput
+  updatedAt: ModelStringInput
+  owner: ModelStringInput
+}
+
+input CreateReadInput {
+  id: ID
+  title: String!
+  description: String
+  thumbnailUrl: String!
+  AuthorName: String!
+  userId: ID!
+}
+
+input UpdateReadInput {
+  id: ID!
+  title: String
+  description: String
+  thumbnailUrl: String
+  AuthorName: String
+  userId: ID
+}
+
+input DeleteReadInput {
+  id: ID!
+}
+
+type Mutation {
+  createRead(input: CreateReadInput!, condition: ModelReadConditionInput): Read @aws_iam @aws_cognito_user_pools
+  updateRead(input: UpdateReadInput!, condition: ModelReadConditionInput): Read @aws_iam @aws_cognito_user_pools
+  deleteRead(input: DeleteReadInput!, condition: ModelReadConditionInput): Read @aws_iam @aws_cognito_user_pools
+  createSlide(input: CreateSlideInput!, condition: ModelSlideConditionInput): Slide @aws_iam @aws_cognito_user_pools
+  updateSlide(input: UpdateSlideInput!, condition: ModelSlideConditionInput): Slide @aws_iam @aws_cognito_user_pools
+  deleteSlide(input: DeleteSlideInput!, condition: ModelSlideConditionInput): Slide @aws_iam @aws_cognito_user_pools
+  createUser(input: CreateUserInput!, condition: ModelUserConditionInput): User @aws_iam @aws_cognito_user_pools
+  updateUser(input: UpdateUserInput!, condition: ModelUserConditionInput): User @aws_iam @aws_cognito_user_pools
+  deleteUser(input: DeleteUserInput!, condition: ModelUserConditionInput): User @aws_iam @aws_cognito_user_pools
+  createUserBookProgress(input: CreateUserBookProgressInput!, condition: ModelUserBookProgressConditionInput): UserBookProgress @aws_iam @aws_cognito_user_pools
+  updateUserBookProgress(input: UpdateUserBookProgressInput!, condition: ModelUserBookProgressConditionInput): UserBookProgress @aws_iam @aws_cognito_user_pools
+  deleteUserBookProgress(input: DeleteUserBookProgressInput!, condition: ModelUserBookProgressConditionInput): UserBookProgress @aws_iam @aws_cognito_user_pools
+  createAchievement(input: CreateAchievementInput!, condition: ModelAchievementConditionInput): Achievement @aws_iam @aws_cognito_user_pools
+  updateAchievement(input: UpdateAchievementInput!, condition: ModelAchievementConditionInput): Achievement @aws_iam @aws_cognito_user_pools
+  deleteAchievement(input: DeleteAchievementInput!, condition: ModelAchievementConditionInput): Achievement @aws_iam @aws_cognito_user_pools
+  createBadge(input: CreateBadgeInput!, condition: ModelBadgeConditionInput): Badge @aws_iam @aws_cognito_user_pools
+  updateBadge(input: UpdateBadgeInput!, condition: ModelBadgeConditionInput): Badge @aws_iam @aws_cognito_user_pools
+  deleteBadge(input: DeleteBadgeInput!, condition: ModelBadgeConditionInput): Badge @aws_iam @aws_cognito_user_pools
+}
+
+input ModelSubscriptionReadFilterInput {
+  id: ModelSubscriptionIDInput
+  title: ModelSubscriptionStringInput
+  description: ModelSubscriptionStringInput
+  thumbnailUrl: ModelSubscriptionStringInput
+  AuthorName: ModelSubscriptionStringInput
+  userId: ModelSubscriptionIDInput
+  createdAt: ModelSubscriptionStringInput
+  updatedAt: ModelSubscriptionStringInput
+  and: [ModelSubscriptionReadFilterInput]
+  or: [ModelSubscriptionReadFilterInput]
+  owner: ModelStringInput
+}
+
+type Subscription {
+  onCreateRead(filter: ModelSubscriptionReadFilterInput, owner: String): Read @aws_subscribe(mutations: ["createRead"]) @aws_iam @aws_cognito_user_pools
+  onUpdateRead(filter: ModelSubscriptionReadFilterInput, owner: String): Read @aws_subscribe(mutations: ["updateRead"]) @aws_iam @aws_cognito_user_pools
+  onDeleteRead(filter: ModelSubscriptionReadFilterInput, owner: String): Read @aws_subscribe(mutations: ["deleteRead"]) @aws_iam @aws_cognito_user_pools
+  onCreateSlide(filter: ModelSubscriptionSlideFilterInput, owner: String): Slide @aws_subscribe(mutations: ["createSlide"]) @aws_iam @aws_cognito_user_pools
+  onUpdateSlide(filter: ModelSubscriptionSlideFilterInput, owner: String): Slide @aws_subscribe(mutations: ["updateSlide"]) @aws_iam @aws_cognito_user_pools
+  onDeleteSlide(filter: ModelSubscriptionSlideFilterInput, owner: String): Slide @aws_subscribe(mutations: ["deleteSlide"]) @aws_iam @aws_cognito_user_pools
+  onCreateUser(filter: ModelSubscriptionUserFilterInput, id: String): User @aws_subscribe(mutations: ["createUser"]) @aws_iam @aws_cognito_user_pools
+  onUpdateUser(filter: ModelSubscriptionUserFilterInput, id: String): User @aws_subscribe(mutations: ["updateUser"]) @aws_iam @aws_cognito_user_pools
+  onDeleteUser(filter: ModelSubscriptionUserFilterInput, id: String): User @aws_subscribe(mutations: ["deleteUser"]) @aws_iam @aws_cognito_user_pools
+  onCreateUserBookProgress(filter: ModelSubscriptionUserBookProgressFilterInput, userId: String): UserBookProgress @aws_subscribe(mutations: ["createUserBookProgress"]) @aws_iam @aws_cognito_user_pools
+  onUpdateUserBookProgress(filter: ModelSubscriptionUserBookProgressFilterInput, userId: String): UserBookProgress @aws_subscribe(mutations: ["updateUserBookProgress"]) @aws_iam @aws_cognito_user_pools
+  onDeleteUserBookProgress(filter: ModelSubscriptionUserBookProgressFilterInput, userId: String): UserBookProgress @aws_subscribe(mutations: ["deleteUserBookProgress"]) @aws_iam @aws_cognito_user_pools
+  onCreateAchievement(filter: ModelSubscriptionAchievementFilterInput, userId: String): Achievement @aws_subscribe(mutations: ["createAchievement"]) @aws_iam @aws_cognito_user_pools
+  onUpdateAchievement(filter: ModelSubscriptionAchievementFilterInput, userId: String): Achievement @aws_subscribe(mutations: ["updateAchievement"]) @aws_iam @aws_cognito_user_pools
+  onDeleteAchievement(filter: ModelSubscriptionAchievementFilterInput, userId: String): Achievement @aws_subscribe(mutations: ["deleteAchievement"]) @aws_iam @aws_cognito_user_pools
+  onCreateBadge(filter: ModelSubscriptionBadgeFilterInput, userId: String): Badge @aws_subscribe(mutations: ["createBadge"]) @aws_iam @aws_cognito_user_pools
+  onUpdateBadge(filter: ModelSubscriptionBadgeFilterInput, userId: String): Badge @aws_subscribe(mutations: ["updateBadge"]) @aws_iam @aws_cognito_user_pools
+  onDeleteBadge(filter: ModelSubscriptionBadgeFilterInput, userId: String): Badge @aws_subscribe(mutations: ["deleteBadge"]) @aws_iam @aws_cognito_user_pools
+}
+
+type ModelSlideConnection @aws_iam @aws_cognito_user_pools {
+  items: [Slide]!
+  nextToken: String
+}
+
+input ModelSlideFilterInput {
+  id: ModelIDInput
+  readId: ModelIDInput
+  slideNumber: ModelIntInput
+  text: ModelStringInput
+  imageUrl: ModelStringInput
+  createdAt: ModelStringInput
+  updatedAt: ModelStringInput
+  and: [ModelSlideFilterInput]
+  or: [ModelSlideFilterInput]
+  not: ModelSlideFilterInput
+  owner: ModelStringInput
+}
+
+input ModelSlideConditionInput {
+  readId: ModelIDInput
+  slideNumber: ModelIntInput
+  text: ModelStringInput
+  imageUrl: ModelStringInput
+  and: [ModelSlideConditionInput]
+  or: [ModelSlideConditionInput]
+  not: ModelSlideConditionInput
+  createdAt: ModelStringInput
+  updatedAt: ModelStringInput
+  owner: ModelStringInput
+}
+
+input CreateSlideInput {
+  id: ID
+  readId: ID!
+  slideNumber: Int!
+  text: String!
+  imageUrl: String!
+}
+
+input UpdateSlideInput {
+  id: ID!
+  readId: ID
+  slideNumber: Int
+  text: String
+  imageUrl: String
+}
+
+input DeleteSlideInput {
+  id: ID!
+}
+
+input ModelSubscriptionSlideFilterInput {
+  id: ModelSubscriptionIDInput
+  readId: ModelSubscriptionIDInput
+  slideNumber: ModelSubscriptionIntInput
+  text: ModelSubscriptionStringInput
+  imageUrl: ModelSubscriptionStringInput
+  createdAt: ModelSubscriptionStringInput
+  updatedAt: ModelSubscriptionStringInput
+  and: [ModelSubscriptionSlideFilterInput]
+  or: [ModelSubscriptionSlideFilterInput]
+  owner: ModelStringInput
+}
+
+type ModelUserConnection @aws_iam @aws_cognito_user_pools {
+  items: [User]!
+  nextToken: String
+}
+
+input ModelUserFilterInput {
+  id: ModelIDInput
+  username: ModelStringInput
+  email: ModelStringInput
+  givenName: ModelStringInput
+  dailyStreak: ModelIntInput
+  lastActive: ModelStringInput
+  createdAt: ModelStringInput
+  updatedAt: ModelStringInput
+  and: [ModelUserFilterInput]
+  or: [ModelUserFilterInput]
+  not: ModelUserFilterInput
+}
+
+input ModelUserConditionInput {
+  username: ModelStringInput
+  email: ModelStringInput
+  givenName: ModelStringInput
+  dailyStreak: ModelIntInput
+  lastActive: ModelStringInput
+  and: [ModelUserConditionInput]
+  or: [ModelUserConditionInput]
+  not: ModelUserConditionInput
+  createdAt: ModelStringInput
+  updatedAt: ModelStringInput
+  id: ModelStringInput
+}
+
+input CreateUserInput {
+  id: ID
+  username: String!
+  email: String!
+  givenName: String!
+  dailyStreak: Int!
+  lastActive: AWSDateTime!
+}
+
+input UpdateUserInput {
+  id: ID!
+  username: String
+  email: String
+  givenName: String
+  dailyStreak: Int
+  lastActive: AWSDateTime
+}
+
+input DeleteUserInput {
+  id: ID!
+}
+
+input ModelSubscriptionUserFilterInput {
+  username: ModelSubscriptionStringInput
+  email: ModelSubscriptionStringInput
+  givenName: ModelSubscriptionStringInput
+  dailyStreak: ModelSubscriptionIntInput
+  lastActive: ModelSubscriptionStringInput
+  createdAt: ModelSubscriptionStringInput
+  updatedAt: ModelSubscriptionStringInput
+  and: [ModelSubscriptionUserFilterInput]
+  or: [ModelSubscriptionUserFilterInput]
+  id: ModelStringInput
+}
+
+type ModelUserBookProgressConnection @aws_iam @aws_cognito_user_pools {
+  items: [UserBookProgress]!
+  nextToken: String
+}
+
+input ModelUserBookProgressFilterInput {
+  id: ModelIDInput
+  userId: ModelIDInput
+  bookId: ModelIDInput
+  lastSlideNumber: ModelIntInput
+  updatedAt: ModelStringInput
+  createdAt: ModelStringInput
+  and: [ModelUserBookProgressFilterInput]
+  or: [ModelUserBookProgressFilterInput]
+  not: ModelUserBookProgressFilterInput
+}
+
+input ModelUserBookProgressConditionInput {
+  userId: ModelIDInput
+  bookId: ModelIDInput
+  lastSlideNumber: ModelIntInput
+  updatedAt: ModelStringInput
+  and: [ModelUserBookProgressConditionInput]
+  or: [ModelUserBookProgressConditionInput]
+  not: ModelUserBookProgressConditionInput
+  createdAt: ModelStringInput
+}
+
+input CreateUserBookProgressInput {
+  id: ID
+  userId: ID!
+  bookId: ID!
+  lastSlideNumber: Int!
+  updatedAt: AWSDateTime
+}
+
+input UpdateUserBookProgressInput {
+  id: ID!
+  userId: ID
+  bookId: ID
+  lastSlideNumber: Int
+  updatedAt: AWSDateTime
+}
+
+input DeleteUserBookProgressInput {
+  id: ID!
+}
+
+input ModelSubscriptionUserBookProgressFilterInput {
+  id: ModelSubscriptionIDInput
+  bookId: ModelSubscriptionIDInput
+  lastSlideNumber: ModelSubscriptionIntInput
+  updatedAt: ModelSubscriptionStringInput
+  createdAt: ModelSubscriptionStringInput
+  and: [ModelSubscriptionUserBookProgressFilterInput]
+  or: [ModelSubscriptionUserBookProgressFilterInput]
+  userId: ModelStringInput
+}
+
+type ModelAchievementConnection @aws_iam @aws_cognito_user_pools {
+  items: [Achievement]!
+  nextToken: String
+}
+
+input ModelAchievementFilterInput {
+  id: ModelIDInput
+  userId: ModelIDInput
+  name: ModelStringInput
+  description: ModelStringInput
+  unlockedAt: ModelStringInput
+  createdAt: ModelStringInput
+  updatedAt: ModelStringInput
+  and: [ModelAchievementFilterInput]
+  or: [ModelAchievementFilterInput]
+  not: ModelAchievementFilterInput
+}
+
+input ModelAchievementConditionInput {
+  userId: ModelIDInput
+  name: ModelStringInput
+  description: ModelStringInput
+  unlockedAt: ModelStringInput
+  and: [ModelAchievementConditionInput]
+  or: [ModelAchievementConditionInput]
+  not: ModelAchievementConditionInput
+  createdAt: ModelStringInput
+  updatedAt: ModelStringInput
+}
+
+input CreateAchievementInput {
+  id: ID
+  userId: ID!
+  name: String!
+  description: String
+  unlockedAt: AWSDateTime!
+}
+
+input UpdateAchievementInput {
+  id: ID!
+  userId: ID
+  name: String
+  description: String
+  unlockedAt: AWSDateTime
+}
+
+input DeleteAchievementInput {
+  id: ID!
+}
+
+input ModelSubscriptionAchievementFilterInput {
+  id: ModelSubscriptionIDInput
+  name: ModelSubscriptionStringInput
+  description: ModelSubscriptionStringInput
+  unlockedAt: ModelSubscriptionStringInput
+  createdAt: ModelSubscriptionStringInput
+  updatedAt: ModelSubscriptionStringInput
+  and: [ModelSubscriptionAchievementFilterInput]
+  or: [ModelSubscriptionAchievementFilterInput]
+  userId: ModelStringInput
+}
+
+type ModelBadgeConnection @aws_iam @aws_cognito_user_pools {
+  items: [Badge]!
+  nextToken: String
+}
+
+input ModelBadgeFilterInput {
+  id: ModelIDInput
+  userId: ModelIDInput
+  name: ModelStringInput
+  iconUrl: ModelStringInput
+  earnedAt: ModelStringInput
+  createdAt: ModelStringInput
+  updatedAt: ModelStringInput
+  and: [ModelBadgeFilterInput]
+  or: [ModelBadgeFilterInput]
+  not: ModelBadgeFilterInput
+}
+
+input ModelBadgeConditionInput {
+  userId: ModelIDInput
+  name: ModelStringInput
+  iconUrl: ModelStringInput
+  earnedAt: ModelStringInput
+  and: [ModelBadgeConditionInput]
+  or: [ModelBadgeConditionInput]
+  not: ModelBadgeConditionInput
+  createdAt: ModelStringInput
+  updatedAt: ModelStringInput
+}
+
+input CreateBadgeInput {
+  id: ID
+  userId: ID!
+  name: String!
+  iconUrl: String
+  earnedAt: AWSDateTime!
+}
+
+input UpdateBadgeInput {
+  id: ID!
+  userId: ID
+  name: String
+  iconUrl: String
+  earnedAt: AWSDateTime
+}
+
+input DeleteBadgeInput {
+  id: ID!
+}
+
+input ModelSubscriptionBadgeFilterInput {
+  id: ModelSubscriptionIDInput
+  name: ModelSubscriptionStringInput
+  iconUrl: ModelSubscriptionStringInput
+  earnedAt: ModelSubscriptionStringInput
+  createdAt: ModelSubscriptionStringInput
+  updatedAt: ModelSubscriptionStringInput
+  and: [ModelSubscriptionBadgeFilterInput]
+  or: [ModelSubscriptionBadgeFilterInput]
+  userId: ModelStringInput
+}
+
+input ModelIntKeyConditionInput {
+  eq: Int
+  le: Int
+  lt: Int
+  ge: Int
+  gt: Int
+  between: [Int]
+}

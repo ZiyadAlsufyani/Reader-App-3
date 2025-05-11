@@ -1,0 +1,1039 @@
+{
+  "Parameters": {
+    "env": {
+      "Type": "String",
+      "Default": "NONE"
+    },
+    "AppSyncApiName": {
+      "Type": "String",
+      "Default": "AppSyncSimpleTransform"
+    },
+    "authRoleName": {
+      "Type": "String"
+    },
+    "unauthRoleName": {
+      "Type": "String"
+    },
+    "AuthCognitoUserPoolId": {
+      "Type": "String"
+    },
+    "DynamoDBModelTableReadIOPS": {
+      "Type": "Number",
+      "Default": 5,
+      "Description": "The number of read IOPS the table should support."
+    },
+    "DynamoDBModelTableWriteIOPS": {
+      "Type": "Number",
+      "Default": 5,
+      "Description": "The number of write IOPS the table should support."
+    },
+    "DynamoDBBillingMode": {
+      "Type": "String",
+      "Default": "PAY_PER_REQUEST",
+      "AllowedValues": [
+        "PAY_PER_REQUEST",
+        "PROVISIONED"
+      ],
+      "Description": "Configure @model types to create DynamoDB tables with PAY_PER_REQUEST or PROVISIONED billing modes."
+    },
+    "DynamoDBEnablePointInTimeRecovery": {
+      "Type": "String",
+      "Default": "false",
+      "AllowedValues": [
+        "true",
+        "false"
+      ],
+      "Description": "Whether to enable Point in Time Recovery on the table."
+    },
+    "DynamoDBEnableServerSideEncryption": {
+      "Type": "String",
+      "Default": "true",
+      "AllowedValues": [
+        "true",
+        "false"
+      ],
+      "Description": "Enable server side encryption powered by KMS."
+    },
+    "S3DeploymentBucket": {
+      "Type": "String",
+      "Description": "An S3 Bucket name where assets are deployed"
+    },
+    "S3DeploymentRootKey": {
+      "Type": "String",
+      "Description": "An S3 key relative to the S3DeploymentBucket that points to the root of the deployment directory."
+    }
+  },
+  "Resources": {
+    "GraphQLAPI": {
+      "Type": "AWS::AppSync::GraphQLApi",
+      "Properties": {
+        "AdditionalAuthenticationProviders": [
+          {
+            "AuthenticationType": "API_KEY"
+          },
+          {
+            "AuthenticationType": "AWS_IAM"
+          }
+        ],
+        "AuthenticationType": "AMAZON_COGNITO_USER_POOLS",
+        "Name": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AppSyncApiName"
+              },
+              "-",
+              {
+                "Ref": "env"
+              }
+            ]
+          ]
+        },
+        "UserPoolConfig": {
+          "AwsRegion": {
+            "Ref": "AWS::Region"
+          },
+          "DefaultAction": "ALLOW",
+          "UserPoolId": {
+            "Ref": "AuthCognitoUserPoolId"
+          }
+        }
+      }
+    },
+    "GraphQLAPITransformerSchema3CB2AE18": {
+      "Type": "AWS::AppSync::GraphQLSchema",
+      "Properties": {
+        "ApiId": {
+          "Fn::GetAtt": [
+            "GraphQLAPI",
+            "ApiId"
+          ]
+        },
+        "DefinitionS3Location": {
+          "Fn::Join": [
+            "",
+            [
+              "s3://",
+              {
+                "Ref": "S3DeploymentBucket"
+              },
+              "/",
+              {
+                "Ref": "S3DeploymentRootKey"
+              },
+              "/schema.graphql"
+            ]
+          ]
+        }
+      }
+    },
+    "GraphQLAPIDefaultApiKey215A6DD7": {
+      "Type": "AWS::AppSync::ApiKey",
+      "Properties": {
+        "ApiId": {
+          "Fn::GetAtt": [
+            "GraphQLAPI",
+            "ApiId"
+          ]
+        },
+        "Description": "ReaderApp-API-Key-2025-4-25",
+        "Expires": 1778156530
+      }
+    },
+    "GraphQLAPINONEDS95A13CF0": {
+      "Type": "AWS::AppSync::DataSource",
+      "Properties": {
+        "ApiId": {
+          "Fn::GetAtt": [
+            "GraphQLAPI",
+            "ApiId"
+          ]
+        },
+        "Description": "None Data Source for Pipeline functions",
+        "Name": "NONE_DS",
+        "Type": "NONE"
+      }
+    },
+    "Read": {
+      "Type": "AWS::CloudFormation::Stack",
+      "Properties": {
+        "Parameters": {
+          "DynamoDBModelTableReadIOPS": {
+            "Ref": "DynamoDBModelTableReadIOPS"
+          },
+          "DynamoDBModelTableWriteIOPS": {
+            "Ref": "DynamoDBModelTableWriteIOPS"
+          },
+          "DynamoDBBillingMode": {
+            "Ref": "DynamoDBBillingMode"
+          },
+          "DynamoDBEnablePointInTimeRecovery": {
+            "Ref": "DynamoDBEnablePointInTimeRecovery"
+          },
+          "DynamoDBEnableServerSideEncryption": {
+            "Ref": "DynamoDBEnableServerSideEncryption"
+          },
+          "referencetotransformerrootstackenv10C5A902Ref": {
+            "Ref": "env"
+          },
+          "referencetotransformerrootstackGraphQLAPI20497F53ApiId": {
+            "Fn::GetAtt": [
+              "GraphQLAPI",
+              "ApiId"
+            ]
+          },
+          "referencetotransformerrootstackGraphQLAPINONEDS2BA9D1C8Name": {
+            "Fn::GetAtt": [
+              "GraphQLAPINONEDS95A13CF0",
+              "Name"
+            ]
+          },
+          "referencetotransformerrootstackS3DeploymentBucket7592718ARef": {
+            "Ref": "S3DeploymentBucket"
+          },
+          "referencetotransformerrootstackS3DeploymentRootKeyA71EA735Ref": {
+            "Ref": "S3DeploymentRootKey"
+          },
+          "referencetotransformerrootstackauthRoleNameFB872D50Ref": {
+            "Ref": "authRoleName"
+          },
+          "referencetotransformerrootstackunauthRoleName49F3C1FERef": {
+            "Ref": "unauthRoleName"
+          }
+        },
+        "TemplateURL": {
+          "Fn::Join": [
+            "",
+            [
+              "https://s3.",
+              {
+                "Ref": "AWS::Region"
+              },
+              ".",
+              {
+                "Ref": "AWS::URLSuffix"
+              },
+              "/",
+              {
+                "Ref": "S3DeploymentBucket"
+              },
+              "/",
+              {
+                "Ref": "S3DeploymentRootKey"
+              },
+              "/stacks/Read.json"
+            ]
+          ]
+        }
+      },
+      "DependsOn": [
+        "GraphQLAPITransformerSchema3CB2AE18"
+      ]
+    },
+    "Slide": {
+      "Type": "AWS::CloudFormation::Stack",
+      "Properties": {
+        "Parameters": {
+          "DynamoDBModelTableReadIOPS": {
+            "Ref": "DynamoDBModelTableReadIOPS"
+          },
+          "DynamoDBModelTableWriteIOPS": {
+            "Ref": "DynamoDBModelTableWriteIOPS"
+          },
+          "DynamoDBBillingMode": {
+            "Ref": "DynamoDBBillingMode"
+          },
+          "DynamoDBEnablePointInTimeRecovery": {
+            "Ref": "DynamoDBEnablePointInTimeRecovery"
+          },
+          "DynamoDBEnableServerSideEncryption": {
+            "Ref": "DynamoDBEnableServerSideEncryption"
+          },
+          "referencetotransformerrootstackenv10C5A902Ref": {
+            "Ref": "env"
+          },
+          "referencetotransformerrootstackGraphQLAPI20497F53ApiId": {
+            "Fn::GetAtt": [
+              "GraphQLAPI",
+              "ApiId"
+            ]
+          },
+          "referencetotransformerrootstackS3DeploymentBucket7592718ARef": {
+            "Ref": "S3DeploymentBucket"
+          },
+          "referencetotransformerrootstackS3DeploymentRootKeyA71EA735Ref": {
+            "Ref": "S3DeploymentRootKey"
+          },
+          "referencetotransformerrootstackReadNestedStackReadNestedStackResourceCB8C48EEOutputstransformerrootstackReadQuerygetReadauth0FunctionQuerygetReadauth0FunctionAppSyncFunction8C3171F4FunctionId": {
+            "Fn::GetAtt": [
+              "Read",
+              "Outputs.transformerrootstackReadQuerygetReadauth0FunctionQuerygetReadauth0FunctionAppSyncFunction8C3171F4FunctionId"
+            ]
+          },
+          "referencetotransformerrootstackReadNestedStackReadNestedStackResourceCB8C48EEOutputstransformerrootstackReadQuerygetReadpostAuth0FunctionQuerygetReadpostAuth0FunctionAppSyncFunction121929D0FunctionId": {
+            "Fn::GetAtt": [
+              "Read",
+              "Outputs.transformerrootstackReadQuerygetReadpostAuth0FunctionQuerygetReadpostAuth0FunctionAppSyncFunction121929D0FunctionId"
+            ]
+          },
+          "referencetotransformerrootstackauthRoleNameFB872D50Ref": {
+            "Ref": "authRoleName"
+          },
+          "referencetotransformerrootstackunauthRoleName49F3C1FERef": {
+            "Ref": "unauthRoleName"
+          },
+          "referencetotransformerrootstackGraphQLAPINONEDS2BA9D1C8Name": {
+            "Fn::GetAtt": [
+              "GraphQLAPINONEDS95A13CF0",
+              "Name"
+            ]
+          },
+          "referencetotransformerrootstackReadNestedStackReadNestedStackResourceCB8C48EEOutputstransformerrootstackReadMutationcreateReadinit0FunctionMutationcreateReadinit0FunctionAppSyncFunction9B18543CFunctionId": {
+            "Fn::GetAtt": [
+              "Read",
+              "Outputs.transformerrootstackReadMutationcreateReadinit0FunctionMutationcreateReadinit0FunctionAppSyncFunction9B18543CFunctionId"
+            ]
+          },
+          "referencetotransformerrootstackReadNestedStackReadNestedStackResourceCB8C48EEOutputstransformerrootstackReadMutationupdateReadinit0FunctionMutationupdateReadinit0FunctionAppSyncFunction2BDDEEA2FunctionId": {
+            "Fn::GetAtt": [
+              "Read",
+              "Outputs.transformerrootstackReadMutationupdateReadinit0FunctionMutationupdateReadinit0FunctionAppSyncFunction2BDDEEA2FunctionId"
+            ]
+          },
+          "referencetotransformerrootstackReadNestedStackReadNestedStackResourceCB8C48EEOutputstransformerrootstackReadSubscriptiononCreateReadauth0FunctionSubscriptiononCreateReadauth0FunctionAppSyncFunction68978548FunctionId": {
+            "Fn::GetAtt": [
+              "Read",
+              "Outputs.transformerrootstackReadSubscriptiononCreateReadauth0FunctionSubscriptiononCreateReadauth0FunctionAppSyncFunction68978548FunctionId"
+            ]
+          },
+          "referencetotransformerrootstackReadNestedStackReadNestedStackResourceCB8C48EEOutputstransformerrootstackReadSubscriptionOnCreateReadDataResolverFnSubscriptionOnCreateReadDataResolverFnAppSyncFunction7F497356FunctionId": {
+            "Fn::GetAtt": [
+              "Read",
+              "Outputs.transformerrootstackReadSubscriptionOnCreateReadDataResolverFnSubscriptionOnCreateReadDataResolverFnAppSyncFunction7F497356FunctionId"
+            ]
+          }
+        },
+        "TemplateURL": {
+          "Fn::Join": [
+            "",
+            [
+              "https://s3.",
+              {
+                "Ref": "AWS::Region"
+              },
+              ".",
+              {
+                "Ref": "AWS::URLSuffix"
+              },
+              "/",
+              {
+                "Ref": "S3DeploymentBucket"
+              },
+              "/",
+              {
+                "Ref": "S3DeploymentRootKey"
+              },
+              "/stacks/Slide.json"
+            ]
+          ]
+        }
+      },
+      "DependsOn": [
+        "GraphQLAPITransformerSchema3CB2AE18"
+      ]
+    },
+    "User": {
+      "Type": "AWS::CloudFormation::Stack",
+      "Properties": {
+        "Parameters": {
+          "DynamoDBModelTableReadIOPS": {
+            "Ref": "DynamoDBModelTableReadIOPS"
+          },
+          "DynamoDBModelTableWriteIOPS": {
+            "Ref": "DynamoDBModelTableWriteIOPS"
+          },
+          "DynamoDBBillingMode": {
+            "Ref": "DynamoDBBillingMode"
+          },
+          "DynamoDBEnablePointInTimeRecovery": {
+            "Ref": "DynamoDBEnablePointInTimeRecovery"
+          },
+          "DynamoDBEnableServerSideEncryption": {
+            "Ref": "DynamoDBEnableServerSideEncryption"
+          },
+          "referencetotransformerrootstackenv10C5A902Ref": {
+            "Ref": "env"
+          },
+          "referencetotransformerrootstackGraphQLAPI20497F53ApiId": {
+            "Fn::GetAtt": [
+              "GraphQLAPI",
+              "ApiId"
+            ]
+          },
+          "referencetotransformerrootstackGraphQLAPINONEDS2BA9D1C8Name": {
+            "Fn::GetAtt": [
+              "GraphQLAPINONEDS95A13CF0",
+              "Name"
+            ]
+          },
+          "referencetotransformerrootstackS3DeploymentBucket7592718ARef": {
+            "Ref": "S3DeploymentBucket"
+          },
+          "referencetotransformerrootstackS3DeploymentRootKeyA71EA735Ref": {
+            "Ref": "S3DeploymentRootKey"
+          },
+          "referencetotransformerrootstackReadNestedStackReadNestedStackResourceCB8C48EEOutputstransformerrootstackReadQuerygetReadpostAuth0FunctionQuerygetReadpostAuth0FunctionAppSyncFunction121929D0FunctionId": {
+            "Fn::GetAtt": [
+              "Read",
+              "Outputs.transformerrootstackReadQuerygetReadpostAuth0FunctionQuerygetReadpostAuth0FunctionAppSyncFunction121929D0FunctionId"
+            ]
+          },
+          "referencetotransformerrootstackauthRoleNameFB872D50Ref": {
+            "Ref": "authRoleName"
+          },
+          "referencetotransformerrootstackunauthRoleName49F3C1FERef": {
+            "Ref": "unauthRoleName"
+          },
+          "referencetotransformerrootstackReadNestedStackReadNestedStackResourceCB8C48EEOutputstransformerrootstackReadMutationcreateReadinit0FunctionMutationcreateReadinit0FunctionAppSyncFunction9B18543CFunctionId": {
+            "Fn::GetAtt": [
+              "Read",
+              "Outputs.transformerrootstackReadMutationcreateReadinit0FunctionMutationcreateReadinit0FunctionAppSyncFunction9B18543CFunctionId"
+            ]
+          },
+          "referencetotransformerrootstackReadNestedStackReadNestedStackResourceCB8C48EEOutputstransformerrootstackReadMutationupdateReadinit0FunctionMutationupdateReadinit0FunctionAppSyncFunction2BDDEEA2FunctionId": {
+            "Fn::GetAtt": [
+              "Read",
+              "Outputs.transformerrootstackReadMutationupdateReadinit0FunctionMutationupdateReadinit0FunctionAppSyncFunction2BDDEEA2FunctionId"
+            ]
+          },
+          "referencetotransformerrootstackReadNestedStackReadNestedStackResourceCB8C48EEOutputstransformerrootstackReadSubscriptionOnCreateReadDataResolverFnSubscriptionOnCreateReadDataResolverFnAppSyncFunction7F497356FunctionId": {
+            "Fn::GetAtt": [
+              "Read",
+              "Outputs.transformerrootstackReadSubscriptionOnCreateReadDataResolverFnSubscriptionOnCreateReadDataResolverFnAppSyncFunction7F497356FunctionId"
+            ]
+          }
+        },
+        "TemplateURL": {
+          "Fn::Join": [
+            "",
+            [
+              "https://s3.",
+              {
+                "Ref": "AWS::Region"
+              },
+              ".",
+              {
+                "Ref": "AWS::URLSuffix"
+              },
+              "/",
+              {
+                "Ref": "S3DeploymentBucket"
+              },
+              "/",
+              {
+                "Ref": "S3DeploymentRootKey"
+              },
+              "/stacks/User.json"
+            ]
+          ]
+        }
+      },
+      "DependsOn": [
+        "GraphQLAPITransformerSchema3CB2AE18"
+      ]
+    },
+    "UserBookProgress": {
+      "Type": "AWS::CloudFormation::Stack",
+      "Properties": {
+        "Parameters": {
+          "DynamoDBModelTableReadIOPS": {
+            "Ref": "DynamoDBModelTableReadIOPS"
+          },
+          "DynamoDBModelTableWriteIOPS": {
+            "Ref": "DynamoDBModelTableWriteIOPS"
+          },
+          "DynamoDBBillingMode": {
+            "Ref": "DynamoDBBillingMode"
+          },
+          "DynamoDBEnablePointInTimeRecovery": {
+            "Ref": "DynamoDBEnablePointInTimeRecovery"
+          },
+          "DynamoDBEnableServerSideEncryption": {
+            "Ref": "DynamoDBEnableServerSideEncryption"
+          },
+          "referencetotransformerrootstackenv10C5A902Ref": {
+            "Ref": "env"
+          },
+          "referencetotransformerrootstackGraphQLAPI20497F53ApiId": {
+            "Fn::GetAtt": [
+              "GraphQLAPI",
+              "ApiId"
+            ]
+          },
+          "referencetotransformerrootstackGraphQLAPINONEDS2BA9D1C8Name": {
+            "Fn::GetAtt": [
+              "GraphQLAPINONEDS95A13CF0",
+              "Name"
+            ]
+          },
+          "referencetotransformerrootstackS3DeploymentBucket7592718ARef": {
+            "Ref": "S3DeploymentBucket"
+          },
+          "referencetotransformerrootstackS3DeploymentRootKeyA71EA735Ref": {
+            "Ref": "S3DeploymentRootKey"
+          },
+          "referencetotransformerrootstackReadNestedStackReadNestedStackResourceCB8C48EEOutputstransformerrootstackReadQuerygetReadpostAuth0FunctionQuerygetReadpostAuth0FunctionAppSyncFunction121929D0FunctionId": {
+            "Fn::GetAtt": [
+              "Read",
+              "Outputs.transformerrootstackReadQuerygetReadpostAuth0FunctionQuerygetReadpostAuth0FunctionAppSyncFunction121929D0FunctionId"
+            ]
+          },
+          "referencetotransformerrootstackauthRoleNameFB872D50Ref": {
+            "Ref": "authRoleName"
+          },
+          "referencetotransformerrootstackunauthRoleName49F3C1FERef": {
+            "Ref": "unauthRoleName"
+          },
+          "referencetotransformerrootstackReadNestedStackReadNestedStackResourceCB8C48EEOutputstransformerrootstackReadMutationcreateReadinit0FunctionMutationcreateReadinit0FunctionAppSyncFunction9B18543CFunctionId": {
+            "Fn::GetAtt": [
+              "Read",
+              "Outputs.transformerrootstackReadMutationcreateReadinit0FunctionMutationcreateReadinit0FunctionAppSyncFunction9B18543CFunctionId"
+            ]
+          },
+          "referencetotransformerrootstackReadNestedStackReadNestedStackResourceCB8C48EEOutputstransformerrootstackReadMutationupdateReadinit0FunctionMutationupdateReadinit0FunctionAppSyncFunction2BDDEEA2FunctionId": {
+            "Fn::GetAtt": [
+              "Read",
+              "Outputs.transformerrootstackReadMutationupdateReadinit0FunctionMutationupdateReadinit0FunctionAppSyncFunction2BDDEEA2FunctionId"
+            ]
+          },
+          "referencetotransformerrootstackReadNestedStackReadNestedStackResourceCB8C48EEOutputstransformerrootstackReadSubscriptionOnCreateReadDataResolverFnSubscriptionOnCreateReadDataResolverFnAppSyncFunction7F497356FunctionId": {
+            "Fn::GetAtt": [
+              "Read",
+              "Outputs.transformerrootstackReadSubscriptionOnCreateReadDataResolverFnSubscriptionOnCreateReadDataResolverFnAppSyncFunction7F497356FunctionId"
+            ]
+          }
+        },
+        "TemplateURL": {
+          "Fn::Join": [
+            "",
+            [
+              "https://s3.",
+              {
+                "Ref": "AWS::Region"
+              },
+              ".",
+              {
+                "Ref": "AWS::URLSuffix"
+              },
+              "/",
+              {
+                "Ref": "S3DeploymentBucket"
+              },
+              "/",
+              {
+                "Ref": "S3DeploymentRootKey"
+              },
+              "/stacks/UserBookProgress.json"
+            ]
+          ]
+        }
+      },
+      "DependsOn": [
+        "GraphQLAPITransformerSchema3CB2AE18"
+      ]
+    },
+    "Achievement": {
+      "Type": "AWS::CloudFormation::Stack",
+      "Properties": {
+        "Parameters": {
+          "DynamoDBModelTableReadIOPS": {
+            "Ref": "DynamoDBModelTableReadIOPS"
+          },
+          "DynamoDBModelTableWriteIOPS": {
+            "Ref": "DynamoDBModelTableWriteIOPS"
+          },
+          "DynamoDBBillingMode": {
+            "Ref": "DynamoDBBillingMode"
+          },
+          "DynamoDBEnablePointInTimeRecovery": {
+            "Ref": "DynamoDBEnablePointInTimeRecovery"
+          },
+          "DynamoDBEnableServerSideEncryption": {
+            "Ref": "DynamoDBEnableServerSideEncryption"
+          },
+          "referencetotransformerrootstackenv10C5A902Ref": {
+            "Ref": "env"
+          },
+          "referencetotransformerrootstackGraphQLAPI20497F53ApiId": {
+            "Fn::GetAtt": [
+              "GraphQLAPI",
+              "ApiId"
+            ]
+          },
+          "referencetotransformerrootstackS3DeploymentBucket7592718ARef": {
+            "Ref": "S3DeploymentBucket"
+          },
+          "referencetotransformerrootstackS3DeploymentRootKeyA71EA735Ref": {
+            "Ref": "S3DeploymentRootKey"
+          },
+          "referencetotransformerrootstackUserBookProgressNestedStackUserBookProgressNestedStackResource2CCC264BOutputstransformerrootstackUserBookProgressQuerygetUserBookProgressauth0FunctionQuerygetUserBookProgressauth0FunctionAppSyncFunctionE34FF9FDFunctionId": {
+            "Fn::GetAtt": [
+              "UserBookProgress",
+              "Outputs.transformerrootstackUserBookProgressQuerygetUserBookProgressauth0FunctionQuerygetUserBookProgressauth0FunctionAppSyncFunctionE34FF9FDFunctionId"
+            ]
+          },
+          "referencetotransformerrootstackReadNestedStackReadNestedStackResourceCB8C48EEOutputstransformerrootstackReadQuerygetReadpostAuth0FunctionQuerygetReadpostAuth0FunctionAppSyncFunction121929D0FunctionId": {
+            "Fn::GetAtt": [
+              "Read",
+              "Outputs.transformerrootstackReadQuerygetReadpostAuth0FunctionQuerygetReadpostAuth0FunctionAppSyncFunction121929D0FunctionId"
+            ]
+          },
+          "referencetotransformerrootstackauthRoleNameFB872D50Ref": {
+            "Ref": "authRoleName"
+          },
+          "referencetotransformerrootstackunauthRoleName49F3C1FERef": {
+            "Ref": "unauthRoleName"
+          },
+          "referencetotransformerrootstackGraphQLAPINONEDS2BA9D1C8Name": {
+            "Fn::GetAtt": [
+              "GraphQLAPINONEDS95A13CF0",
+              "Name"
+            ]
+          },
+          "referencetotransformerrootstackReadNestedStackReadNestedStackResourceCB8C48EEOutputstransformerrootstackReadMutationcreateReadinit0FunctionMutationcreateReadinit0FunctionAppSyncFunction9B18543CFunctionId": {
+            "Fn::GetAtt": [
+              "Read",
+              "Outputs.transformerrootstackReadMutationcreateReadinit0FunctionMutationcreateReadinit0FunctionAppSyncFunction9B18543CFunctionId"
+            ]
+          },
+          "referencetotransformerrootstackReadNestedStackReadNestedStackResourceCB8C48EEOutputstransformerrootstackReadMutationupdateReadinit0FunctionMutationupdateReadinit0FunctionAppSyncFunction2BDDEEA2FunctionId": {
+            "Fn::GetAtt": [
+              "Read",
+              "Outputs.transformerrootstackReadMutationupdateReadinit0FunctionMutationupdateReadinit0FunctionAppSyncFunction2BDDEEA2FunctionId"
+            ]
+          },
+          "referencetotransformerrootstackUserBookProgressNestedStackUserBookProgressNestedStackResource2CCC264BOutputstransformerrootstackUserBookProgressSubscriptiononCreateUserBookProgressauth0FunctionSubscriptiononCreateUserBookProgressauth0FunctiE12F5EE1": {
+            "Fn::GetAtt": [
+              "UserBookProgress",
+              "Outputs.transformerrootstackUserBookProgressSubscriptiononCreateUserBookProgressauth0FunctionSubscriptiononCreateUserBookProgressauth0FunctionAppSyncFunction36474DD3FunctionId"
+            ]
+          },
+          "referencetotransformerrootstackReadNestedStackReadNestedStackResourceCB8C48EEOutputstransformerrootstackReadSubscriptionOnCreateReadDataResolverFnSubscriptionOnCreateReadDataResolverFnAppSyncFunction7F497356FunctionId": {
+            "Fn::GetAtt": [
+              "Read",
+              "Outputs.transformerrootstackReadSubscriptionOnCreateReadDataResolverFnSubscriptionOnCreateReadDataResolverFnAppSyncFunction7F497356FunctionId"
+            ]
+          },
+          "referencetotransformerrootstackUserBookProgressNestedStackUserBookProgressNestedStackResource2CCC264BOutputstransformerrootstackUserBookProgressQueryuserBookProgressesByUserIdauth0FunctionQueryuserBookProgressesByUserIdauth0FunctionAppSyncF0DBBECB5": {
+            "Fn::GetAtt": [
+              "UserBookProgress",
+              "Outputs.transformerrootstackUserBookProgressQueryuserBookProgressesByUserIdauth0FunctionQueryuserBookProgressesByUserIdauth0FunctionAppSyncFunctionA2C7CD3BFunctionId"
+            ]
+          }
+        },
+        "TemplateURL": {
+          "Fn::Join": [
+            "",
+            [
+              "https://s3.",
+              {
+                "Ref": "AWS::Region"
+              },
+              ".",
+              {
+                "Ref": "AWS::URLSuffix"
+              },
+              "/",
+              {
+                "Ref": "S3DeploymentBucket"
+              },
+              "/",
+              {
+                "Ref": "S3DeploymentRootKey"
+              },
+              "/stacks/Achievement.json"
+            ]
+          ]
+        }
+      },
+      "DependsOn": [
+        "GraphQLAPITransformerSchema3CB2AE18"
+      ]
+    },
+    "Badge": {
+      "Type": "AWS::CloudFormation::Stack",
+      "Properties": {
+        "Parameters": {
+          "DynamoDBModelTableReadIOPS": {
+            "Ref": "DynamoDBModelTableReadIOPS"
+          },
+          "DynamoDBModelTableWriteIOPS": {
+            "Ref": "DynamoDBModelTableWriteIOPS"
+          },
+          "DynamoDBBillingMode": {
+            "Ref": "DynamoDBBillingMode"
+          },
+          "DynamoDBEnablePointInTimeRecovery": {
+            "Ref": "DynamoDBEnablePointInTimeRecovery"
+          },
+          "DynamoDBEnableServerSideEncryption": {
+            "Ref": "DynamoDBEnableServerSideEncryption"
+          },
+          "referencetotransformerrootstackenv10C5A902Ref": {
+            "Ref": "env"
+          },
+          "referencetotransformerrootstackGraphQLAPI20497F53ApiId": {
+            "Fn::GetAtt": [
+              "GraphQLAPI",
+              "ApiId"
+            ]
+          },
+          "referencetotransformerrootstackS3DeploymentBucket7592718ARef": {
+            "Ref": "S3DeploymentBucket"
+          },
+          "referencetotransformerrootstackS3DeploymentRootKeyA71EA735Ref": {
+            "Ref": "S3DeploymentRootKey"
+          },
+          "referencetotransformerrootstackUserBookProgressNestedStackUserBookProgressNestedStackResource2CCC264BOutputstransformerrootstackUserBookProgressQuerygetUserBookProgressauth0FunctionQuerygetUserBookProgressauth0FunctionAppSyncFunctionE34FF9FDFunctionId": {
+            "Fn::GetAtt": [
+              "UserBookProgress",
+              "Outputs.transformerrootstackUserBookProgressQuerygetUserBookProgressauth0FunctionQuerygetUserBookProgressauth0FunctionAppSyncFunctionE34FF9FDFunctionId"
+            ]
+          },
+          "referencetotransformerrootstackReadNestedStackReadNestedStackResourceCB8C48EEOutputstransformerrootstackReadQuerygetReadpostAuth0FunctionQuerygetReadpostAuth0FunctionAppSyncFunction121929D0FunctionId": {
+            "Fn::GetAtt": [
+              "Read",
+              "Outputs.transformerrootstackReadQuerygetReadpostAuth0FunctionQuerygetReadpostAuth0FunctionAppSyncFunction121929D0FunctionId"
+            ]
+          },
+          "referencetotransformerrootstackauthRoleNameFB872D50Ref": {
+            "Ref": "authRoleName"
+          },
+          "referencetotransformerrootstackunauthRoleName49F3C1FERef": {
+            "Ref": "unauthRoleName"
+          },
+          "referencetotransformerrootstackGraphQLAPINONEDS2BA9D1C8Name": {
+            "Fn::GetAtt": [
+              "GraphQLAPINONEDS95A13CF0",
+              "Name"
+            ]
+          },
+          "referencetotransformerrootstackReadNestedStackReadNestedStackResourceCB8C48EEOutputstransformerrootstackReadMutationcreateReadinit0FunctionMutationcreateReadinit0FunctionAppSyncFunction9B18543CFunctionId": {
+            "Fn::GetAtt": [
+              "Read",
+              "Outputs.transformerrootstackReadMutationcreateReadinit0FunctionMutationcreateReadinit0FunctionAppSyncFunction9B18543CFunctionId"
+            ]
+          },
+          "referencetotransformerrootstackReadNestedStackReadNestedStackResourceCB8C48EEOutputstransformerrootstackReadMutationupdateReadinit0FunctionMutationupdateReadinit0FunctionAppSyncFunction2BDDEEA2FunctionId": {
+            "Fn::GetAtt": [
+              "Read",
+              "Outputs.transformerrootstackReadMutationupdateReadinit0FunctionMutationupdateReadinit0FunctionAppSyncFunction2BDDEEA2FunctionId"
+            ]
+          },
+          "referencetotransformerrootstackUserBookProgressNestedStackUserBookProgressNestedStackResource2CCC264BOutputstransformerrootstackUserBookProgressSubscriptiononCreateUserBookProgressauth0FunctionSubscriptiononCreateUserBookProgressauth0FunctiE12F5EE1": {
+            "Fn::GetAtt": [
+              "UserBookProgress",
+              "Outputs.transformerrootstackUserBookProgressSubscriptiononCreateUserBookProgressauth0FunctionSubscriptiononCreateUserBookProgressauth0FunctionAppSyncFunction36474DD3FunctionId"
+            ]
+          },
+          "referencetotransformerrootstackReadNestedStackReadNestedStackResourceCB8C48EEOutputstransformerrootstackReadSubscriptionOnCreateReadDataResolverFnSubscriptionOnCreateReadDataResolverFnAppSyncFunction7F497356FunctionId": {
+            "Fn::GetAtt": [
+              "Read",
+              "Outputs.transformerrootstackReadSubscriptionOnCreateReadDataResolverFnSubscriptionOnCreateReadDataResolverFnAppSyncFunction7F497356FunctionId"
+            ]
+          },
+          "referencetotransformerrootstackUserBookProgressNestedStackUserBookProgressNestedStackResource2CCC264BOutputstransformerrootstackUserBookProgressQueryuserBookProgressesByUserIdauth0FunctionQueryuserBookProgressesByUserIdauth0FunctionAppSyncF0DBBECB5": {
+            "Fn::GetAtt": [
+              "UserBookProgress",
+              "Outputs.transformerrootstackUserBookProgressQueryuserBookProgressesByUserIdauth0FunctionQueryuserBookProgressesByUserIdauth0FunctionAppSyncFunctionA2C7CD3BFunctionId"
+            ]
+          }
+        },
+        "TemplateURL": {
+          "Fn::Join": [
+            "",
+            [
+              "https://s3.",
+              {
+                "Ref": "AWS::Region"
+              },
+              ".",
+              {
+                "Ref": "AWS::URLSuffix"
+              },
+              "/",
+              {
+                "Ref": "S3DeploymentBucket"
+              },
+              "/",
+              {
+                "Ref": "S3DeploymentRootKey"
+              },
+              "/stacks/Badge.json"
+            ]
+          ]
+        }
+      },
+      "DependsOn": [
+        "GraphQLAPITransformerSchema3CB2AE18"
+      ]
+    },
+    "ConnectionStack": {
+      "Type": "AWS::CloudFormation::Stack",
+      "Properties": {
+        "Parameters": {
+          "referencetotransformerrootstackGraphQLAPI20497F53ApiId": {
+            "Fn::GetAtt": [
+              "GraphQLAPI",
+              "ApiId"
+            ]
+          },
+          "referencetotransformerrootstackGraphQLAPINONEDS2BA9D1C8Name": {
+            "Fn::GetAtt": [
+              "GraphQLAPINONEDS95A13CF0",
+              "Name"
+            ]
+          },
+          "referencetotransformerrootstackS3DeploymentBucket7592718ARef": {
+            "Ref": "S3DeploymentBucket"
+          },
+          "referencetotransformerrootstackS3DeploymentRootKeyA71EA735Ref": {
+            "Ref": "S3DeploymentRootKey"
+          },
+          "referencetotransformerrootstackSlideNestedStackSlideNestedStackResourceC2C0BAAAOutputstransformerrootstackSlideSlideDataSource68143E7CName": {
+            "Fn::GetAtt": [
+              "Slide",
+              "Outputs.transformerrootstackSlideSlideDataSource68143E7CName"
+            ]
+          },
+          "referencetotransformerrootstackSlideNestedStackSlideNestedStackResourceC2C0BAAAOutputstransformerrootstackSlideSlideTable5CFCD313Ref": {
+            "Fn::GetAtt": [
+              "Slide",
+              "Outputs.transformerrootstackSlideSlideTable5CFCD313Ref"
+            ]
+          },
+          "referencetotransformerrootstackauthRoleNameFB872D50Ref": {
+            "Ref": "authRoleName"
+          },
+          "referencetotransformerrootstackunauthRoleName49F3C1FERef": {
+            "Ref": "unauthRoleName"
+          },
+          "referencetotransformerrootstackReadNestedStackReadNestedStackResourceCB8C48EEOutputstransformerrootstackReadReadDataSource457FA442Name": {
+            "Fn::GetAtt": [
+              "Read",
+              "Outputs.transformerrootstackReadReadDataSource457FA442Name"
+            ]
+          },
+          "referencetotransformerrootstackReadNestedStackReadNestedStackResourceCB8C48EEOutputstransformerrootstackReadReadTable501CD462Ref": {
+            "Fn::GetAtt": [
+              "Read",
+              "Outputs.transformerrootstackReadReadTable501CD462Ref"
+            ]
+          },
+          "referencetotransformerrootstackUserBookProgressNestedStackUserBookProgressNestedStackResource2CCC264BOutputstransformerrootstackUserBookProgressUserBookProgressDataSource4A7E6D1BName": {
+            "Fn::GetAtt": [
+              "UserBookProgress",
+              "Outputs.transformerrootstackUserBookProgressUserBookProgressDataSource4A7E6D1BName"
+            ]
+          },
+          "referencetotransformerrootstackUserBookProgressNestedStackUserBookProgressNestedStackResource2CCC264BOutputstransformerrootstackUserBookProgressUserBookProgressTableC71461F5Ref": {
+            "Fn::GetAtt": [
+              "UserBookProgress",
+              "Outputs.transformerrootstackUserBookProgressUserBookProgressTableC71461F5Ref"
+            ]
+          },
+          "referencetotransformerrootstackAchievementNestedStackAchievementNestedStackResource939D8578OutputstransformerrootstackAchievementAchievementDataSourceAE6C673FName": {
+            "Fn::GetAtt": [
+              "Achievement",
+              "Outputs.transformerrootstackAchievementAchievementDataSourceAE6C673FName"
+            ]
+          },
+          "referencetotransformerrootstackAchievementNestedStackAchievementNestedStackResource939D8578OutputstransformerrootstackAchievementAchievementTable579232CDRef": {
+            "Fn::GetAtt": [
+              "Achievement",
+              "Outputs.transformerrootstackAchievementAchievementTable579232CDRef"
+            ]
+          },
+          "referencetotransformerrootstackBadgeNestedStackBadgeNestedStackResourceAADF0FD6OutputstransformerrootstackBadgeBadgeDataSourceD243C485Name": {
+            "Fn::GetAtt": [
+              "Badge",
+              "Outputs.transformerrootstackBadgeBadgeDataSourceD243C485Name"
+            ]
+          },
+          "referencetotransformerrootstackBadgeNestedStackBadgeNestedStackResourceAADF0FD6OutputstransformerrootstackBadgeBadgeTableD4E4909BRef": {
+            "Fn::GetAtt": [
+              "Badge",
+              "Outputs.transformerrootstackBadgeBadgeTableD4E4909BRef"
+            ]
+          },
+          "referencetotransformerrootstackUserNestedStackUserNestedStackResource01084C14OutputstransformerrootstackUserUserDataSourceA8C4C398Name": {
+            "Fn::GetAtt": [
+              "User",
+              "Outputs.transformerrootstackUserUserDataSourceA8C4C398Name"
+            ]
+          },
+          "referencetotransformerrootstackUserNestedStackUserNestedStackResource01084C14OutputstransformerrootstackUserUserTableA7A02430Ref": {
+            "Fn::GetAtt": [
+              "User",
+              "Outputs.transformerrootstackUserUserTableA7A02430Ref"
+            ]
+          }
+        },
+        "TemplateURL": {
+          "Fn::Join": [
+            "",
+            [
+              "https://s3.",
+              {
+                "Ref": "AWS::Region"
+              },
+              ".",
+              {
+                "Ref": "AWS::URLSuffix"
+              },
+              "/",
+              {
+                "Ref": "S3DeploymentBucket"
+              },
+              "/",
+              {
+                "Ref": "S3DeploymentRootKey"
+              },
+              "/stacks/ConnectionStack.json"
+            ]
+          ]
+        }
+      },
+      "DependsOn": [
+        "Achievement",
+        "Badge",
+        "GraphQLAPITransformerSchema3CB2AE18",
+        "Read",
+        "Slide",
+        "User",
+        "UserBookProgress"
+      ]
+    },
+    "CustomResourcesjson": {
+      "Type": "AWS::CloudFormation::Stack",
+      "Properties": {
+        "Parameters": {
+          "AppSyncApiId": {
+            "Fn::GetAtt": [
+              "GraphQLAPI",
+              "ApiId"
+            ]
+          },
+          "AppSyncApiName": {
+            "Ref": "AppSyncApiName"
+          },
+          "env": {
+            "Ref": "env"
+          },
+          "S3DeploymentBucket": {
+            "Ref": "S3DeploymentBucket"
+          },
+          "S3DeploymentRootKey": {
+            "Ref": "S3DeploymentRootKey"
+          }
+        },
+        "TemplateURL": {
+          "Fn::Join": [
+            "/",
+            [
+              "https://s3.amazonaws.com",
+              {
+                "Ref": "S3DeploymentBucket"
+              },
+              {
+                "Ref": "S3DeploymentRootKey"
+              },
+              "stacks",
+              "CustomResources.json"
+            ]
+          ]
+        }
+      },
+      "DependsOn": [
+        "GraphQLAPI",
+        "GraphQLAPITransformerSchema3CB2AE18",
+        "Read",
+        "Slide",
+        "User",
+        "UserBookProgress",
+        "Achievement",
+        "Badge",
+        "ConnectionStack"
+      ]
+    }
+  },
+  "Outputs": {
+    "GraphQLAPIKeyOutput": {
+      "Description": "Your GraphQL API ID.",
+      "Value": {
+        "Fn::GetAtt": [
+          "GraphQLAPIDefaultApiKey215A6DD7",
+          "ApiKey"
+        ]
+      },
+      "Export": {
+        "Name": {
+          "Fn::Join": [
+            ":",
+            [
+              {
+                "Ref": "AWS::StackName"
+              },
+              "GraphQLApiKey"
+            ]
+          ]
+        }
+      }
+    },
+    "GraphQLAPIIdOutput": {
+      "Description": "Your GraphQL API ID.",
+      "Value": {
+        "Fn::GetAtt": [
+          "GraphQLAPI",
+          "ApiId"
+        ]
+      },
+      "Export": {
+        "Name": {
+          "Fn::Join": [
+            ":",
+            [
+              {
+                "Ref": "AWS::StackName"
+              },
+              "GraphQLApiId"
+            ]
+          ]
+        }
+      }
+    },
+    "GraphQLAPIEndpointOutput": {
+      "Description": "Your GraphQL API endpoint.",
+      "Value": {
+        "Fn::GetAtt": [
+          "GraphQLAPI",
+          "GraphQLUrl"
+        ]
+      },
+      "Export": {
+        "Name": {
+          "Fn::Join": [
+            ":",
+            [
+              {
+                "Ref": "AWS::StackName"
+              },
+              "GraphQLApiEndpoint"
+            ]
+          ]
+        }
+      }
+    }
+  }
+}
