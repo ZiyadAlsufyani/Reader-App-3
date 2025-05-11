@@ -16,7 +16,6 @@ Future<void> signUpUser({
       AuthUserAttributeKey.email: email,
       AuthUserAttributeKey.givenName: givenName,
       AuthUserAttributeKey.preferredUsername: username,
-      // additional attributes as needed
     };
     final result = await Amplify.Auth.signUp(
       username: email,
@@ -26,6 +25,11 @@ Future<void> signUpUser({
       ),
     );
     await _handleSignUpResult(result);
+
+    // Identify user in Analytics after successful sign up
+    if (result.nextStep.signUpStep == AuthSignUpStep.done) {
+      await _identifyUser();
+    }
   } on AuthException catch (e) {
     safePrint('Error signing up user: ${e.message}');
     throw e;
@@ -76,6 +80,8 @@ Future<SignInResult> signInUser({
         // Try to create user record - this will only succeed for first-time users
         // since the User model has owner-based authorization
         await initializeUserRecord();
+        // Identify user in Analytics after successful sign in
+        await _identifyUser();
       } catch (e) {
         // If the user record already exists, this will fail silently
         safePrint('User record may already exist: $e');
@@ -208,5 +214,48 @@ Future<void> initializeUserRecord() async {
   } catch (e) {
     safePrint('Error initializing user record: $e');
     throw e;
+  }
+}
+
+/// Identifies the user in Analytics with their attributes
+Future<void> _identifyUser() async {
+  try {
+    final userAttributes = await Amplify.Auth.fetchUserAttributes();
+    
+    // Get the current user ID
+    final cognitoPlugin = Amplify.Auth.getPlugin(AmplifyAuthCognito.pluginKey);
+    final currentUser = await cognitoPlugin.getCurrentUser();
+
+    // Get user attributes
+    final email = userAttributes
+        .firstWhere((element) => element.userAttributeKey == AuthUserAttributeKey.email)
+        .value;
+    final givenName = userAttributes
+        .firstWhere((element) => element.userAttributeKey == AuthUserAttributeKey.givenName)
+        .value;
+    final username = userAttributes
+        .firstWhere((element) => element.userAttributeKey == AuthUserAttributeKey.preferredUsername)
+        .value;
+
+    // Create user profile
+    final userProfile = UserProfile(
+      name: givenName,
+      email: email,
+      location: const UserProfileLocation(
+        country: 'SA',  // Saudi Arabia
+      ),
+      customProperties: CustomProperties()
+        ..addStringProperty('username', username)
+    );
+
+    // Record user identification
+    await Amplify.Analytics.identifyUser(
+      userId: currentUser.userId,
+      userProfile: userProfile,
+    );
+    
+    safePrint('Successfully identified user in Analytics');
+  } catch (e) {
+    safePrint('Error identifying user: $e');
   }
 }
