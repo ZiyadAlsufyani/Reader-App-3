@@ -1,24 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:reader_app/core/theme/theme.dart';
-import 'package:reader_app/providers/book_provider.dart';
+import 'package:reader_app/providers/book_progress_provider.dart';
+import 'package:reader_app/providers/read_provider.dart';
+import 'package:reader_app/providers/theme_provider.dart';
 import 'package:reader_app/screens/book_details_screen.dart';
 import 'package:reader_app/screens/main_screen.dart';
 import 'package:reader_app/providers/user_provider.dart';
 import './screens/login_screen.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
+import 'package:amplify_api/amplify_api.dart';
+import 'package:amplify_storage_s3/amplify_storage_s3.dart';
+import 'package:amplify_analytics_pinpoint/amplify_analytics_pinpoint.dart';
+import 'models/ModelProvider.dart';
 import 'amplifyconfiguration.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await _configureAmplify();
-  
+
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => BookProvider()),
+        ChangeNotifierProvider(create: (_) => ReadProvider()),
         ChangeNotifierProvider(create: (_) => UserProvider()),
+        ChangeNotifierProvider(create: (_) => BookProgressProvider()),
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
       ],
       child: const MyApp(),
     ),
@@ -28,8 +36,22 @@ void main() async {
 Future<void> _configureAmplify() async {
   try {
     if (!Amplify.isConfigured) {
+      // Initialize plugins
       final auth = AmplifyAuthCognito();
-      await Amplify.addPlugin(auth);
+      final api = AmplifyAPI(
+        options: APIPluginOptions(modelProvider: ModelProvider.instance),
+      );
+      final storage = AmplifyStorageS3();
+      final analyticsPlugin = AmplifyAnalyticsPinpoint();
+      // Add plugins
+      await Amplify.addPlugins([
+        auth,
+        api,
+        storage,
+        analyticsPlugin,
+      ]);
+
+      // Configure Amplify
       await Amplify.configure(amplifyconfig);
       safePrint('Successfully configured Amplify');
     }
@@ -57,26 +79,44 @@ class _MyAppState extends State<MyApp> {
 
   Future<void> _checkAuthStatus() async {
     try {
-      final result = await Amplify.Auth.fetchAuthSession();
-      setState(() {
-        _isSignedIn = result.isSignedIn;
-        _isLoading = false;
-      });
+      final session = await Amplify.Auth.fetchAuthSession();
+      final signedIn = session.isSignedIn;
+
+      if (mounted) {
+        setState(() {
+          _isSignedIn = signedIn;
+        });
+      }
+
+      if (signedIn && mounted) {
+        // Load user data once, immediately after sign-in is confirmed
+        await Provider.of<UserProvider>(context, listen: false).loadUser();
+      }
     } catch (e) {
       safePrint('Error checking auth status: $e');
-      setState(() {
-        _isSignedIn = false;
-        _isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isSignedIn = false;
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
     return MaterialApp(
       title: 'ملخصات الكتب',
       debugShowCheckedModeBanner: false,
-      theme: appTheme,
+      themeMode: themeProvider.themeMode,
+      theme: lightTheme,
+      darkTheme: darkTheme,
       home: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _isSignedIn
@@ -90,8 +130,9 @@ class _MyAppState extends State<MyApp> {
       },
       onGenerateRoute: (settings) {
         if (settings.name == '/book-details') {
+          final book = settings.arguments as Read;
           return MaterialPageRoute(
-            builder: (_) => const BookDetailsScreen(),
+            builder: (_) => BookDetailsScreen(read: book),
           );
         }
         return null;

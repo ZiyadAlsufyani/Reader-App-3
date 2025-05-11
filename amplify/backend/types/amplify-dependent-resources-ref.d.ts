@@ -1,4 +1,18 @@
 export type AmplifyDependentResourcesAttributes = {
+  "analytics": {
+    "readerapp": {
+      "Id": "string",
+      "Region": "string",
+      "appName": "string"
+    }
+  },
+  "api": {
+    "readerapp": {
+      "GraphQLAPIEndpointOutput": "string",
+      "GraphQLAPIIdOutput": "string",
+      "GraphQLAPIKeyOutput": "string"
+    }
+  },
   "auth": {
     "ReaderApp": {
       "AppClientID": "string",
@@ -8,6 +22,12 @@ export type AmplifyDependentResourcesAttributes = {
       "UserPoolArn": "string",
       "UserPoolId": "string",
       "UserPoolName": "string"
+    }
+  },
+  "storage": {
+    "readerAppContentStorage": {
+      "BucketName": "string",
+      "Region": "string"
     }
   }
 }

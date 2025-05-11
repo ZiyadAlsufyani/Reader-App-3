@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:reader_app/providers/theme_provider.dart';
 
 class ThemeModeToggle extends StatefulWidget {
   const ThemeModeToggle({super.key});
@@ -8,24 +10,20 @@ class ThemeModeToggle extends StatefulWidget {
 }
 
 class _ThemeModeToggleState extends State<ThemeModeToggle> {
-  bool isDarkMode = false;
-
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
-          isDarkMode ? 'الوضع الليلي' : 'الوضع النهاري',
-          style: const TextStyle(fontSize: 16),
+          themeProvider.isDarkMode ? 'الوضع الليلي' : 'الوضع النهاري',
+          style: Theme.of(context).textTheme.bodyMedium,
         ),
         Switch(
-          value: isDarkMode,
-          onChanged: (value) {
-            setState(() {
-              isDarkMode = value;
-            });
-          },
+          value: themeProvider.isDarkMode,
+          onChanged: (value) => themeProvider.toggleTheme(value),
         ),
       ],
     );

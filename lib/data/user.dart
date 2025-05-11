@@ -20,40 +20,18 @@ class User {
     this.lastReadBookId,
     this.library = const [],
   });
-}
 
-final List<User> users = [
-  User(
-    userId: '1',
-    email: 'user1@a.com',
-    password: '123',
-    name: 'Ahmed',
-    profilePictureUrl: 'https://example.com/user1.jpg',
-    createdAt: DateTime(2023, 1, 1),
-    lastLogin: DateTime(2023, 10, 1),
-    lastReadBookId: '2',
-    library: ['2', '3'],
-  ),
-  User(
-    userId: '2',
-    email: 'user2@a.com',
-    password: '123',
-    name: 'Ziyad',
-    profilePictureUrl: 'https://example.com/user2.jpg',
-    createdAt: DateTime(2023, 2, 1),
-    lastLogin: DateTime(2023, 10, 2),
-    lastReadBookId: '3',
-    library: ['1', '3'],
-  ),
-  User(
-    userId: '3',
-    email: 'user3@a.com',
-    password: '123',
-    name: 'Ali',
-    profilePictureUrl: 'https://example.com/user3.jpg',
-    createdAt: DateTime(2023, 3, 1),
-    lastLogin: DateTime(2023, 10, 3),
-    lastReadBookId: '1',
-    library: ['1', '2'],
-  )
-];
+  factory User.fromJson(Map<String, dynamic> json) {
+    return User(
+      userId: json['userId'],
+      email: json['email'],
+      password: json['password'],
+      name: json['name'],
+      profilePictureUrl: json['profilePictureUrl'],
+      createdAt: DateTime.parse(json['createdAt']),
+      lastLogin: DateTime.parse(json['lastLogin']),
+      lastReadBookId: json['lastReadBookId'],
+      library: List<String>.from(json['library']),
+    );
+  }
+}

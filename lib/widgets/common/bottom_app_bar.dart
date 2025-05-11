@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:reader_app/screens/main_screen.dart';
-import 'package:reader_app/screens/profile_screen.dart';
 import '../../core/constants/constants.dart';
 import '../../screens/library_screen.dart';
 // import '../screens/EXPLORE_SCREEN.DART'; TODO: explore page
+
+// bottom app bar widget, which is used in the main screen and library screen and
+// (later Explore page), it has 3 buttons, home, library and explore
+// when the user clicks on any of the buttons, it navigates to the corresponding screen
+// when user clicks on the current screen button, it does nothing
 
 class CustomBottomAppBar extends StatelessWidget {
   final int selectedIndex;
@@ -38,7 +42,6 @@ class CustomBottomAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BottomAppBar(
-      color: Colors.white,
       shape: const CircularNotchedRectangle(),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -54,15 +57,24 @@ class CustomBottomAppBar extends StatelessWidget {
   Widget _iconButton(context, IconData icon, int caseNumber) {
     return Expanded(
         child: InkWell(
-            onTap: () => _navigate(context, caseNumber),
+            onTap: () => (caseNumber != selectedIndex)
+                ? _navigate(context, caseNumber)
+                : null,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                // Add a shadow to the icon to make it look like a button
                 Icon(
                   icon,
-                  size: 36,
+                  size: 40,
+                  shadows: <Shadow>[
+                    Shadow(
+                        color: const Color.fromARGB(50, 0, 0, 0),
+                        offset: const Offset(0, 2),
+                        blurRadius: 8)
+                  ],
                   color: selectedIndex == caseNumber
-                      ? Constants.primaryButtonColor
+                      ? Theme.of(context).iconTheme.color
                       : Constants.sideButtonColor,
                 )
               ],
