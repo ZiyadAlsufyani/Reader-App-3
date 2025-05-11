@@ -89,6 +89,15 @@ Future<SignInResult> signInUser({
   }
 }
 
+Future<void> signOutCurrentUser() async {
+  final result = await Amplify.Auth.signOut();
+  if (result is CognitoCompleteSignOut) {
+    safePrint('Sign out completed successfully');
+  } else if (result is CognitoFailedSignOut) {
+    safePrint('Error signing user out: ${result.exception.message}');
+  }
+}
+
 void _handleCodeDelivery(AuthCodeDeliveryDetails codeDeliveryDetails) {
   safePrint(
     'A confirmation code has been sent to ${codeDeliveryDetails.destination}. '
