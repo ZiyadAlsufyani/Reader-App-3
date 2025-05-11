@@ -10,5 +10,6 @@
   },
   "cmake.sourceDirectory": "/Users/meshal/Desktop/Reader-App/linux",
   "cmake.ignoreCMakeListsMissing": true,
-  "sarif-viewer.connectToGithubCodeScanning": "off"
+  "sarif-viewer.connectToGithubCodeScanning": "off",
+  "java.configuration.updateBuildConfiguration": "interactive"
 }
