@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:reader_app/widgets/common/bottom_app_bar.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:lottie/lottie.dart'; // Add this import
 
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({super.key});
@@ -20,40 +21,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
     super.initState();
     _loadBooks();
   }
-
-  // Future<void> uploadImage() async {
-  //   // Select a file from the device
-  //   final result = await FilePicker.platform.pickFiles(
-  //     type: FileType.custom,
-  //     withData: false,
-  //     // Ensure to get file stream for better performance
-  //     withReadStream: true,
-  //     allowedExtensions: ['jpg', 'png', 'gif'],
-  //   );
-
-  //   if (result == null) {
-  //     safePrint('No file selected');
-  //     return;
-  //   }
-
-  //   // Upload file using the filename
-  //   final platformFile = result.files.single;
-  //   try {
-  //     final result = await Amplify.Storage.uploadFile(
-  //       localFile: AWSFile.fromStream(
-  //         platformFile.readStream!,
-  //         size: platformFile.size,
-  //       ),
-  //       path: StoragePath.fromString('public/${platformFile.name}'),
-  //       onProgress: (progress) {
-  //         safePrint('Fraction completed: ${progress.fractionCompleted}');
-  //       },
-  //     ).result;
-  //     safePrint('Successfully uploaded file: ${result.uploadedItem.path}');
-  //   } on StorageException catch (e) {
-  //     safePrint(e.message);
-  //   }
-  // }
 
   // Simulate loading
   Future<void> _loadBooks() async {
@@ -140,6 +107,40 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
               const SizedBox(height: 16),
 
+              // Add Lottie animation for testing
+              Container(
+                height: 300,
+                width: double.infinity,
+                margin: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(
+                    color: Colors.grey.shade100,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.grey.shade300)),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SizedBox(
+                      height: 200,
+                      width: 200,
+                      child: Lottie.network(
+                        'https://assets5.lottiefiles.com/packages/lf20_touohxv0.json',
+                        fit: BoxFit.contain,
+                        repeat: true,
+                        errorBuilder: (ctx, e, trace) {
+                          safePrint('Lottie error: $e');
+                          return Text('Failed to load animation: $e');
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Lottie Animation Test',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    )
+                  ],
+                ),
+              ),
+
               if (_isLoading)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 50),
@@ -153,12 +154,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 )
-              // else
-              //   _bookSection('النتائج', filteredBooks),
-
-              // ElevatedButton(
-              //     onPressed: () => uploadImage(),
-              //     child: const Text('إضافة صورة جديد'))
             ],
           ),
         ),
@@ -166,103 +161,4 @@ class _LibraryScreenState extends State<LibraryScreen> {
       bottomNavigationBar: const CustomBottomAppBar(selectedIndex: 1),
     );
   }
-
-// We will import the same book widget from the main screen to avoid code duplication
-
-  // Widget _bookSection(String title, List<Map<String, String>> books) {
-  //   return Padding(
-  //     padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16),
-  //     child: Column(
-  //       crossAxisAlignment: CrossAxisAlignment.start,
-  //       children: [
-  //         Container(
-  //           margin: const EdgeInsets.only(right: 16),
-  //           child: Row(
-  //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  //             children: [
-  //               Text(
-  //                 title,
-  //                 style: Theme.of(context).textTheme.bodyMedium,
-  //               ),
-  //               TextButton(
-  //                 onPressed: () {
-  //                   // TODO: make the books deletable from the user's library
-  //                 },
-  //                 child: Text(
-  //                   'تعديل >',
-  //                   style: Theme.of(context).textTheme.bodySmall,
-  //                 ),
-  //               ),
-  //             ],
-  //           ),
-  //         ),
-  //         const SizedBox(height: 8),
-  //         GridView.builder(
-  //           physics: const NeverScrollableScrollPhysics(),
-  //           shrinkWrap: true,
-  //           itemCount: books.length,
-  //           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-  //             crossAxisCount: 3,
-  //             mainAxisSpacing: 12,
-  //             crossAxisSpacing: 12,
-  //             childAspectRatio: 0.6,
-  //           ),
-  //           itemBuilder: (context, index) {
-  //             final book = books[index];
-  //             return Container(
-  //               decoration: BoxDecoration(
-  //                 color: Constants.bookBackgroundColor,
-  //                 borderRadius: BorderRadius.circular(10),
-  //               ),
-  //               child: Column(
-  //                 children: [
-  //                   Expanded(
-  //                     flex: 2,
-  //                     child: Container(
-  //                       margin: const EdgeInsets.all(8),
-  //                       decoration: BoxDecoration(
-  //                         color: Colors.grey.shade300,
-  //                         borderRadius: BorderRadius.circular(8),
-  //                       ),
-  //                       child: const Icon(Icons.book,
-  //                           size: 40, color: Colors.black54),
-  //                     ),
-  //                   ),
-  //                   Padding(
-  //                     padding: const EdgeInsets.symmetric(horizontal: 6),
-  //                     child: Text(
-  //                       book['title'] ?? '',
-  //                       textAlign: TextAlign.center,
-  //                       maxLines: 2,
-  //                       overflow: TextOverflow.ellipsis,
-  //                       style: TextStyle(
-  //                         fontSize: 14,
-  //                         fontWeight: FontWeight.bold,
-  //                         color: Constants.mainTextColor,
-  //                       ),
-  //                     ),
-  //                   ),
-  //                   Padding(
-  //                     padding: const EdgeInsets.symmetric(
-  //                         horizontal: 6, vertical: 4),
-  //                     child: Text(
-  //                       book['author'] ?? '',
-  //                       textAlign: TextAlign.center,
-  //                       maxLines: 1,
-  //                       overflow: TextOverflow.ellipsis,
-  //                       style: TextStyle(
-  //                         fontSize: 12,
-  //                         color: Constants.subtitleTextColor,
-  //                       ),
-  //                     ),
-  //                   ),
-  //                 ],
-  //               ),
-  //             );
-  //           },
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
 }
