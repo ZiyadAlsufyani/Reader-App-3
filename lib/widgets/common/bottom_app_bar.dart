@@ -1,0 +1,83 @@
+import 'package:flutter/material.dart';
+import 'package:reader_app/screens/main_screen.dart';
+import '../../core/constants/constants.dart';
+import '../../screens/library_screen.dart';
+// import '../screens/EXPLORE_SCREEN.DART'; TODO: explore page
+
+// bottom app bar widget, which is used in the main screen and library screen and
+// (later Explore page), it has 3 buttons, home, library and explore
+// when the user clicks on any of the buttons, it navigates to the corresponding screen
+// when user clicks on the current screen button, it does nothing
+
+class CustomBottomAppBar extends StatelessWidget {
+  final int selectedIndex;
+
+  const CustomBottomAppBar({
+    super.key,
+    required this.selectedIndex,
+  });
+
+  void _navigate(BuildContext context, int index) {
+    Widget target;
+    switch (index) {
+      case 0:
+        target = const MainScreen();
+        break;
+      case 1:
+        target = const LibraryScreen();
+        break;
+      // case 2:
+      //   target = const ExplorePage();
+      //   break;
+      default:
+        return;
+    }
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => target),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BottomAppBar(
+      shape: const CircularNotchedRectangle(),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          _iconButton(context, Icons.book, 1),
+          _iconButton(context, Icons.home, 0),
+          _iconButton(context, Icons.explore, 2),
+        ],
+      ),
+    );
+  }
+
+  Widget _iconButton(context, IconData icon, int caseNumber) {
+    return Expanded(
+        child: InkWell(
+            onTap: () => (caseNumber != selectedIndex)
+                ? _navigate(context, caseNumber)
+                : null,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Add a shadow to the icon to make it look like a button
+                Icon(
+                  icon,
+                  size: 40,
+                  shadows: <Shadow>[
+                    Shadow(
+                        color: const Color.fromARGB(50, 0, 0, 0),
+                        offset: const Offset(0, 2),
+                        blurRadius: 8)
+                  ],
+                  color: selectedIndex == caseNumber
+                      ? Theme.of(context).iconTheme.color
+                      : Constants.sideButtonColor,
+                )
+              ],
+            )));
+  }
+}
