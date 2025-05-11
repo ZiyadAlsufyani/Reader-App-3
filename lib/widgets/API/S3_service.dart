@@ -35,7 +35,7 @@ class S3Service {
             child: Lottie.memory(
               bytes,
               fit: BoxFit.contain,
-             
+              repeat: false, // Set to false to play only once
               frameRate: FrameRate.max,
               // Add this to see when the animation actually loads
               onLoaded: (composition) {
