@@ -20,6 +20,9 @@
       },
       "storage": {
         "readerAppContentStorage": {}
+      },
+      "analytics": {
+        "readerapp": {}
       }
     }
   }

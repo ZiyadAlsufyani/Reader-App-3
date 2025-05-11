@@ -7,6 +7,7 @@ import 'package:reader_app/widgets/profile/theme_mode_toggle.dart';
 import 'package:reader_app/widgets/profile/profile_header.dart';
 import 'package:reader_app/widgets/profile/reading_progress_indicator.dart';
 import 'package:reader_app/widgets/profile/section_title.dart';
+import 'package:reader_app/widgets/auth/auth_service.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -17,15 +18,23 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   // this function is used to log out the user and clear the user data
-  _logout() {
-    // TODO: add the logout logic here,
-    // ex: amplify sign out and making isSignedIn = false
-
-    Provider.of<UserProvider>(context, listen: false).clearUser();
-
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (context) => const LoginScreen()),
-    );
+  Future<void> _logout() async {
+    try {
+      await signOutCurrentUser();
+      if (mounted) {
+        Provider.of<UserProvider>(context, listen: false).clearUser();
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => const LoginScreen()),
+          (route) => false,
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('حدث خطأ أثناء تسجيل الخروج')),
+        );
+      }
+    }
   }
 
   @override
