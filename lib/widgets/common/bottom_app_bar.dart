@@ -63,11 +63,18 @@ class CustomBottomAppBar extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                // Add a shadow to the icon to make it look like a button
                 Icon(
                   icon,
-                  size: 36,
+                  size: 40,
+                  shadows: <Shadow>[
+                    Shadow(
+                        color: const Color.fromARGB(50, 0, 0, 0),
+                        offset: const Offset(0, 2),
+                        blurRadius: 8)
+                  ],
                   color: selectedIndex == caseNumber
-                      ? Constants.primaryButtonColor
+                      ? Theme.of(context).iconTheme.color
                       : Constants.sideButtonColor,
                 )
               ],

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:reader_app/screens/forgot_password_screen.dart';
 import 'package:reader_app/screens/signup_screen.dart';
-import 'package:reader_app/widgets/common/main_button.dart';
 import './validators.dart';
 import './auth_service.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
@@ -35,6 +34,7 @@ class _LoginFormState extends State<LoginForm> {
         _isLoading = true;
       });
 
+      // Show loading indicator while signing in
       showDialog(
         context: context,
         barrierDismissible: false,
@@ -45,21 +45,30 @@ class _LoginFormState extends State<LoginForm> {
         },
       );
 
+      // Attempt to sign in the user
       try {
         final result = await signInUser(
           email: _emailController.text.trim(),
           password: _passwordController.text,
         );
-
+        // Check if the user is signed in
         if (result.isSignedIn && mounted) {
           // Load user data after successful sign in
           await Provider.of<UserProvider>(context, listen: false).loadUser();
 
-          // Navigator.of(context).pushReplacement(
-          //   MaterialPageRoute(builder: (context) => const MainScreen()),
-          // );
+          // Navigate to the main screen
+          if (mounted) {
+            setState(() {
+              _isLoading = false;
+            });
+            Navigator.of(context).pop();
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(builder: (context) => const MainScreen()),
+            );
+          }
         }
       } on AuthException catch (e) {
+        // Handle specific Auth exceptions
         String errorMessage = 'خطأ في تسجيل الدخول';
 
         if (e.message.contains('UserNotFoundException')) {
@@ -71,18 +80,13 @@ class _LoginFormState extends State<LoginForm> {
         }
 
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(errorMessage)),
-          );
-        }
-      } finally {
-        if (mounted) {
           setState(() {
             _isLoading = false;
           });
           Navigator.of(context).pop();
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (context) => const MainScreen()),
+          // Show error message only if the widget is still mounted
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(errorMessage)),
           );
         }
       }
@@ -150,7 +154,17 @@ class _LoginFormState extends State<LoginForm> {
             ),
           ),
           const SizedBox(height: 24),
-          MainButton(title: 'تسجيل دخول', onPressed: _submit),
+          // MainButton(title: 'تسجيل دخول', onPressed: _submit),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: _submit,
+              style: ElevatedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+              ),
+              child: Text('تسجيل دخول'),
+            ),
+          ),
           const SizedBox(height: 24),
           TextButton(
               onPressed: () => Navigator.pushReplacement(

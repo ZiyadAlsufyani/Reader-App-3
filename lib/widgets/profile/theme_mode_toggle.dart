@@ -19,7 +19,7 @@ class _ThemeModeToggleState extends State<ThemeModeToggle> {
       children: [
         Text(
           themeProvider.isDarkMode ? 'الوضع الليلي' : 'الوضع النهاري',
-          style: const TextStyle(fontSize: 16),
+          style: Theme.of(context).textTheme.bodyMedium,
         ),
         Switch(
           value: themeProvider.isDarkMode,

@@ -1,10 +1,43 @@
 import 'package:flutter/material.dart';
-import 'package:reader_app/data/Book.dart';
+import 'package:reader_app/widgets/API/S3_service.dart';
 
-class BookCoverHeader extends StatelessWidget {
-  final Book book;
+class BookCoverHeader extends StatefulWidget {
+  final String author;
+  final String title;
+  final String imageUrl;
 
-  const BookCoverHeader({required this.book, Key? key}) : super(key: key);
+  const BookCoverHeader({
+    super.key,
+    required this.author,
+    required this.title,
+    required this.imageUrl,
+  });
+
+  @override
+  State<BookCoverHeader> createState() => _BookCoverHeaderState();
+}
+
+class _BookCoverHeaderState extends State<BookCoverHeader> {
+  Image? s3Image;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadImage();
+  }
+
+  Future<void> _loadImage() async {
+    try {
+      final image = await S3Service.downloadImage(widget.imageUrl);
+      if (mounted) {
+        setState(() {
+          s3Image = image;
+        });
+      }
+    } catch (e) {
+      debugPrint('حدث خطأ: $e');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -16,12 +49,14 @@ class BookCoverHeader extends StatelessWidget {
         height: screenHeight * 0.5,
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.primary,
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
+          borderRadius: BorderRadius.only(
+              bottomLeft: Radius.circular(16),
+              bottomRight: Radius.circular(16)),
+          boxShadow: const [
             BoxShadow(
-              color: const Color.fromARGB(50, 0, 0, 0),
+              color: Color.fromARGB(50, 0, 0, 0),
               blurRadius: 2,
-              offset: const Offset(0, 4),
+              offset: Offset(0, 4),
             ),
           ],
         ),
@@ -36,72 +71,45 @@ class BookCoverHeader extends StatelessWidget {
                 children: [
                   IconButton(
                     icon: const Icon(Icons.arrow_back_ios),
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                    },
+                    onPressed: () => Navigator.of(context).pop(),
                   ),
                   Row(
                     children: [
                       IconButton(
                         icon: const Icon(Icons.favorite_border),
-                        onPressed: () {
-                          // TODO: Add to favorites
-                        },
+                        onPressed: () {},
                       ),
                       IconButton(
                         icon: const Icon(Icons.more_vert),
-                        onPressed: () {
-                          // TODO: Show more options (report, share, etc.)
-                        },
+                        onPressed: () {},
                       ),
                     ],
                   ),
                 ],
               ),
             ),
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  height: screenHeight * 0.3,
-                  width: 180,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    image: DecorationImage(
-                      image: AssetImage(book.imagePath),
-                      fit: BoxFit.cover,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 10,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
+            Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    height: screenHeight * 0.3,
+                    width: 180,
+                    child: s3Image ??
+                        const Center(child: CircularProgressIndicator()),
                   ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  book.title,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                const SizedBox(height: 4),
-                Text('بواسطة ${book.author}',
-                    style: Theme.of(context).textTheme.bodySmall),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(5, (index) {
-                    return Icon(
-                      index < book.rating.round()
-                          ? Icons.star
-                          : Icons.star_border,
-                      color: Colors.amber,
-                      size: 20,
-                    );
-                  }),
-                ),
-              ],
+                  const SizedBox(height: 16),
+                  Text(
+                    widget.title,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'بواسطة ${widget.author}',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
             ),
           ],
         ),

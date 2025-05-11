@@ -1,93 +1,146 @@
 import 'package:flutter/material.dart';
-import 'package:reader_app/core/constants/constants.dart';
+import 'package:reader_app/models/Read.dart';
+import 'package:reader_app/screens/book_details_screen.dart';
+import 'package:reader_app/widgets/API/S3_service.dart';
 
-class BookCard extends StatelessWidget {
-  final String imagePath;
-  final String category;
-  final String title;
-  final String author;
+class BookCard extends StatefulWidget {
+  final Read read;
 
-  const BookCard({
-    super.key,
-    required this.imagePath,
-    required this.category,
-    required this.title,
-    required this.author,
-  });
+  const BookCard({super.key, required this.read});
+
+  @override
+  State<BookCard> createState() => _BookCardState();
+}
+
+class _BookCardState extends State<BookCard> {
+  Image? s3Image;
+
+  @override
+  void initState() {
+    super.initState();
+
+    // 🔍 Debug print to check if key is passed
+    debugPrint('S3 key received: ${widget.read.thumbnailUrl}');
+
+    _loadImage();
+  }
+
+  // Load image from S3 using the provided URL and set it to the state
+  Future<void> _loadImage() async {
+    try {
+      if (widget.read.thumbnailUrl.isEmpty) {
+        debugPrint('Empty thumbnail URL');
+        return;
+      }
+
+      final image = await S3Service.downloadImage(widget.read.thumbnailUrl);
+      if (mounted) {
+        setState(() {
+          s3Image = image;
+        });
+      }
+    } catch (e) {
+      debugPrint('حدث خطأ: $e');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 140,
-      height: 260,
-      margin: const EdgeInsets.only(right: 4, left: 4, bottom: 6),
-      decoration: BoxDecoration(
-        boxShadow: [
-          BoxShadow(
-            color: const Color.fromARGB(50, 0, 0, 0),
-            blurRadius: 2,
-            offset: const Offset(0, 4),
+    return InkWell(
+      // Navigate to book details page when tapped and pass the book object
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => BookDetailsScreen(read: widget.read),
           ),
-        ],
-        color: Theme.of(context).colorScheme.primary,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Book Image
-          ClipRRect(
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(14),
-              topRight: Radius.circular(14),
+        );
+      },
+      // Book card container with shadow and rounded corners
+      child: Container(
+        width: 140,
+        height: 260,
+        margin: const EdgeInsets.only(right: 4, left: 4, bottom: 6),
+        decoration: BoxDecoration(
+          boxShadow: [
+            BoxShadow(
+              color: const Color.fromARGB(50, 0, 0, 0),
+              blurRadius: 2,
+              offset: const Offset(0, 4),
             ),
-            child: Image.asset(
-              imagePath,
-              height: 140, // ✅ Enough room, not too tall
-              width: double.infinity,
-              fit: BoxFit.cover,
-              alignment: Alignment.topCenter,
-            ),
-          ),
-
-          // Text content
-          Expanded(
-            // ✅ This takes remaining space safely
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment:
-                    MainAxisAlignment.spaceBetween, // ✅ EVEN layout
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        category,
-                        style: Theme.of(context).textTheme.bodySmall,
+          ],
+          color: Theme.of(context).colorScheme.primary,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        // Card content with the read image and text
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // read Image
+            ClipRRect(
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(16),
+                topRight: Radius.circular(16),
+              ),
+              // read cover
+              child: SizedBox(
+                height: 180,
+                width: double.infinity,
+                child: s3Image != null
+                    ? FittedBox(
+                        fit: BoxFit.fill,
+                        clipBehavior: Clip.hardEdge,
+                        child: SizedBox(
+                          child: s3Image,
+                        ),
+                      )
+                    // Placeholder icon if image is not available
+                    : const Center(
+                        child: Icon(
+                          Icons.image,
+                          size: 40,
+                        ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        title,
-                        style: Theme.of(context).textTheme.bodyMedium,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        author,
-                        style: Theme.of(context).textTheme.bodySmall,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ],
               ),
             ),
-          ),
-        ],
+            // Text content author and title
+            Expanded(
+              // Padding around the text content
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+                // Column to stack the title and author name
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Add some space between image and title
+                        const SizedBox(height: 2),
+                        // Book title
+                        Text(
+                          widget.read.title,
+                          style: Theme.of(context).textTheme.bodyMedium,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        // Add some space between title and author
+                        const SizedBox(height: 2),
+                        // Author name
+                        Text(
+                          widget.read.AuthorName,
+                          style: Theme.of(context).textTheme.bodySmall,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

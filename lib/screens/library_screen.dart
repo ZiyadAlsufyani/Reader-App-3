@@ -149,7 +149,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 50),
                   child: Text(
-                    'لا توجد نتائج للبحث',
+                    'لا توجد نتائج',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 )

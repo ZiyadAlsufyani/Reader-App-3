@@ -25,8 +25,13 @@ final ThemeData lightTheme = ThemeData(
     color: const Color(0xFF3E4C59), // icon color
     size: 24, // icon size
   ),
-  appBarTheme: const AppBarTheme(
+  appBarTheme: AppBarTheme(
     backgroundColor: Color(0xFFFAF9F6),
+    titleTextStyle: TextStyle(
+      color: Color(0xFF323232),
+      fontSize: 20,
+      fontWeight: FontWeight.w600,
+    ),
     elevation: 0,
   ),
   // bottomAppBarTheme is used to design bottom navigation bar
@@ -59,8 +64,13 @@ final ThemeData lightTheme = ThemeData(
     style: ElevatedButton.styleFrom(
       backgroundColor: Color(0xFF3E4C59),
       foregroundColor: Colors.white,
+      elevation: 8,
+      textStyle: TextStyle(
+        fontSize: 18,
+        color: Colors.white,
+      ),
       padding: EdgeInsets.symmetric(vertical: 14, horizontal: 24),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
   ),
   // progressIndicatorTheme for loading indicators
@@ -101,6 +111,11 @@ final ThemeData darkTheme = ThemeData(
   appBarTheme: const AppBarTheme(
     backgroundColor: Color(0xFF222831),
     elevation: 0,
+    titleTextStyle: TextStyle(
+      color: Color(0xFFCCCCCC),
+      fontSize: 20,
+      fontWeight: FontWeight.w600,
+    ),
   ),
   // bottomAppBarTheme is used to design bottom navigation bar
   bottomAppBarTheme: BottomAppBarTheme(
@@ -132,8 +147,13 @@ final ThemeData darkTheme = ThemeData(
     style: ElevatedButton.styleFrom(
       backgroundColor: Color(0xFF3E4C59),
       foregroundColor: Colors.white,
+      elevation: 8,
+      textStyle: TextStyle(
+        fontSize: 18,
+        color: Colors.white,
+      ),
       padding: EdgeInsets.symmetric(vertical: 14, horizontal: 24),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
   ),
   // progressIndicatorTheme for loading indicators

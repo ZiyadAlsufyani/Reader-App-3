@@ -31,12 +31,30 @@ class ApiService {
     }
   }
 
-  /// Get a single read by passing a Read instance
-  static Future<Read?> getRead(Read queriedRead) async {
+  // static Future<Read?> getRead(Read queriedRead) async {
+  //   try {
+  //     final request = ModelQueries.get(
+  //       Read.classType,
+  //       queriedRead.modelIdentifier,
+  //     );
+  //     final response = await Amplify.API.query(request: request).response;
+  //     final read = response.data;
+  //     if (read == null) {
+  //       safePrint('Errors: ${response.errors}');
+  //     }
+  //     return read;
+  //   } on ApiException catch (e) {
+  //     safePrint('Query failed: $e');
+  //     return null;
+  //   }
+  // }
+
+  /// Get a single read by passing a readId
+  static Future<Read?> getReadById(String readId) async {
     try {
       final request = ModelQueries.get(
         Read.classType,
-        queriedRead.modelIdentifier,
+        ReadModelIdentifier(id: readId),
       );
       final response = await Amplify.API.query(request: request).response;
       final read = response.data;
@@ -238,21 +256,21 @@ class ApiService {
     try {
       final userIdField = QueryField(fieldName: "userId");
       final basePredicate = userIdField.eq(userId);
-      
+
       final request = ModelQueries.list(
         UserBookProgress.classType,
         where: basePredicate,
         // Get the most recent one first
         limit: 1,
       );
-      
+
       final response = await Amplify.API.query(request: request).response;
       final progresses = response.data?.items;
-      
+
       if (progresses == null || progresses.isEmpty) {
         return null;
       }
-      
+
       // Return the most recent progress
       return progresses.first;
     } on ApiException catch (e) {

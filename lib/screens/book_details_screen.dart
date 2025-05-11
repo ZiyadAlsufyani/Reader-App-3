@@ -1,24 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:reader_app/providers/book_provider.dart';
-import 'package:reader_app/widgets/bookDetails/book_cover_header.dart';
-import 'package:reader_app/widgets/bookDetails/book_info_card.dart';
-import 'package:reader_app/widgets/bookDetails/category_chips.dart';
-import 'package:reader_app/widgets/bookDetails/read_button.dart';
+import 'package:reader_app/models/Read.dart';
+import 'package:reader_app/widgets/slideshow/book_cover_header.dart';
+import 'package:reader_app/widgets/slideshow/book_info_card.dart';
+import 'package:reader_app/widgets/slideshow/read_button.dart';
 
-class BookDetailsScreen extends StatelessWidget {
-  const BookDetailsScreen({Key? key}) : super(key: key);
+class BookDetailsScreen extends StatefulWidget {
+  final Read read;
+
+  const BookDetailsScreen({super.key, required this.read});
 
   @override
+  State<BookDetailsScreen> createState() => _BookDetailsScreenState();
+}
+
+class _BookDetailsScreenState extends State<BookDetailsScreen> {
+  @override
   Widget build(BuildContext context) {
-    final book = Provider.of<BookProvider>(context).book;
-
-    if (book == null) {
-      return const Scaffold(
-        body: Center(child: Text('لا يوجد كتاب لعرضه')),
-      );
-    }
-
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
@@ -27,18 +24,26 @@ class BookDetailsScreen extends StatelessWidget {
             Expanded(
               child: ListView(
                 children: [
-                  BookCoverHeader(book: book),
+                  // show the cover header with image, title, author
+                  BookCoverHeader(
+                    author: widget.read.AuthorName,
+                    title: widget.read.title,
+                    imageUrl: widget.read.thumbnailUrl,
+                  ),
                   const SizedBox(height: 24),
-                  BookDescriptionCard(book: book),
-                  const SizedBox(height: 24),
-                  CategoryChips(categories: book.categories),
+                  // Show description
+                  BookDescriptionCard(description: widget.read.description),
                   const SizedBox(height: 24),
                 ],
               ),
             ),
+            // Show read button
             Padding(
               padding: const EdgeInsets.all(16),
-              child: ReadButton(),
+              child: ReadButton(
+                readId: widget.read.id,
+                readTitle: widget.read.title,
+              ),
             ),
           ],
         ),

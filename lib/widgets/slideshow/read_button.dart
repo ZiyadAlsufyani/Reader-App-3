@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:reader_app/screens/book_content_screen.dart';
 
 class ReadButton extends StatelessWidget {
-  const ReadButton({super.key});
+  const ReadButton({super.key, required this.readId, required this.readTitle});
+
+  final String readId;
+  final String readTitle;
 
   @override
   Widget build(BuildContext context) {
@@ -11,17 +14,20 @@ class ReadButton extends StatelessWidget {
         minimumSize: const Size(double.infinity, 50),
       ),
       onPressed: () {
+        // Set the read object in the ReadProvider to use its slides there
+        // Navigate to the BookContentScreen
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => const BookContentScreen(),
+            builder: (context) => BookContentScreen(
+              readId: readId,
+              readTitle: readTitle,
+            ),
           ),
         );
-        // TODO: Navigate to reading screen
       },
       child: Text(
         'إقرأ الآن',
-        style: Theme.of(context).textTheme.bodyMedium,
       ),
     );
   }
