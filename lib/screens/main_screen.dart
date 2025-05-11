@@ -17,7 +17,7 @@ class MainScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Future<List<Read?>> trendingBooks = ApiService.listReads(limit: 5);
+    final Future<List<Read?>> trendingBooks = ApiService.listReads(limit: 8);
 
     return Scaffold(
       body: SafeArea(

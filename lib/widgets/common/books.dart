@@ -23,20 +23,18 @@ class _BookCardState extends State<BookCard> {
     debugPrint('S3 key received: ${widget.read.thumbnailUrl}');
 
     _loadImage();
-  }
+  } // Load image from S3 using the provided URL and set it to the state
 
-  // Load image from S3 using the provided URL and set it to the state
   Future<void> _loadImage() async {
     try {
       if (widget.read.thumbnailUrl.isEmpty) {
         debugPrint('Empty thumbnail URL');
         return;
       }
-
-      final image = await S3Service.downloadImage(widget.read.thumbnailUrl);
-      if (mounted) {
+      final media = await S3Service.downloadMedia(widget.read.thumbnailUrl);
+      if (mounted && media is Image) {
         setState(() {
-          s3Image = image;
+          s3Image = media;
         });
       }
     } catch (e) {
