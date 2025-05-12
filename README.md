@@ -10,7 +10,7 @@
 
 ---
 
-# HOW TO RUN:
+# How to run
 1- fork the repository OR download it as .zip folder
 2- import it to the chosen directory in your system
 3- open the project on vscode/android studio
@@ -19,6 +19,6 @@
   you can choose google chrome, then right click, inspect to have better interaction with the app
 
 ---
-# EXPLORE THE APP
+# Explore the app
 you will be greeted with onboarding page to show what you are expecting from us. You can move on and signup which is mandatory. If you already have an account you can choose to login.
 From homepage you can explore the app by going to your profile or click on a book to read. Keep in mind the application is still under development, therefore, it present the core features to you.
