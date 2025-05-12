@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:reader_app/core/theme/theme.dart';
+import 'package:reader_app/core/theme.dart';
 import 'package:reader_app/providers/book_progress_provider.dart';
 import 'package:reader_app/providers/read_provider.dart';
 import 'package:reader_app/providers/theme_provider.dart';
 import 'package:reader_app/screens/book_details_screen.dart';
 import 'package:reader_app/screens/main_screen.dart';
 import 'package:reader_app/providers/user_provider.dart';
+import 'package:reader_app/screens/onboarding_screen.dart';
+import 'package:reader_app/widgets/onboarding/onboarding_page.dart';
 import './screens/login_screen.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
@@ -121,7 +123,7 @@ class _MyAppState extends State<MyApp> {
           ? const Center(child: CircularProgressIndicator())
           : _isSignedIn
               ? const MainScreen()
-              : const LoginScreen(),
+              : const OnboardingScreen(),
       builder: (context, child) {
         return Directionality(
           textDirection: TextDirection.rtl,

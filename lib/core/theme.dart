@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../constants/constants.dart';
+import 'constants.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 // LIGHT THEME MODE
@@ -60,6 +60,7 @@ final ThemeData lightTheme = ThemeData(
     // bodySmall used for small side texts (ex: عرض الكل, اسم الكاتب, etc)
     bodySmall: TextStyle(color: Color(0xFF808080), fontSize: 16),
   ),
+  // elevated button theme
   elevatedButtonTheme: ElevatedButtonThemeData(
     style: ElevatedButton.styleFrom(
       backgroundColor: Color(0xFF3E4C59),
@@ -71,6 +72,35 @@ final ThemeData lightTheme = ThemeData(
       ),
       padding: EdgeInsets.symmetric(vertical: 14, horizontal: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    ),
+  ),
+  // check box theme
+  checkboxTheme: CheckboxThemeData(
+      fillColor: WidgetStateProperty.all(const Color(0xFF3E4C59)),
+      side: BorderSide(color: const Color(0xFF3E4C59))),
+  // this is the input decoration theme
+  inputDecorationTheme: InputDecorationTheme(
+    floatingLabelBehavior: FloatingLabelBehavior.auto,
+    filled: true,
+    fillColor: Colors.white,
+    labelStyle: TextStyle(color: Color(0xFF323232)),
+    floatingLabelStyle: TextStyle(color: Color(0xFF323232)),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide(color: Colors.grey),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: Color(0xFF3E4C59), width: 2),
+    ),
+    errorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: Colors.red),
+    ),
+    focusedErrorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: Colors.red),
     ),
   ),
   // progressIndicatorTheme for loading indicators
@@ -143,6 +173,7 @@ final ThemeData darkTheme = ThemeData(
     // bodySmall used for small side texts (ex: عرض الكل, اسم الكاتب, etc)
     bodySmall: TextStyle(color: Color(0xFF999999), fontSize: 16),
   ),
+  // elevated button theme
   elevatedButtonTheme: ElevatedButtonThemeData(
     style: ElevatedButton.styleFrom(
       backgroundColor: Color(0xFF3E4C59),
@@ -154,6 +185,35 @@ final ThemeData darkTheme = ThemeData(
       ),
       padding: EdgeInsets.symmetric(vertical: 14, horizontal: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    ),
+  ),
+  // check box theme
+  checkboxTheme: CheckboxThemeData(
+      fillColor: WidgetStateProperty.all(const Color(0xFF6F8AA3)),
+      side: BorderSide(color: const Color(0xFF6F8AA3))),
+  // this is the input decoration theme
+  inputDecorationTheme: InputDecorationTheme(
+    floatingLabelBehavior: FloatingLabelBehavior.auto,
+    filled: false,
+    fillColor: Colors.white,
+    labelStyle: TextStyle(color: Color(0xFFCCCCCC)),
+    floatingLabelStyle: TextStyle(color: Color(0xFFCCCCCC)),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide(color: Colors.grey),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: Color(0xFF3E4C59), width: 2),
+    ),
+    errorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: Colors.red),
+    ),
+    focusedErrorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: Colors.red),
     ),
   ),
   // progressIndicatorTheme for loading indicators

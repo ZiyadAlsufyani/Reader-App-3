@@ -96,18 +96,6 @@ class _LoginFormState extends State<LoginForm> {
   InputDecoration _inputDecoration(String label) {
     return InputDecoration(
       labelText: label,
-      floatingLabelBehavior: FloatingLabelBehavior.auto,
-      filled: true,
-      fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.grey.shade300),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF3E4C59), width: 2),
-      ),
     );
   }
 
@@ -144,13 +132,8 @@ class _LoginFormState extends State<LoginForm> {
                   ),
                 );
               },
-              child: const Text(
-                'نسيت كلمة المرور؟',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Color(0xFF3E4C59),
-                ),
-              ),
+              child: Text('نسيت كلمة المرور؟',
+                  style: Theme.of(context).textTheme.bodySmall),
             ),
           ),
           const SizedBox(height: 24),
@@ -171,13 +154,8 @@ class _LoginFormState extends State<LoginForm> {
                     context,
                     MaterialPageRoute(builder: (_) => const SignUpScreen()),
                   ),
-              child: const Text(
-                'ليس لديك حساب؟ سجل الآن',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.black87,
-                ),
-              )),
+              child: Text('ليس لديك حساب؟ سجل الآن',
+                  style: Theme.of(context).textTheme.bodyMedium)),
         ],
       ),
     );

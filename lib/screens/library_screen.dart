@@ -113,7 +113,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 width: double.infinity,
                 margin: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
-                    color: Colors.grey.shade100,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: Colors.grey.shade300)),
                 child: Column(

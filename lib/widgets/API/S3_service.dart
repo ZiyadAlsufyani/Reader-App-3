@@ -67,24 +67,4 @@ class S3Service {
       return Text('Error: $e');
     }
   }
-
-  // Keep original method for backward compatibility
-  static Future<Image> downloadImage(String key) async {
-    try {
-      final result = await Amplify.Storage.downloadData(
-        path: StoragePath.fromString(key),
-      ).result;
-
-      final Uint8List bytes = Uint8List.fromList(result.bytes);
-
-      return Image.memory(
-        bytes,
-        fit: BoxFit.contain,
-        gaplessPlayback: true,
-      );
-    } on StorageException catch (e) {
-      safePrint('Error downloading image: ${e.message}');
-      rethrow;
-    }
-  }
 }

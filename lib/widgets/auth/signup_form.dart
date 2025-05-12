@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:reader_app/core/constants/constants.dart';
 import 'package:reader_app/screens/login_screen.dart';
 import './validators.dart';
 import 'package:reader_app/widgets/auth/auth_service.dart';
@@ -102,7 +101,7 @@ class _SignUpFormState extends State<SignUpForm> {
         }
       } on AuthException catch (e) {
         String errorMessage = 'خطأ في التسجيل';
-        
+
         if (e.message.contains('UsernameExistsException')) {
           errorMessage = 'البريد الإلكتروني مسجل مسبقاً';
         } else if (e.message.contains('InvalidPasswordException')) {
@@ -127,26 +126,6 @@ class _SignUpFormState extends State<SignUpForm> {
   InputDecoration _inputDecoration(String label) {
     return InputDecoration(
       labelText: label,
-      floatingLabelBehavior: FloatingLabelBehavior.auto,
-      filled: true,
-      fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.white),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: primaryColor, width: 2),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Colors.red),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Colors.red),
-      ),
     );
   }
 
@@ -191,7 +170,8 @@ class _SignUpFormState extends State<SignUpForm> {
             textAlign: TextAlign.right,
             obscureText: true,
             decoration: _inputDecoration('تأكيد كلمة المرور'),
-            validator: (value) => validateConfirmPassword(value, _passwordController.text),
+            validator: (value) =>
+                validateConfirmPassword(value, _passwordController.text),
           ),
           const SizedBox(height: 16),
           Row(
@@ -202,7 +182,6 @@ class _SignUpFormState extends State<SignUpForm> {
                 onChanged: (value) {
                   setState(() => _agreedToPolicy = value ?? false);
                 },
-                activeColor: Constants.primaryButtonColor,
               ),
               const Expanded(
                 child: Text(
@@ -218,23 +197,10 @@ class _SignUpFormState extends State<SignUpForm> {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: _isLoading ? null : (_agreedToPolicy ? _submit : null),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: _agreedToPolicy
-                    ? Constants.primaryButtonColor
-                    : Colors.grey.shade300,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
               child: _isLoading
                   ? const CircularProgressIndicator(color: Colors.white)
                   : Text(
                       'إنشاء حساب',
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: _agreedToPolicy ? Colors.white : Colors.black54,
-                      ),
                     ),
             ),
           ),
@@ -244,13 +210,8 @@ class _SignUpFormState extends State<SignUpForm> {
                     context,
                     MaterialPageRoute(builder: (_) => const LoginScreen()),
                   ),
-              child: const Text(
-                'هل لديك حساب بالفعل؟',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.black87,
-                ),
-              )),
+              child: Text('هل لديك حساب بالفعل؟',
+                  style: Theme.of(context).textTheme.bodyMedium)),
         ],
       ),
     );

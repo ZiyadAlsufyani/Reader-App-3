@@ -6,7 +6,7 @@ class LoginScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       // appBar: AppBar(
       //   backgroundColor: Color(0xFF3E4C59),
       //   title: Text('تسجيل الدخول'),
@@ -21,11 +21,7 @@ class LoginScreen extends StatelessWidget {
             children: [
               Text(
                 'مرحباً بعودتك!',
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF3E4C59),
-                ),
+                style: Theme.of(context).textTheme.headlineLarge,
               ),
               SizedBox(height: 16),
               // Text(

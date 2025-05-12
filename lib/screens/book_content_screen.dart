@@ -88,14 +88,21 @@ class _BookContentScreenState extends State<BookContentScreen> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: LinearProgressIndicator(
-                    value: (progressProvider.currentPage + 1) /
-                        progressProvider.totalPages,
-                    minHeight: 10,
-                    backgroundColor: Colors.grey[300],
-                  ),
-                ),
+                    padding: const EdgeInsets.all(16.0),
+                    child: progressProvider.currentPage + 1 !=
+                            progressProvider.totalPages
+                        ? LinearProgressIndicator(
+                            value: (progressProvider.currentPage + 1) /
+                                progressProvider.totalPages,
+                            minHeight: 10,
+                            backgroundColor: Colors.grey[300],
+                          )
+                        : ElevatedButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                            },
+                            child: const Text('إنهاء'),
+                          )),
               ],
             );
           },

@@ -6,7 +6,7 @@ class SignUpScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       body: Center(
         child: Padding(
           padding: EdgeInsets.all(24.0),
@@ -16,12 +16,7 @@ class SignUpScreen extends StatelessWidget {
             children: [
               Text(
                 'سجل معنا!',
-                style: TextStyle(
-                  fontSize: 30,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF3E4C59),
-                  height: 1.4,
-                ),
+                style: Theme.of(context).textTheme.headlineLarge,
               ),
               SizedBox(height: 8),
               // Text(

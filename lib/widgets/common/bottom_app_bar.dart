@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:reader_app/screens/main_screen.dart';
-import '../../core/constants/constants.dart';
 import '../../screens/library_screen.dart';
 // import '../screens/EXPLORE_SCREEN.DART'; TODO: explore page
 
@@ -22,21 +21,26 @@ class CustomBottomAppBar extends StatelessWidget {
     switch (index) {
       case 0:
         target = const MainScreen();
+        Navigator.pop(context);
         break;
       case 1:
         target = const LibraryScreen();
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => target),
+        );
         break;
+
       // case 2:
       //   target = const ExplorePage();
       //   break;
       default:
         return;
     }
-
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => target),
-    );
+    // Navigator.pushReplacement(
+    //   context,
+    //   MaterialPageRoute(builder: (_) => target),
+    // );
   }
 
   @override
@@ -75,7 +79,7 @@ class CustomBottomAppBar extends StatelessWidget {
                   ],
                   color: selectedIndex == caseNumber
                       ? Theme.of(context).iconTheme.color
-                      : Constants.sideButtonColor,
+                      : Colors.grey[600],
                 )
               ],
             )));
