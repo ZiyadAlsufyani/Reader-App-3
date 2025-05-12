@@ -12,12 +12,12 @@ class BookContentPage extends StatefulWidget {
 }
 
 class _BookContentPageState extends State<BookContentPage> {
-  late final Future<Image> slideImage;
+  late final Future<Widget> slideMedia;
 
   @override
   void initState() {
     super.initState();
-    slideImage = S3Service.downloadImage(widget.slide!.imageUrl);
+    slideMedia = S3Service.downloadMedia(widget.slide!.imageUrl);
   }
 
   @override
@@ -34,24 +34,26 @@ class _BookContentPageState extends State<BookContentPage> {
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: 20),
-          SizedBox(
-            child: slideImage != null
-                ? FittedBox(
-                    fit: BoxFit.fill,
-                    clipBehavior: Clip.hardEdge,
-                    child: FutureBuilder<Image>(
-                      future: slideImage,
-                      builder: (context, snapshot) {
-                        if (snapshot.connectionState == ConnectionState.done &&
-                            snapshot.hasData) {
-                          return snapshot.data!;
-                        } else if (snapshot.hasError) {
-                          return const Text('Error loading image');
-                        } else {
-                          return const CircularProgressIndicator();
-                        }
-                      },
-                    ),
+
+          // Replace your SizedBox/FittedBox combination with this:
+          Container(
+            constraints: const BoxConstraints(
+              maxHeight: 400, // Limit maximum height
+            ),
+            width: double.infinity,
+            child: slideMedia != null
+                ? FutureBuilder<Widget>(
+                    future: slideMedia,
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.done &&
+                          snapshot.hasData) {
+                        return snapshot.data!;
+                      } else if (snapshot.hasError) {
+                        return const Text('Error loading media');
+                      } else {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                    },
                   )
                 : const Text('لاتوجد صورة'),
           )

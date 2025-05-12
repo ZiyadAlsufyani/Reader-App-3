@@ -28,10 +28,10 @@ class _BookCoverHeaderState extends State<BookCoverHeader> {
 
   Future<void> _loadImage() async {
     try {
-      final image = await S3Service.downloadImage(widget.imageUrl);
-      if (mounted) {
+      final media = await S3Service.downloadMedia(widget.imageUrl);
+      if (mounted && media is Image) {
         setState(() {
-          s3Image = image;
+          s3Image = media;
         });
       }
     } catch (e) {

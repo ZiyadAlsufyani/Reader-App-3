@@ -93,6 +93,13 @@ class ApiService {
         safePrint('Errors: ${response.errors}');
         return const [];
       }
+
+      // ToDo: Sort slides in the backend side
+      // Sort in-place by slideNumber ascending:
+      slides.sort((a, b) => 
+        (a?.slideNumber ?? 0).compareTo(b?.slideNumber ?? 0)
+      );
+
       return slides;
     } on ApiException catch (e) {
       safePrint('Query failed: $e');
