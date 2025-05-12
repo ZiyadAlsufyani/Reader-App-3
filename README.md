@@ -11,12 +11,12 @@
 ---
 
 # How to run
-1- fork the repository OR download it as .zip folder
-2- import it to the chosen directory in your system
-3- open the project on vscode/android studio
-4- choose an emulator to run the app on
-  (incase you don't have an emulator)
-  you can choose google chrome, then right click, inspect to have better interaction with the app
+- fork the repository OR download it as .zip folder
+- import it to the chosen directory in your system
+- open the project on vscode/android studio
+- choose an emulator to run the app on
+  - (incase you don't have an emulator)
+  - you can choose google chrome, then right click, inspect to have better interaction with the app
 
 ---
 # Explore the app
