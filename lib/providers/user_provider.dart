@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import '../models/User.dart';
-import '../widgets/API/api_service.dart';
+import '../Network/API/api_service.dart';
 import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
-
 
 class UserProvider extends ChangeNotifier {
   User? _user;
@@ -18,7 +17,8 @@ class UserProvider extends ChangeNotifier {
 
     try {
       // Get the current authenticated user's ID
-      final cognitoPlugin = Amplify.Auth.getPlugin(AmplifyAuthCognito.pluginKey);
+      final cognitoPlugin =
+          Amplify.Auth.getPlugin(AmplifyAuthCognito.pluginKey);
       final currentUser = await cognitoPlugin.getCurrentUser();
       final userId = currentUser.userId;
 

@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:reader_app/providers/user_provider.dart';
 import 'package:reader_app/screens/login_screen.dart';
+import 'package:reader_app/widgets/common/bottom_app_bar.dart';
 import 'package:reader_app/widgets/profile/activity_graph.dart.dart';
 import 'package:reader_app/widgets/profile/theme_mode_toggle.dart';
 import 'package:reader_app/widgets/profile/profile_header.dart';
 import 'package:reader_app/widgets/profile/reading_progress_indicator.dart';
 import 'package:reader_app/widgets/profile/section_title.dart';
-import 'package:reader_app/widgets/auth/auth_service.dart';
+import 'package:reader_app/Network/auth/auth_service.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -41,6 +42,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false, // Removes the back button
         title: Text('الملف الشخصي'),
       ),
       body: SingleChildScrollView(
@@ -73,6 +75,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ],
         ),
       ),
+      bottomNavigationBar: const CustomBottomAppBar(selectedIndex: 3),
     );
   }
 }

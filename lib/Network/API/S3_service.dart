@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter/material.dart'; // For CircularProgressIndicator
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:lottie/lottie.dart';
-import 'dart:math' as math; // For math.min
 
 /// Downloads media from S3 and returns the appropriate widget (Image or Lottie).
 class S3Service {
