@@ -40,7 +40,7 @@ class UserProvider extends ChangeNotifier {
       notifyListeners();
     } catch (e) {
       safePrint('Error updating user data: $e');
-      throw e;
+      rethrow;
     }
   }
 

@@ -33,17 +33,41 @@ class _MainScreenState extends State<MainScreen> {
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
-          child: Column(
+          child: Stack(
             children: [
+              // Background image and gradient
               const MainHeader(),
-              const SizedBox(height: 20),
-              BookSection(
-                  category: 'الرائجة الآن 🔥', booksFuture: trendingFuture),
-              ContinueReadingCard(),
-              BookSection(
-                  category: 'التاريخ والحضارات 📚', booksFuture: historyFuture),
-              BookSection(
-                  category: 'تطوير الذات 🧠', booksFuture: selfDevFuture),
+              Container(
+                // push down below image height
+                margin: const EdgeInsets.only(top: 200),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).scaffoldBackgroundColor,
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(24),
+                    topRight: Radius.circular(24),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color.fromARGB(255, 0, 0, 0),
+                      blurRadius: 4,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    BookSection(
+                        category: 'الرائجة الآن 🔥',
+                        booksFuture: trendingFuture),
+                    ContinueReadingCard(),
+                    BookSection(
+                        category: 'التاريخ والحضارات 📚',
+                        booksFuture: historyFuture),
+                    BookSection(
+                        category: 'تطوير الذات 🧠', booksFuture: selfDevFuture),
+                  ],
+                ),
+              ),
             ],
           ),
         ),

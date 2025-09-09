@@ -1,18 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:reader_app/models/User.dart';
+import 'package:reader_app/providers/theme_provider.dart';
 import 'package:reader_app/providers/user_provider.dart';
-import 'package:reader_app/screens/profile_screen.dart';
 
 class MainHeader extends StatelessWidget {
   const MainHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
-    String? name = Provider.of<UserProvider>(context).user?.givenName ?? 'زائر';
-    int? dailyStreak = Provider.of<UserProvider>(context).user?.dailyStreak;
-    // define the dailyStreakString variable
+    // Fetch user data and theme image from their Providers
+    User? user = Provider.of<UserProvider>(context).user;
+    String themeImage = Provider.of<ThemeProvider>(context).themeImage;
+    // fetch the user's given name and daily streak, with default values if null
+    String? name = user?.givenName ?? 'زائر';
+    int? dailyStreak = user?.dailyStreak;
+
+    // Determine the daily streak message based on the number of consecutive days
     String dailyStreakString = 'عد غداً لتبدأ سلسلة القراءة المتواصلة';
-    // check if dailyStreak is null or 0, then set the string accordingly
     if (dailyStreak == null || dailyStreak == 0) {
       dailyStreakString = 'عد غداً لتبدأ سلسلة القراءة المتواصلة';
     } else if (dailyStreak == 1) {
@@ -25,56 +30,43 @@ class MainHeader extends StatelessWidget {
       dailyStreakString = '$dailyStreak يوم قراءة متواصلة 🔥🔥🔥';
     }
 
+    final backgroundColor = Theme.of(context).colorScheme.primary;
+
     return Align(
       alignment: Alignment.topRight,
       child: Container(
+        height: MediaQuery.of(context).size.height * 0.25, // responsive height
+        width: double.infinity,
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.primary,
-          borderRadius: BorderRadius.only(
-              bottomLeft: Radius.circular(28),
-              bottomRight: Radius.circular(28)),
-          boxShadow: [
-            BoxShadow(
-              color: const Color.fromARGB(50, 0, 0, 0),
-              blurRadius: 2,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          color: backgroundColor,
         ),
-        padding: const EdgeInsets.only(top: 24, bottom: 24, right: 16),
-        // profile section content with welcome, streak message, and icon
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Stack(
+          fit: StackFit.expand,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                // const CircleAvatar(
-                //   radius: 26,
-                //   backgroundColor: Color.fromARGB(255, 128, 128, 128),
-                //   // backgroundImage: TODO: bring user's avatar
-                // ),
-                // container with welcome message and user's name
-                Container(
-                  margin: const EdgeInsets.only(right: 16, top: 32),
-                  child: Text(
+            // Background image
+            Image.asset(
+              themeImage,
+              fit: BoxFit.cover,
+            ),
+            // Foreground content
+            Padding(
+              padding: const EdgeInsets.only(top: 28, right: 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 32),
+                  Text(
                     'أهلاً بعودتك يا $name,',
                     style: Theme.of(context).textTheme.headlineLarge,
                   ),
-                ),
-              ],
-            ),
-            // space between welcome message and streak message
-            SizedBox(height: 10),
-            // container with streak message
-            Container(
-              margin: const EdgeInsets.only(right: 16, top: 8),
-              child: Text(
-                dailyStreakString,
-                style: Theme.of(context).textTheme.titleMedium,
+                  const SizedBox(height: 20),
+                  Text(
+                    dailyStreakString,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ],
               ),
             ),
-            SizedBox(height: 20),
           ],
         ),
       ),
