@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:reader_app/screens/login_screen.dart';
-import './validators.dart';
-import 'package:reader_app/widgets/auth/auth_service.dart';
+import 'validators.dart';
+import 'package:reader_app/Network/auth/auth_service.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 
 const Color primaryColor = Color(0xFF90323D); // New refined color
@@ -75,7 +75,7 @@ class _SignUpFormState extends State<SignUpForm> {
                 ],
               ),
               actions: [
-                TextButton(
+                ElevatedButton(
                   onPressed: () => Navigator.of(context).pop(code),
                   child: const Text('تأكيد'),
                 ),

@@ -16,15 +16,6 @@ class ReadButton extends StatelessWidget {
       onPressed: () {
         // Set the read object in the ReadProvider to use its slides there
         // Navigate to the BookContentScreen
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => BookContentScreen(
-              readId: readId,
-              readTitle: readTitle,
-            ),
-          ),
-        );
       },
       child: Text(
         'إقرأ الآن',

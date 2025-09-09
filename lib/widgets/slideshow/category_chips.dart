@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class CategoryChips extends StatelessWidget {
   final List<String> categories;
 
-  const CategoryChips({required this.categories, Key? key}) : super(key: key);
+  const CategoryChips({required this.categories, super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../widgets/auth/signup_form.dart';
+import '../Network/auth/signup_form.dart';
 
 class SignUpScreen extends StatelessWidget {
   const SignUpScreen({super.key});

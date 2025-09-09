@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
-class BookProgressProvider extends ChangeNotifier {
+class ReadProgressProvider extends ChangeNotifier {
   int _currentPage = 0;
   int totalPages = 1;
 
   int get currentPage => _currentPage;
 
   Future<void> loadProgress() async {
-    // Simulate loading progress (later replace with real API)
-    await Future.delayed(
-        const Duration(milliseconds: 500)); // simulate network delay
+    // // Simulate loading progress (later replace with real API)
+    // await Future.delayed(
+    //     const Duration(milliseconds: 500)); // simulate network delay
     _currentPage = 0; // start from page 0
     notifyListeners();
   }
@@ -23,7 +23,7 @@ class BookProgressProvider extends ChangeNotifier {
 
   void updatePage(int page) {
     _currentPage = page;
-    saveProgress();
+    // saveProgress();
     notifyListeners();
   }
 
@@ -31,4 +31,8 @@ class BookProgressProvider extends ChangeNotifier {
     totalPages = count;
     notifyListeners();
   }
+
+  // void removeProgress() {
+  //   _currentPage = 0;
+  // }
 }

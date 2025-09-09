@@ -13,16 +13,17 @@ class _ThemeModeToggleState extends State<ThemeModeToggle> {
   @override
   Widget build(BuildContext context) {
     final themeProvider = Provider.of<ThemeProvider>(context);
+    bool isDarkMode = themeProvider.themeMode == ThemeMode.dark;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
-          themeProvider.isDarkMode ? 'الوضع الليلي' : 'الوضع النهاري',
+          isDarkMode ? 'الوضع الليلي' : 'الوضع النهاري',
           style: Theme.of(context).textTheme.bodyMedium,
         ),
         Switch(
-          value: themeProvider.isDarkMode,
+          value: isDarkMode,
           onChanged: (value) => themeProvider.toggleTheme(value),
         ),
       ],

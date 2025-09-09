@@ -27,70 +27,55 @@ class MainHeader extends StatelessWidget {
 
     return Align(
       alignment: Alignment.topRight,
-      child: GestureDetector(
-        // navigate to profile screen when tapped on whole profile section
-        onTap: () {
-          Navigator.push(context,
-              MaterialPageRoute(builder: (context) => const ProfileScreen()));
-        },
-        // profile section decoration using container with shadow and rounded corners
-        child: Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primary,
-            borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(28),
-                bottomRight: Radius.circular(28)),
-            boxShadow: [
-              BoxShadow(
-                color: const Color.fromARGB(50, 0, 0, 0),
-                blurRadius: 2,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          padding: const EdgeInsets.only(top: 24, bottom: 24, right: 16),
-          // profile section content with welcome, streak message, and icon
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  // const CircleAvatar(
-                  //   radius: 26,
-                  //   backgroundColor: Color.fromARGB(255, 128, 128, 128),
-                  //   // backgroundImage: TODO: bring user's avatar
-                  // ),
-                  // container with welcome message and user's name
-                  Container(
-                    margin: const EdgeInsets.only(right: 16, top: 32),
-                    child: Text(
-                      'أهلاً بعودتك يا $name,',
-                      style: Theme.of(context).textTheme.headlineLarge,
-                    ),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.primary,
+          borderRadius: BorderRadius.only(
+              bottomLeft: Radius.circular(28),
+              bottomRight: Radius.circular(28)),
+          boxShadow: [
+            BoxShadow(
+              color: const Color.fromARGB(50, 0, 0, 0),
+              blurRadius: 2,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        padding: const EdgeInsets.only(top: 24, bottom: 24, right: 16),
+        // profile section content with welcome, streak message, and icon
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                // const CircleAvatar(
+                //   radius: 26,
+                //   backgroundColor: Color.fromARGB(255, 128, 128, 128),
+                //   // backgroundImage: TODO: bring user's avatar
+                // ),
+                // container with welcome message and user's name
+                Container(
+                  margin: const EdgeInsets.only(right: 16, top: 32),
+                  child: Text(
+                    'أهلاً بعودتك يا $name,',
+                    style: Theme.of(context).textTheme.headlineLarge,
                   ),
-                ],
-              ),
-              // space between welcome message and streak message
-              SizedBox(height: 10),
-              // container with streak message
-              Container(
-                margin: const EdgeInsets.only(right: 16, top: 8),
-                child: Text(
-                  dailyStreakString,
-                  style: Theme.of(context).textTheme.titleMedium,
                 ),
+              ],
+            ),
+            // space between welcome message and streak message
+            SizedBox(height: 10),
+            // container with streak message
+            Container(
+              margin: const EdgeInsets.only(right: 16, top: 8),
+              child: Text(
+                dailyStreakString,
+                style: Theme.of(context).textTheme.titleMedium,
               ),
-              // space between streak message and icon
-              SizedBox(height: 20),
-              // icon indicating to scroll down
-              Center(
-                child: Icon(
-                  Icons.arrow_drop_down_rounded,
-                ),
-              )
-            ],
-          ),
+            ),
+            SizedBox(height: 20),
+          ],
         ),
       ),
     );

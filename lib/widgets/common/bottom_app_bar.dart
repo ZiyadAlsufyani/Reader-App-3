@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:reader_app/screens/main_screen.dart';
+import 'package:reader_app/screens/profile_screen.dart';
 import '../../screens/library_screen.dart';
 // import '../screens/EXPLORE_SCREEN.DART'; TODO: explore page
 
@@ -34,6 +35,15 @@ class CustomBottomAppBar extends StatelessWidget {
       // case 2:
       //   target = const ExplorePage();
       //   break;
+
+      case 3:
+        target = const ProfileScreen();
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => target),
+        );
+        break;
+
       default:
         return;
     }
@@ -43,21 +53,34 @@ class CustomBottomAppBar extends StatelessWidget {
     // );
   }
 
+  // Helper method to build the bottom app bar,
+  // then call the _iconButton to create each button
   @override
   Widget build(BuildContext context) {
     return BottomAppBar(
-      shape: const CircularNotchedRectangle(),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          _iconButton(context, Icons.book, 1),
-          _iconButton(context, Icons.home, 0),
-          _iconButton(context, Icons.explore, 2),
-        ],
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(
+              color: Theme.of(context).dividerColor,
+              width: 0.5,
+            ),
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            _iconButton(context, Icons.account_circle, 3),
+            _iconButton(context, Icons.home, 0),
+            _iconButton(context, Icons.book, 1),
+            _iconButton(context, Icons.explore, 2),
+          ],
+        ),
       ),
     );
   }
 
+  // Helper method to create an icon button for the bottom app bar
   Widget _iconButton(context, IconData icon, int caseNumber) {
     return Expanded(
         child: InkWell(
@@ -70,7 +93,7 @@ class CustomBottomAppBar extends StatelessWidget {
                 // Add a shadow to the icon to make it look like a button
                 Icon(
                   icon,
-                  size: 40,
+                  size: 36,
                   shadows: <Shadow>[
                     Shadow(
                         color: const Color.fromARGB(50, 0, 0, 0),
