@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:reader_app/core/constants.dart';
 import 'package:reader_app/screens/login_screen.dart';
 import 'package:reader_app/Network/auth/auth_service.dart';
 import 'package:reader_app/Network/auth/validators.dart';

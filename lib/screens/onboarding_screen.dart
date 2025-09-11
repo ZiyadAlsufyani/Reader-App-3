@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:reader_app/providers/shared_preferences.dart';
 import 'package:reader_app/screens/signup_screen.dart';
 import 'package:reader_app/widgets/onboarding/onboarding_indicator.dart';
 import '../widgets/onboarding/onboarding_text.dart';
@@ -13,6 +14,7 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _controller = PageController();
+
   int _currentPage = 0;
 
   @override
@@ -52,6 +54,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         context,
                         MaterialPageRoute(builder: (_) => const SignUpScreen()),
                       );
+                      SharedPref.setOnboardingCompleted(true);
                     },
                     child: Text(
                       'تخطي',
@@ -76,6 +79,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       context,
                       MaterialPageRoute(builder: (_) => const SignUpScreen()),
                     );
+                    SharedPref.setOnboardingCompleted(true);
                   },
                   child: const Text(
                     'ابدأ الآن',

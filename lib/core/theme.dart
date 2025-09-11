@@ -47,7 +47,7 @@ final ThemeData lightTheme = ThemeData(
   ),
   // bottomAppBarTheme is used to design bottom navigation bar
   bottomAppBarTheme: BottomAppBarTheme(
-    color: light.backgroundColor,
+    color: light.bookBackgroundColor,
     elevation: 0,
     padding: EdgeInsets.zero,
   ),
@@ -89,6 +89,12 @@ final ThemeData lightTheme = ThemeData(
       padding: EdgeInsets.symmetric(vertical: 14, horizontal: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
+  ),
+  // Switch Theme
+  switchTheme: SwitchThemeData(
+    thumbColor: WidgetStateProperty.all(light.subtitleTextColor),
+    trackColor: WidgetStateProperty.all(light.sideTextColor),
+    trackOutlineColor: WidgetStateProperty.all(Colors.grey.shade600),
   ),
   // check box theme
   checkboxTheme: CheckboxThemeData(
@@ -178,7 +184,7 @@ final ThemeData darkTheme = ThemeData(
   ),
   // bottomAppBarTheme is used to design bottom navigation bar
   bottomAppBarTheme: BottomAppBarTheme(
-    color: dark.backgroundColor,
+    color: dark.bookBackgroundColor,
     elevation: 0,
     padding: EdgeInsets.zero,
   ),
@@ -220,6 +226,11 @@ final ThemeData darkTheme = ThemeData(
       padding: EdgeInsets.symmetric(vertical: 14, horizontal: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
+  ),
+  // Switch Theme
+  switchTheme: SwitchThemeData(
+    thumbColor: WidgetStateProperty.all(dark.subtitleTextColor),
+    trackColor: WidgetStateProperty.all(dark.primaryButtonColor),
   ),
   // check box theme
   checkboxTheme: CheckboxThemeData(

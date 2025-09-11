@@ -4,8 +4,8 @@ import 'package:reader_app/models/User.dart';
 import 'package:reader_app/providers/theme_provider.dart';
 import 'package:reader_app/providers/user_provider.dart';
 
-class MainHeader extends StatelessWidget {
-  const MainHeader({super.key});
+class HomeHeader extends StatelessWidget {
+  const HomeHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +35,7 @@ class MainHeader extends StatelessWidget {
     return Align(
       alignment: Alignment.topRight,
       child: Container(
-        height: MediaQuery.of(context).size.height * 0.25, // responsive height
+        height: MediaQuery.of(context).size.height * 0.45, // responsive height
         width: double.infinity,
         decoration: BoxDecoration(
           color: backgroundColor,

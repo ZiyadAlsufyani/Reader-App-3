@@ -6,7 +6,6 @@ import 'package:hive/hive.dart';
 import 'package:reader_app/Network/cache/cached_read.dart';
 import 'package:reader_app/models/Read.dart';
 import 'package:reader_app/screens/book_details_screen.dart';
-import 'package:reader_app/Network/API/S3_service.dart';
 
 class BookCard extends StatefulWidget {
   final Read read;

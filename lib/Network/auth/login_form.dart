@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:reader_app/screens/forgot_password_screen.dart';
+import 'package:reader_app/screens/main_screen.dart';
 import 'package:reader_app/screens/signup_screen.dart';
 import 'validators.dart';
 import 'auth_service.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
-import '../../screens/main_screen.dart';
 import 'package:reader_app/providers/user_provider.dart';
 import 'package:provider/provider.dart';
 

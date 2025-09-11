@@ -33,7 +33,7 @@ class _ContinueReadingCardState extends State<ContinueReadingCard> {
       return;
     }
 
-    final fetchedRead = await ApiService.getReadById(fetchedProgress.bookId!);
+    final fetchedRead = await ApiService.getReadById(fetchedProgress.bookId);
 
     setState(() {
       progress = fetchedProgress;
