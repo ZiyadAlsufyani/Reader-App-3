@@ -119,6 +119,7 @@ Future<void> resetPassword(String username) async {
     await _handleResetPasswordResult(result);
   } on AuthException catch (e) {
     safePrint('Error resetting password: ${e.message}');
+    rethrow; // Re-throw the exception so the UI can handle it properly
   }
 }
 
@@ -148,6 +149,7 @@ Future<void> confirmResetPassword({
     safePrint('Password reset complete: ${result.isPasswordReset}');
   } on AuthException catch (e) {
     safePrint('Error resetting password: ${e.message}');
+    rethrow; // Re-throw the exception so the UI can handle it properly
   }
 }
 
