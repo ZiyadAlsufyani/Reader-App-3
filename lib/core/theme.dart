@@ -37,7 +37,7 @@ final ThemeData lightTheme = ThemeData(
       systemNavigationBarColor: Colors.white,
       systemNavigationBarIconBrightness: Brightness.dark,
     ),
-    backgroundColor: light.backgroundColor,
+    backgroundColor: light.bookBackgroundColor,
     titleTextStyle: TextStyle(
       color: light.subtitleTextColor,
       fontSize: 20,
@@ -174,7 +174,7 @@ final ThemeData darkTheme = ThemeData(
       systemNavigationBarColor: Colors.white,
       systemNavigationBarIconBrightness: Brightness.dark,
     ),
-    backgroundColor: dark.backgroundColor,
+    backgroundColor: dark.bookBackgroundColor,
     titleTextStyle: TextStyle(
       color: dark.subtitleTextColor,
       fontSize: 20,

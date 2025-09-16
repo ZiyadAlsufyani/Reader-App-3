@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
 
 class LightConstants {
-  Color backgroundColor = const Color(0xFFF9FAFB); // very light gray background
-  Color bookBackgroundColor =
-      const Color(0xFFFFFFFF); // white for cards/containers
-
-  Color primaryButtonColor =
-      const Color(0xFF3B82F6); // same blue as dark (brand color)
-  Color secondlyButtonColor =
-      const Color(0xFFE5E7EB); // soft gray for secondary buttons
-  Color sideButtonColor = const Color(0xFF6B7280); // medium gray
-
-  Color subtitleTextColor = const Color(0xFF374151); // dark gray for main text
-  Color sideTextColor =
-      const Color(0xFF6B7280); // lighter gray for hints/side text
+  // background color
+  Color backgroundColor = const Color(0xFFF9FAFB);
+  // color of book cards, bottomappbars, appbar widgets etc
+  Color bookBackgroundColor = const Color(0xFFFFFFFF);
+  // main button, text, few widgets color, brand color
+  Color primaryButtonColor = const Color(0xFF3B82F6);
+  // soft gray for secondary buttons
+  Color secondlyButtonColor = const Color(0xFFE5E7EB);
+  // color of less important buttons like "عرض الكل"
+  Color sideButtonColor = const Color(0xFF6B7280);
+  // main color of majority of texts
+  Color subtitleTextColor = const Color(0xFF374151);
+  // color of less important text like عرض الكل, نسيت كلمة السر etc
+  Color sideTextColor = const Color(0xFF6B7280);
 }
 
 class DarkConstants {
