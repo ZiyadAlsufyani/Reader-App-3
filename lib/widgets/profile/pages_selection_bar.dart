@@ -13,12 +13,14 @@ class PagesSelectionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      margin: const EdgeInsets.only(top: 16),
       decoration: BoxDecoration(
-        borderRadius: const BorderRadius.only(
-          bottomRight: Radius.circular(24),
-          bottomLeft: Radius.circular(24),
-        ),
+        borderRadius: BorderRadius.circular(24),
         color: Theme.of(context).appBarTheme.backgroundColor,
+        border: Border.all(
+          color: Theme.of(context).dividerColor,
+          width: 1.2,
+        ),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -38,10 +40,7 @@ class PagesSelectionBar extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
-          borderRadius: const BorderRadius.only(
-            bottomLeft: Radius.circular(24),
-            bottomRight: Radius.circular(24),
-          ),
+          borderRadius: BorderRadius.circular(24),
           color: selectedIndex == index
               ? Theme.of(context).primaryColor
               : Colors.transparent,
