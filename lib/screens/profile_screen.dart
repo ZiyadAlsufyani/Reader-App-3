@@ -3,12 +3,12 @@ import 'package:provider/provider.dart';
 import 'package:reader_app/providers/user_provider.dart';
 import 'package:reader_app/screens/login_screen.dart';
 import 'package:reader_app/widgets/profile/pages_selection_bar.dart';
-import 'package:reader_app/widgets/profile/theme_mode_toggle.dart';
 import 'package:reader_app/widgets/profile/section_title.dart';
 import 'package:reader_app/Network/auth/auth_service.dart';
 import 'package:reader_app/widgets/profile/overview/profile_overview.dart';
 import 'package:reader_app/widgets/profile/stats/profile_stats.dart';
 import 'package:reader_app/widgets/profile/achievements/achievements_grid.dart';
+import 'package:reader_app/widgets/profile/settings/settings_list.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -49,17 +49,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
         return const AchievementsGrid();
       case 3: // Settings
         return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SectionTitle(title: 'الإعدادات'),
-            const ThemeModeToggle(),
-            const SizedBox(height: 20),
-            Center(
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-                onPressed: _logout,
-                child: const Text('تسجيل الخروج'),
-              ),
-            ),
+            const SizedBox(height: 12),
+            SettingsList(onLogout: _logout),
           ],
         );
       default:
