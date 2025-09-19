@@ -2,13 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:reader_app/providers/user_provider.dart';
 import 'package:reader_app/screens/login_screen.dart';
-import 'package:reader_app/widgets/profile/activity_graph.dart';
 import 'package:reader_app/widgets/profile/pages_selection_bar.dart';
 import 'package:reader_app/widgets/profile/theme_mode_toggle.dart';
-import 'package:reader_app/widgets/profile/profile_header.dart';
-import 'package:reader_app/widgets/profile/reading_progress_indicator.dart';
 import 'package:reader_app/widgets/profile/section_title.dart';
 import 'package:reader_app/Network/auth/auth_service.dart';
+import 'package:reader_app/widgets/profile/overview/profile_overview.dart';
+import 'package:reader_app/widgets/profile/stats/profile_stats.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -41,25 +40,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildContent() {
     switch (selectedTabIndex) {
-      case 0: // Account
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: const [
-            SectionTitle(title: 'معلومات الحساب'),
-            ProfileHeader(),
-            SizedBox(height: 20),
-          ],
-        );
+      case 0: // Overview
+        return const ProfileOverview();
       case 1: // Stats
-        return Column(
-          children: const [
-            SectionTitle(title: 'إحصائيات القراءة'),
-            ReadingProgressIndicator(),
-            SizedBox(height: 20),
-            SectionTitle(title: 'التقرير الشهري'),
-            MonthlyActivityGraph(),
-          ],
-        );
+        return const ProfileStats();
       case 2: // Achievements
         return Column(
           children: const [
