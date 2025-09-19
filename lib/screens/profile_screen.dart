@@ -69,6 +69,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: AppBar(
           elevation: 0,
           centerTitle: true,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () {
+              if (Navigator.of(context).canPop()) {
+                Navigator.of(context).pop();
+              } else {
+                Navigator.of(context).pushReplacementNamed('/');
+              }
+            },
+          ),
           title: Text(
             'ومضة',
           ),
