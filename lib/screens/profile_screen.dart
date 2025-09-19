@@ -8,6 +8,7 @@ import 'package:reader_app/widgets/profile/section_title.dart';
 import 'package:reader_app/Network/auth/auth_service.dart';
 import 'package:reader_app/widgets/profile/overview/profile_overview.dart';
 import 'package:reader_app/widgets/profile/stats/profile_stats.dart';
+import 'package:reader_app/widgets/profile/achievements/achievements_grid.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -45,14 +46,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       case 1: // Stats
         return const ProfileStats();
       case 2: // Achievements
-        return Column(
-          children: const [
-            SectionTitle(title: 'الإنجازات'),
-            // TODO: Add achievements widgets here
-            SizedBox(
-                height: 100, child: Center(child: Text("🏆 Coming soon!"))),
-          ],
-        );
+        return const AchievementsGrid();
       case 3: // Settings
         return Column(
           children: [
