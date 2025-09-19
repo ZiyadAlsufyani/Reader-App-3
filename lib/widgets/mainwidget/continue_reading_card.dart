@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:reader_app/models/Read.dart';
 import 'package:reader_app/models/UserBookProgress.dart';
 import 'package:reader_app/providers/user_provider.dart';
-import 'package:reader_app/widgets/API/api_service.dart';
+import 'package:reader_app/Network/API/api_service.dart';
 
 class ContinueReadingCard extends StatefulWidget {
   const ContinueReadingCard({super.key});
@@ -33,7 +33,7 @@ class _ContinueReadingCardState extends State<ContinueReadingCard> {
       return;
     }
 
-    final fetchedRead = await ApiService.getReadById(fetchedProgress.bookId!);
+    final fetchedRead = await ApiService.getReadById(fetchedProgress.bookId);
 
     setState(() {
       progress = fetchedProgress;
@@ -45,7 +45,7 @@ class _ContinueReadingCardState extends State<ContinueReadingCard> {
   @override
   Widget build(BuildContext context) {
     if (isLoading) return const SizedBox(); // or loading widget
-    if (read == null) return const SizedBox(); // no book found
+    if (read == null) return const SizedBox();
 
     return GestureDetector(
       onTap: () {
@@ -99,7 +99,7 @@ class _ContinueReadingCardState extends State<ContinueReadingCard> {
                   ),
                   ClipRRect(
                     child: LinearProgressIndicator(
-                      value: (progress!.lastSlideNumber ?? 0) /
+                      value: (progress!.lastSlideNumber) /
                           (read!.slides?.length ?? 1),
                     ),
                   ),

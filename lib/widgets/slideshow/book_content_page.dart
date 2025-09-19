@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:reader_app/models/Slide.dart';
-import 'package:reader_app/widgets/API/S3_service.dart';
+import 'package:reader_app/Network/API/S3_service.dart';
 
 class BookContentPage extends StatefulWidget {
   final Slide? slide;

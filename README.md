@@ -1,48 +1,24 @@
-# Reader App
+# Reader App (ARABIC)
 
-This is the Reading App project. It is not only meant for reading but
-it has many features including:
+### This is the Reading App project. It is not only meant for reading, it has many features including:
 
 - Summarizing books to smaller chunks
-- Adding animation to enjoy and enhance UX
-- Acheivements system to keep up
-- Communities to share thoughts
+- Adding pictures/animations in read slides to enjoy reading and enhance UX 
+- Acheivements system to motivate with reading
+- Communities to share experience/thoughts (coming soon)
+- Library to download and upload books to be summarized (coming soon)
 
 ---
 
-This is the structure we will follow during development
-
-/lib // Main source directory for all Dart code
-┣ /core // App-wide shared logic and resources
-┃ ┣ /constants // Static values: strings, keys, numbers, etc.
-┃ ┣ /exceptions // Custom exceptions used across the app
-┃ ┣ /theme // App theming: colors, text styles, themes
-┃ ┣ /utils // Reusable utility/helper functions
-┃ ┗ /widgets // Shared UI components (e.g. CustomButton, Loader)
-┃
-┣ /data // Global-level models and services
-┃ ┣ /models // Data models shared across features
-┃ ┣ /services // API clients, local DB, HTTP wrapper
-┃ ┗ /repositories // Central place for data logic (calls API/services)
-┃
-┣ /features // Each feature/module of the app goes here
-┃ ┣ /auth // Example feature: Authentication
-┃ ┃ ┣ /data // Data layer for auth (API, repo, local storage)
-┃ ┃ ┃ ┣ auth_api.dart // Handles auth network requests
-┃ ┃ ┃ ┗ auth_repository.dart // Encapsulates business logic for auth
-┃ ┃ ┣ /domain // Business logic, models, and use cases
-┃ ┃ ┃ ┣ /models // Domain-specific models (often pure Dart classes)
-┃ ┃ ┃ ┗ /usecases // Encapsulated business rules (e.g. SignInUseCase)
-┃ ┃ ┣ /presentation // UI layer (screens, widgets, controllers)
-┃ ┃ ┃ ┣ /pages // Full UI pages/screens (e.g. LoginPage)
-┃ ┃ ┃ ┗ /widgets // Feature-specific reusable widgets
-┃ ┃ ┗ auth_bloc.dart // State management logic (BLoC/Cubit/Controller)
-┃ ┣ /home // Another feature (e.g. Home screen module)
-┃ ┃ ┗ ... // Same structure as /auth applies
-┃
-┣ /routes // App-level routing setup
-┃ ┗ app_router.dart // Central route definitions and navigation logic
-┃
-┣ main.dart // Entry point of the app, sets up dependencies, themes, etc.
+# How to run
+- fork the repository OR download it as .zip folder
+- import it to the chosen directory in your system
+- open the project on vscode/android studio
+- choose an emulator to run the app on
+  - (incase you don't have an emulator)
+  - you can choose google chrome, then right click, inspect to have better interaction with the app
 
 ---
+# Explore the app
+you will be greeted with onboarding page to show what you are expecting from us. You can move on and signup which is mandatory. If you already have an account you can choose to login.
+From homepage you can explore the app by going to your profile or click on a book to read. Keep in mind the application is still under development, therefore, it present the core features to you.

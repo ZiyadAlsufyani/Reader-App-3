@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:reader_app/models/Slide.dart';
-import 'package:reader_app/providers/book_progress_provider.dart';
-import 'package:reader_app/providers/read_provider.dart';
-import 'package:reader_app/widgets/API/api_service.dart';
+import 'package:reader_app/providers/read_progress_provider.dart';
 import 'package:reader_app/widgets/slideshow/book_content_page.dart';
 
 class BookContentScreen extends StatefulWidget {
   const BookContentScreen(
-      {super.key, required this.readId, required this.readTitle});
+      {super.key, required this.readSlides, required this.readTitle});
 
-  final String readId;
+  final List<Slide?> readSlides;
   final String readTitle;
   @override
   State<BookContentScreen> createState() => _BookContentScreenState();
@@ -18,34 +16,34 @@ class BookContentScreen extends StatefulWidget {
 
 class _BookContentScreenState extends State<BookContentScreen> {
   final PageController _pageController = PageController();
-  Future<List<Slide?>>? _futureSlides;
+  // Future<List<Slide?>>? _futureSlides;
 
-  // @override
-  // void initState() {
-  //   super.initState();
-  //   Future.microtask(() async {
-  //     final progressProvider =
-  //         Provider.of<BookProgressProvider>(context, listen: false);
-  //     progressProvider.setTotalPages(bookPages.length);
-  //     await progressProvider.loadProgress();
-  //     _pageController.jumpToPage(progressProvider.currentPage);
-  //   });
-  // }
-  // Start by getting the read slides from API services
   @override
   void initState() {
     super.initState();
-    _futureSlides = ApiService.listSlidesByRead(widget.readId);
+    Future.microtask(() async {
+      final progressProvider =
+          Provider.of<ReadProgressProvider>(context, listen: false);
+      progressProvider.setTotalPages(widget.readSlides.length);
+      await progressProvider.loadProgress();
+      _pageController.jumpToPage(progressProvider.currentPage);
+    });
   }
+  // Start by getting the read slides from API services
+  // @override
+  // void initState() {
+  //   super.initState();
+  //   _futureSlides = ApiService.listSlidesByRead(widget.readId);
+  // }
 
   void _onPageChanged(int index) {
-    final provider = Provider.of<BookProgressProvider>(context, listen: false);
+    final provider = Provider.of<ReadProgressProvider>(context, listen: false);
     provider.updatePage(index);
   }
 
   @override
   Widget build(BuildContext context) {
-    final progressProvider = Provider.of<BookProgressProvider>(context);
+    final progressProvider = Provider.of<ReadProgressProvider>(context);
 
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -59,47 +57,45 @@ class _BookContentScreenState extends State<BookContentScreen> {
             },
           ),
         ),
-        body: FutureBuilder<List<Slide?>>(
-          future: _futureSlides,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            } else if (snapshot.hasError) {
-              return Center(
-                child: Text('خطأ في تحميل المحتوى: ${snapshot.error}'),
-              );
-            } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-              return const Center(child: Text('لا توجد شرائح لهذا الكتاب.'));
-            }
-
-            final readSlides = snapshot.data!;
-            progressProvider.setTotalPages(readSlides.length);
-
-            return Column(
-              children: [
-                Expanded(
-                  child: PageView.builder(
-                    controller: _pageController,
-                    itemCount: readSlides.length,
-                    onPageChanged: _onPageChanged,
-                    itemBuilder: (context, index) {
-                      return BookContentPage(slide: readSlides[index]);
-                    },
+        body: widget.readSlides.isEmpty
+            ? const Center(child: Text('لا توجد شرائح لهذا الكتاب.'))
+            : Column(
+                children: [
+                  Expanded(
+                    child: PageView.builder(
+                      controller: _pageController,
+                      itemCount: widget.readSlides.length,
+                      onPageChanged: _onPageChanged,
+                      itemBuilder: (context, index) {
+                        final slide = widget.readSlides[index];
+                        return slide == null
+                            ? const Center(child: Text('شريحة غير متوفرة'))
+                            : BookContentPage(slide: slide);
+                      },
+                    ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: LinearProgressIndicator(
-                    value: (progressProvider.currentPage + 1) /
-                        progressProvider.totalPages,
-                    minHeight: 10,
-                    backgroundColor: Colors.grey[300],
+                  Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: progressProvider.currentPage ==
+                            progressProvider.totalPages - 1
+                        ? ElevatedButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                              progressProvider.loadProgress();
+                            },
+                            child: const Text('إنهاء'),
+                          )
+                        : LinearProgressIndicator(
+                            value: progressProvider.totalPages > 1
+                                ? progressProvider.currentPage /
+                                    (progressProvider.totalPages - 1)
+                                : 0.0,
+                            minHeight: 10,
+                            backgroundColor: Colors.grey[300],
+                          ),
                   ),
-                ),
-              ],
-            );
-          },
-        ),
+                ],
+              ),
       ),
     );
   }

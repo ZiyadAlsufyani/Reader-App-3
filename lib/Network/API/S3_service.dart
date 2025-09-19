@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter/material.dart'; // For CircularProgressIndicator
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:lottie/lottie.dart';
-import 'dart:math' as math; // For math.min
 
 /// Downloads media from S3 and returns the appropriate widget (Image or Lottie).
 class S3Service {
@@ -65,26 +64,6 @@ class S3Service {
     } catch (e, stack) {
       safePrint('Unexpected error in downloadMedia: $e\n$stack');
       return Text('Error: $e');
-    }
-  }
-
-  // Keep original method for backward compatibility
-  static Future<Image> downloadImage(String key) async {
-    try {
-      final result = await Amplify.Storage.downloadData(
-        path: StoragePath.fromString(key),
-      ).result;
-
-      final Uint8List bytes = Uint8List.fromList(result.bytes);
-
-      return Image.memory(
-        bytes,
-        fit: BoxFit.contain,
-        gaplessPlayback: true,
-      );
-    } on StorageException catch (e) {
-      safePrint('Error downloading image: ${e.message}');
-      rethrow;
     }
   }
 }

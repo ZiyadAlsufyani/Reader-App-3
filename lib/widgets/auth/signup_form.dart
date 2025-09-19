@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:reader_app/core/constants/constants.dart';
 import 'package:reader_app/screens/login_screen.dart';
-import './validators.dart';
-import 'package:reader_app/widgets/auth/auth_service.dart';
+import 'package:reader_app/Network/auth/validators.dart';
+import 'package:reader_app/Network/auth/auth_service.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 
 const Color primaryColor = Color(0xFF90323D); // New refined color
@@ -102,7 +101,7 @@ class _SignUpFormState extends State<SignUpForm> {
         }
       } on AuthException catch (e) {
         String errorMessage = 'خطأ في التسجيل';
-        
+
         if (e.message.contains('UsernameExistsException')) {
           errorMessage = 'البريد الإلكتروني مسجل مسبقاً';
         } else if (e.message.contains('InvalidPasswordException')) {
@@ -129,23 +128,27 @@ class _SignUpFormState extends State<SignUpForm> {
       labelText: label,
       floatingLabelBehavior: FloatingLabelBehavior.auto,
       filled: true,
-      fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      fillColor: Colors.grey.shade50,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.white),
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide(color: Colors.grey.shade200),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: primaryColor, width: 2),
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: Color(0xFFff9a9e), width: 2),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Colors.red),
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: Color(0xFFff6b6b), width: 1),
       ),
       focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Colors.red),
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: Color(0xFFff6b6b), width: 2),
+      ),
+      labelStyle: TextStyle(
+        color: Colors.grey.shade600,
+        fontSize: 12,
       ),
     );
   }
@@ -159,98 +162,144 @@ class _SignUpFormState extends State<SignUpForm> {
           TextFormField(
             controller: _nameController,
             textAlign: TextAlign.right,
-            decoration: _inputDecoration('الاسم '),
+            decoration: _inputDecoration('الاسم'),
             validator: validateName,
+            style: const TextStyle(fontSize: 12),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           TextFormField(
             controller: _usernameController,
             textAlign: TextAlign.right,
             decoration: _inputDecoration('اسم المستخدم'),
             validator: validateUsername,
+            style: const TextStyle(fontSize: 12),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           TextFormField(
             controller: _emailController,
             textAlign: TextAlign.right,
             keyboardType: TextInputType.emailAddress,
             decoration: _inputDecoration('البريد الإلكتروني'),
             validator: validateEmail,
+            style: const TextStyle(fontSize: 12),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           TextFormField(
             controller: _passwordController,
             textAlign: TextAlign.right,
             obscureText: true,
             decoration: _inputDecoration('كلمة المرور'),
             validator: validatePassword,
+            style: const TextStyle(fontSize: 12),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           TextFormField(
             controller: _confirmPasswordController,
             textAlign: TextAlign.right,
             obscureText: true,
             decoration: _inputDecoration('تأكيد كلمة المرور'),
-            validator: (value) => validateConfirmPassword(value, _passwordController.text),
+            validator: (value) =>
+                validateConfirmPassword(value, _passwordController.text),
+            style: const TextStyle(fontSize: 12),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Checkbox(
                 value: _agreedToPolicy,
                 onChanged: (value) {
                   setState(() => _agreedToPolicy = value ?? false);
                 },
-                activeColor: Constants.primaryButtonColor,
+                activeColor: const Color(0xFFff9a9e),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(3),
+                ),
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              const Expanded(
-                child: Text(
-                  'أوافق على الشروط والأحكام',
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 2,
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    'أوافق على الشروط والأحكام وسياسة الخصوصية',
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: Colors.grey.shade700,
+                      height: 1.3,
+                    ),
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
+            height: 44,
             child: ElevatedButton(
               onPressed: _isLoading ? null : (_agreedToPolicy ? _submit : null),
               style: ElevatedButton.styleFrom(
                 backgroundColor: _agreedToPolicy
-                    ? Constants.primaryButtonColor
+                    ? const Color(0xFFff9a9e)
                     : Colors.grey.shade300,
-                padding: const EdgeInsets.symmetric(vertical: 16),
+                foregroundColor:
+                    _agreedToPolicy ? Colors.white : Colors.grey.shade600,
+                elevation: _agreedToPolicy ? 6 : 0,
+                shadowColor: _agreedToPolicy
+                    ? const Color(0xFFff9a9e).withOpacity(0.3)
+                    : Colors.transparent,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
               child: _isLoading
-                  ? const CircularProgressIndicator(color: Colors.white)
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
                   : Text(
                       'إنشاء حساب',
                       style: TextStyle(
-                        fontSize: 16,
-                        color: _agreedToPolicy ? Colors.white : Colors.black54,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: _agreedToPolicy
+                            ? Colors.white
+                            : Colors.grey.shade600,
                       ),
                     ),
             ),
           ),
-          const SizedBox(height: 24),
-          TextButton(
-              onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const LoginScreen()),
-                  ),
-              child: const Text(
-                'هل لديك حساب بالفعل؟',
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                'هل لديك حساب بالفعل؟ ',
                 style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.black87,
+                  fontSize: 12,
+                  color: Colors.grey.shade600,
                 ),
-              )),
+              ),
+              TextButton(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const LoginScreen()),
+                ),
+                child: const Text(
+                  'سجل دخول',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFFff9a9e),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );

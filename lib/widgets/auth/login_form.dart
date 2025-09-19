@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:reader_app/screens/forgot_password_screen.dart';
 import 'package:reader_app/screens/signup_screen.dart';
-import './validators.dart';
-import './auth_service.dart';
+import 'package:reader_app/Network/auth/validators.dart';
+import 'package:reader_app/Network/auth/auth_service.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
-import '../../screens/main_screen.dart';
+import 'package:reader_app/screens/main_screen.dart';
 import 'package:reader_app/providers/user_provider.dart';
 import 'package:provider/provider.dart';
 
@@ -98,15 +98,27 @@ class _LoginFormState extends State<LoginForm> {
       labelText: label,
       floatingLabelBehavior: FloatingLabelBehavior.auto,
       filled: true,
-      fillColor: Colors.white,
+      fillColor: Colors.grey.shade50,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.grey.shade300),
+        borderSide: BorderSide(color: Colors.grey.shade200),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF3E4C59), width: 2),
+        borderSide: const BorderSide(color: Color(0xFF667eea), width: 2),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFFff6b6b), width: 1),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFFff6b6b), width: 2),
+      ),
+      labelStyle: TextStyle(
+        color: Colors.grey.shade600,
+        fontSize: 14,
       ),
     );
   }
@@ -123,6 +135,7 @@ class _LoginFormState extends State<LoginForm> {
             keyboardType: TextInputType.emailAddress,
             decoration: _inputDecoration('البريد الإلكتروني'),
             validator: validateLoginEmail,
+            style: const TextStyle(fontSize: 14),
           ),
           const SizedBox(height: 16),
           TextFormField(
@@ -131,6 +144,7 @@ class _LoginFormState extends State<LoginForm> {
             obscureText: true,
             decoration: _inputDecoration('كلمة المرور'),
             validator: validateLoginPassword,
+            style: const TextStyle(fontSize: 14),
           ),
           const SizedBox(height: 8),
           Align(
@@ -147,37 +161,73 @@ class _LoginFormState extends State<LoginForm> {
               child: const Text(
                 'نسيت كلمة المرور؟',
                 style: TextStyle(
-                  fontSize: 14,
-                  color: Color(0xFF3E4C59),
+                  fontSize: 12,
+                  color: Color(0xFF667eea),
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 24),
-          // MainButton(title: 'تسجيل دخول', onPressed: _submit),
+          const SizedBox(height: 20),
           SizedBox(
             width: double.infinity,
+            height: 48,
             child: ElevatedButton(
-              onPressed: _submit,
+              onPressed: _isLoading ? null : _submit,
               style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 16),
+                backgroundColor: const Color(0xFF667eea),
+                foregroundColor: Colors.white,
+                elevation: 8,
+                shadowColor: const Color(0xFF667eea).withOpacity(0.3),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
-              child: Text('تسجيل دخول'),
+              child: _isLoading
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : const Text(
+                      'تسجيل دخول',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
             ),
           ),
-          const SizedBox(height: 24),
-          TextButton(
-              onPressed: () => Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (_) => const SignUpScreen()),
-                  ),
-              child: const Text(
-                'ليس لديك حساب؟ سجل الآن',
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                'ليس لديك حساب؟ ',
                 style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.black87,
+                  fontSize: 14,
+                  color: Colors.grey.shade600,
                 ),
-              )),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (_) => const SignUpScreen()),
+                ),
+                child: const Text(
+                  'سجل الآن',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Color(0xFF667eea),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );

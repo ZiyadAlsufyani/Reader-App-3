@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:reader_app/core/constants/constants.dart';
 import 'package:reader_app/screens/login_screen.dart';
-import 'package:reader_app/widgets/auth/auth_service.dart';
-import 'package:reader_app/widgets/auth/validators.dart';
+import 'package:reader_app/Network/auth/auth_service.dart';
+import 'package:reader_app/Network/auth/validators.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
@@ -113,11 +112,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               children: [
                 Text(
                   'نسيت كلمة مرورك؟',
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: Constants.primaryButtonColor,
-                  ),
+                  style: Theme.of(context).textTheme.headlineLarge,
                 ),
                 const SizedBox(height: 20),
                 TextFormField(
@@ -155,19 +150,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: _isLoading ? null : (_codeSent ? _confirmReset : _requestCode),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Constants.primaryButtonColor,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
+                    onPressed: _isLoading
+                        ? null
+                        : (_codeSent ? _confirmReset : _requestCode),
                     child: _isLoading
                         ? const CircularProgressIndicator(color: Colors.white)
                         : Text(
                             _codeSent ? 'تأكيد' : 'إرسال رمز التأكيد',
-                            style: const TextStyle(fontSize: 16),
                           ),
                   ),
                 ),
@@ -178,12 +167,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       context,
                       MaterialPageRoute(builder: (_) => const LoginScreen()),
                     ),
-                    child: const Text(
+                    child: Text(
                       'الرجوع إلى تسجيل الدخول',
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: Colors.black87,
-                      ),
+                      style: Theme.of(context).textTheme.bodyMedium,
                     ),
                   ),
                 ),
@@ -198,18 +184,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   InputDecoration _inputDecoration(String label) {
     return InputDecoration(
       labelText: label,
-      floatingLabelBehavior: FloatingLabelBehavior.auto,
-      filled: true,
-      fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.grey.shade300),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF3E4C59), width: 2),
-      ),
     );
   }
 }
