@@ -7,7 +7,11 @@ class FavoriteGenresCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      color: Theme.of(context).cardColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: Theme.of(context).dividerColor, width: 1.2),
+      ),
       elevation: 0,
       child: Padding(
         padding: const EdgeInsets.all(16),

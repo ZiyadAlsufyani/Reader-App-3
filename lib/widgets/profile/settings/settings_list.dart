@@ -34,7 +34,10 @@ class SettingsList extends StatelessWidget {
 
     return Card(
       color: cardColor,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(color: Theme.of(context).dividerColor, width: 1.2),
+      ),
       elevation: 0,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
