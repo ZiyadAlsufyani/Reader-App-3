@@ -5,22 +5,12 @@ class BookCoverHeader extends StatefulWidget {
   final String author;
   final String title;
   final String imageUrl;
-  final double rating;
-  final int ratingCount;
-  final String genre;
-  final String year;
-  final String pageCount;
 
   const BookCoverHeader({
     super.key,
     required this.author,
     required this.title,
     required this.imageUrl,
-    required this.rating,
-    required this.ratingCount,
-    required this.genre,
-    required this.year,
-    required this.pageCount,
   });
 
   @override
@@ -51,101 +41,78 @@ class _BookCoverHeaderState extends State<BookCoverHeader> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final textColor = isDark ? Colors.white : Colors.black;
-    final secondaryTextColor = isDark ? Colors.white70 : Colors.black54;
+    final screenHeight = MediaQuery.of(context).size.height;
+
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Book info
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  widget.title,
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: textColor,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Container(
+        height: screenHeight * 0.5,
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.primary,
+          borderRadius: BorderRadius.only(
+              bottomLeft: Radius.circular(16),
+              bottomRight: Radius.circular(16)),
+          boxShadow: const [
+            BoxShadow(
+              color: Color.fromARGB(50, 0, 0, 0),
+              blurRadius: 2,
+              offset: Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Stack(
+          children: [
+            Positioned(
+              top: 12,
+              right: 12,
+              left: 12,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back_ios),
+                    onPressed: () => Navigator.of(context).pop(),
                   ),
-                ),
-                SizedBox(height: 8),
-                Text(
-                  widget.author,
-                  style: TextStyle(
-                    fontSize: 18,
-                    color: secondaryTextColor,
-                  ),
-                ),
-                SizedBox(height: 16),
-                Row(
-                  children: [
-                    Text(
-                      widget.rating.toString(),
-                      style: TextStyle(
-                        fontSize: 18,
-                        color: textColor,
-                        fontWeight: FontWeight.bold,
+                  Row(
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.favorite_border),
+                        onPressed: () {},
                       ),
-                    ),
-                    SizedBox(width: 4),
-                    Icon(Icons.star, color: Colors.amber, size: 20),
-                    SizedBox(width: 12),
-                    Text('${widget.ratingCount} تقييم',
-                        style: TextStyle(color: secondaryTextColor)),
-                  ],
-                ),
-                SizedBox(height: 12),
-                Row(
-                  children: [
-                    Text(widget.genre,
-                        style: TextStyle(color: secondaryTextColor)),
-                    SizedBox(width: 12),
-                    Text(widget.year,
-                        style: TextStyle(color: secondaryTextColor)),
-                    SizedBox(width: 12),
-                    Text('${widget.pageCount} صفحة',
-                        style: TextStyle(color: secondaryTextColor)),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          SizedBox(width: 32),
-          // Book image
-          Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(28),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.15),
-                  blurRadius: 16,
-                  offset: Offset(0, 8),
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(28),
-              child: Container(
-                width: 150,
-                height: 190,
-                color: Colors.grey[300],
-                child: s3Image != null
-                    ? Image(
-                        image: s3Image!.image,
-                        width: 150,
-                        height: 190,
-                        fit: BoxFit.cover,
-                      )
-                    : const Center(child: CircularProgressIndicator()),
+                      IconButton(
+                        icon: const Icon(Icons.more_vert),
+                        onPressed: () {},
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
-          ),
-        ],
+            Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    height: screenHeight * 0.3,
+                    width: 180,
+                    child: s3Image ??
+                        const Center(child: CircularProgressIndicator()),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    widget.title,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'بواسطة ${widget.author}',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
