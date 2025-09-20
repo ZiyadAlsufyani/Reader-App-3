@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:reader_app/Network/API/S3_service.dart';
+import 'package:reader_app/Network/API/s3_service.dart';
 
 class BookCoverHeader extends StatefulWidget {
   final String author;

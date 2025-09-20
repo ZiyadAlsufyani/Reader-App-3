@@ -12,7 +12,9 @@ class PagesSelectionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A horizontal bar with 4 icons to select profile sections
     return Container(
+      margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
         borderRadius: const BorderRadius.only(
           bottomRight: Radius.circular(24),
@@ -22,6 +24,7 @@ class PagesSelectionBar extends StatelessWidget {
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        // 4 options for profile sections
         children: [
           _iconButton(context, Icons.grid_view_rounded, 0, 'نظرة عامة'),
           _iconButton(context, Icons.stacked_line_chart_rounded, 1, 'إحصائيات'),
@@ -32,6 +35,7 @@ class PagesSelectionBar extends StatelessWidget {
     );
   }
 
+  // A button with an icon, label, colors logic based on selectedIndex
   Widget _iconButton(
       BuildContext context, IconData icon, int index, String label) {
     return Expanded(
@@ -42,6 +46,7 @@ class PagesSelectionBar extends StatelessWidget {
             bottomLeft: Radius.circular(24),
             bottomRight: Radius.circular(24),
           ),
+          // Change container background color based on selection
           color: selectedIndex == index
               ? Theme.of(context).primaryColor
               : Colors.transparent,
@@ -61,6 +66,7 @@ class PagesSelectionBar extends StatelessWidget {
                     blurRadius: 8,
                   )
                 ],
+                // Change icon color based on selection
                 color: selectedIndex == index
                     ? Colors.white
                     : Theme.of(context).textTheme.bodyMedium?.color,
@@ -70,6 +76,7 @@ class PagesSelectionBar extends StatelessWidget {
                 label,
                 style: TextStyle(
                   fontSize: 14,
+                  // Change text color based on selection
                   color: selectedIndex == index
                       ? Colors.white
                       : Theme.of(context).textTheme.bodyMedium?.color,

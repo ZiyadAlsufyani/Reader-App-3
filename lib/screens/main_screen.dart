@@ -13,8 +13,10 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainNavigationState extends State<MainScreen> {
-  int _selectedIndex = 0; // Default to HomeScreen
+  // Default to HomeScreen
+  int _selectedIndex = 0;
 
+  // List of pages corresponding to each tab
   final List<Widget> _pages = const [
     HomeScreen(),
     LibraryScreen(),
@@ -22,6 +24,7 @@ class _MainNavigationState extends State<MainScreen> {
     ProfileScreen(),
   ];
 
+  // Method to handle tab selection
   void _onTabSelected(int index) {
     setState(() => _selectedIndex = index);
   }
@@ -29,10 +32,12 @@ class _MainNavigationState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // Content area, uses IndexedStack to maintain state of each page
       body: IndexedStack(
         index: _selectedIndex,
         children: _pages,
       ),
+      // Bottom navigation bar, doesn't need to be rebuilt on state change
       bottomNavigationBar: CustomBottomAppBar(
         selectedIndex: _selectedIndex,
         onTabSelected: _onTabSelected,

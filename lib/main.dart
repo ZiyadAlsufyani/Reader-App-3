@@ -21,7 +21,7 @@ import 'amplifyconfiguration.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Initialize a Hive to cache Reads metadata
+  // Initialize a Hive to cache Reads metadata in home page
   await Hive.initFlutter();
   await Hive.openBox('readsBox');
   // configure Amplify

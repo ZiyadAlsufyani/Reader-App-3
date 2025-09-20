@@ -6,7 +6,7 @@ class LightConstants {
   // color of book cards, bottomappbars, appbar widgets etc
   Color bookBackgroundColor = const Color(0xFFFFFFFF);
   // main button, text, few widgets color, brand color
-  Color primaryButtonColor = const Color(0xFF3B82F6);
+  Color primaryButtonColor = const Color.fromARGB(255, 58, 91, 145);
   // soft gray for secondary buttons
   Color secondlyButtonColor = const Color(0xFFE5E7EB);
   // color of less important buttons like "عرض الكل"

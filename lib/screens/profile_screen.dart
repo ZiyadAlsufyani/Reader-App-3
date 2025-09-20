@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:reader_app/providers/user_provider.dart';
 import 'package:reader_app/screens/login_screen.dart';
-import 'package:reader_app/widgets/profile/activity_graph.dart';
 import 'package:reader_app/widgets/profile/pages_selection_bar.dart';
-import 'package:reader_app/widgets/profile/theme_mode_toggle.dart';
-import 'package:reader_app/widgets/profile/profile_header.dart';
-import 'package:reader_app/widgets/profile/reading_progress_indicator.dart';
-import 'package:reader_app/widgets/profile/section_title.dart';
 import 'package:reader_app/Network/auth/auth_service.dart';
+
+// import the new subpages
+import 'package:reader_app/widgets/profile/profile_account_page.dart';
+import 'package:reader_app/widgets/profile/profile_achiev_page.dart';
+import 'package:reader_app/widgets/profile/profile_settings_page.dart';
+import 'package:reader_app/widgets/profile/profile_stats_page.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -18,8 +19,10 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  int selectedTabIndex = 0; // 0 = Account (default)
+  // Track the selected tab index, default to 0 (Account)
+  int selectedTabIndex = 0;
 
+  // Method to handle user logout
   Future<void> _logout() async {
     try {
       await signOutCurrentUser();
@@ -39,51 +42,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  // Method to build the content area based on selected tab
   Widget _buildContent() {
     switch (selectedTabIndex) {
-      case 0: // Account
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: const [
-            SectionTitle(title: 'معلومات الحساب'),
-            ProfileHeader(),
-            SizedBox(height: 20),
-          ],
-        );
-      case 1: // Stats
-        return Column(
-          children: const [
-            SectionTitle(title: 'إحصائيات القراءة'),
-            ReadingProgressIndicator(),
-            SizedBox(height: 20),
-            SectionTitle(title: 'التقرير الشهري'),
-            MonthlyActivityGraph(),
-          ],
-        );
-      case 2: // Achievements
-        return Column(
-          children: const [
-            SectionTitle(title: 'الإنجازات'),
-            // TODO: Add achievements widgets here
-            SizedBox(
-                height: 100, child: Center(child: Text("🏆 Coming soon!"))),
-          ],
-        );
-      case 3: // Settings
-        return Column(
-          children: [
-            const SectionTitle(title: 'الإعدادات'),
-            const ThemeModeToggle(),
-            const SizedBox(height: 20),
-            Center(
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-                onPressed: _logout,
-                child: const Text('تسجيل الخروج'),
-              ),
-            ),
-          ],
-        );
+      case 0:
+        return const ProfileAccountPage();
+      case 1:
+        return const ProfileStatsPage();
+      case 2:
+        return const ProfileAchievementsPage();
+      case 3:
+        return ProfileSettingsPage(onLogout: _logout);
       default:
         return const SizedBox.shrink();
     }
@@ -92,6 +61,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // App bar with title
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(70),
         child: AppBar(
@@ -99,6 +69,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           centerTitle: true,
           title: Text(
             'ومضة',
+            style: Theme.of(context).textTheme.headlineMedium,
           ),
           shape: Border(
             bottom: BorderSide(
@@ -108,9 +79,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
       ),
+      // Content area with selection bar and dynamic content
       body: Column(
         children: [
-          // Tabs selection bar with margin
+          // Call the pages selection bar
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 24),
             child: PagesSelectionBar(
@@ -120,10 +92,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               },
             ),
           ),
-          // Content area
+          // The content area that changes based on selected tab
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(24),
               child: _buildContent(),
             ),
           ),
