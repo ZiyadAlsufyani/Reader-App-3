@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:reader_app/providers/user_provider.dart';
 import 'package:reader_app/screens/login_screen.dart';
+import 'package:reader_app/widgets/profile/activity_graph.dart';
 import 'package:reader_app/widgets/profile/pages_selection_bar.dart';
+import 'package:reader_app/widgets/profile/theme_mode_toggle.dart';
+import 'package:reader_app/widgets/profile/profile_header.dart';
+import 'package:reader_app/widgets/profile/reading_progress_indicator.dart';
 import 'package:reader_app/widgets/profile/section_title.dart';
 import 'package:reader_app/Network/auth/auth_service.dart';
-import 'package:reader_app/widgets/profile/overview/profile_overview.dart';
-import 'package:reader_app/widgets/profile/stats/profile_stats.dart';
-import 'package:reader_app/widgets/profile/achievements/achievements_grid.dart';
-import 'package:reader_app/widgets/profile/settings/settings_list.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -41,19 +41,47 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildContent() {
     switch (selectedTabIndex) {
-      case 0: // Overview
-        return const ProfileOverview();
-      case 1: // Stats
-        return const ProfileStats();
-      case 2: // Achievements
-        return const AchievementsGrid();
-      case 3: // Settings
+      case 0: // Account
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          children: const [
+            SectionTitle(title: 'معلومات الحساب'),
+            ProfileHeader(),
+            SizedBox(height: 20),
+          ],
+        );
+      case 1: // Stats
+        return Column(
+          children: const [
+            SectionTitle(title: 'إحصائيات القراءة'),
+            ReadingProgressIndicator(),
+            SizedBox(height: 20),
+            SectionTitle(title: 'التقرير الشهري'),
+            MonthlyActivityGraph(),
+          ],
+        );
+      case 2: // Achievements
+        return Column(
+          children: const [
+            SectionTitle(title: 'الإنجازات'),
+            // TODO: Add achievements widgets here
+            SizedBox(
+                height: 100, child: Center(child: Text("🏆 Coming soon!"))),
+          ],
+        );
+      case 3: // Settings
+        return Column(
           children: [
             const SectionTitle(title: 'الإعدادات'),
-            const SizedBox(height: 12),
-            SettingsList(onLogout: _logout),
+            const ThemeModeToggle(),
+            const SizedBox(height: 20),
+            Center(
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+                onPressed: _logout,
+                child: const Text('تسجيل الخروج'),
+              ),
+            ),
           ],
         );
       default:
@@ -65,20 +93,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(48),
+        preferredSize: const Size.fromHeight(70),
         child: AppBar(
           elevation: 0,
           centerTitle: true,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: () {
-              if (Navigator.of(context).canPop()) {
-                Navigator.of(context).pop();
-              } else {
-                Navigator.of(context).pushReplacementNamed('/');
-              }
-            },
-          ),
           title: Text(
             'ومضة',
           ),
