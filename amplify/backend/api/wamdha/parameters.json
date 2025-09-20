@@ -1,0 +1,11 @@
+{
+  "AppSyncApiName": "wamdha",
+  "DynamoDBBillingMode": "PAY_PER_REQUEST",
+  "DynamoDBEnableServerSideEncryption": false,
+  "AuthCognitoUserPoolId": {
+    "Fn::GetAtt": [
+      "authwamdha7c758018",
+      "Outputs.UserPoolId"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "dev": {
+    "awscloudformation": {
+      "AuthRoleName": "amplify-wamdha-dev-f2def-authRole",
+      "UnauthRoleArn": "arn:aws:iam::180141513784:role/amplify-wamdha-dev-f2def-unauthRole",
+      "AuthRoleArn": "arn:aws:iam::180141513784:role/amplify-wamdha-dev-f2def-authRole",
+      "Region": "me-south-1",
+      "DeploymentBucketName": "amplify-wamdha-dev-f2def-deployment",
+      "UnauthRoleName": "amplify-wamdha-dev-f2def-unauthRole",
+      "StackName": "amplify-wamdha-dev-f2def",
+      "StackId": "arn:aws:cloudformation:me-south-1:180141513784:stack/amplify-wamdha-dev-f2def/43ce05d0-9590-11f0-abe1-0a7a34a79053",
+      "AmplifyAppId": "d3qncqtpuwmoc1"
+    },
+    "categories": {
+      "auth": {
+        "wamdha7c758018": {}
+      },
+      "api": {
+        "wamdha": {}
+      }
+    }
+  }
+}
