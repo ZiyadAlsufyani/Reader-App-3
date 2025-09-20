@@ -65,7 +65,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                 children: [
                   // show the cover header with image, title, author
                   BookCoverHeader(
-                    author: widget.read.AuthorName,
+                    author: widget.read.authorName,
                     title: widget.read.title,
                     imageUrl: widget.read.thumbnailUrl,
                   ),

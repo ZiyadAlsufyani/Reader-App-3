@@ -90,7 +90,7 @@ class _ContinueReadingCardState extends State<ContinueReadingCard> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        read!.AuthorName,
+                        read!.authorName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall,

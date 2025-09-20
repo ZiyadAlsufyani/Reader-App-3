@@ -33,7 +33,7 @@ class ReadRepository {
         title: r.title,
         description: r.description ?? '',
         thumbnailUrl: r.thumbnailUrl,
-        authorName: r.AuthorName,
+        authorName: r.authorName,
       );
 
       // only add/update if not present or changed
