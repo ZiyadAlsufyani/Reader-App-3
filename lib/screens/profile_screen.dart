@@ -3,13 +3,14 @@ import 'package:provider/provider.dart';
 import 'package:reader_app/providers/user_provider.dart';
 import 'package:reader_app/screens/login_screen.dart';
 import 'package:reader_app/widgets/profile/pages_selection_bar.dart';
+import 'package:reader_app/widgets/profile/section_title.dart';
 import 'package:reader_app/Network/auth/auth_service.dart';
 
-// import the new subpages
-import 'package:reader_app/widgets/profile/profile_account_page.dart';
-import 'package:reader_app/widgets/profile/profile_achiev_page.dart';
+// import the existing subpages
 import 'package:reader_app/widgets/profile/profile_settings_page.dart';
-import 'package:reader_app/widgets/profile/profile_stats_page.dart';
+import 'package:reader_app/widgets/profile/achievements/achievements_grid.dart';
+import 'package:reader_app/widgets/profile/overview/profile_overview.dart';
+import 'package:reader_app/widgets/profile/stats/profile_stats.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -45,14 +46,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
   // Method to build the content area based on selected tab
   Widget _buildContent() {
     switch (selectedTabIndex) {
-      case 0:
-        return const ProfileAccountPage();
-      case 1:
-        return const ProfileStatsPage();
-      case 2:
-        return const ProfileAchievementsPage();
-      case 3:
-        return ProfileSettingsPage(onLogout: _logout);
+      case 0: // Overview
+        return const ProfileOverview();
+      case 1: // Stats
+        return const ProfileStats();
+      case 2: // Achievements
+        return const AchievementsGrid();
+      case 3: // Settings
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SectionTitle(title: 'الإعدادات'),
+            const SizedBox(height: 12),
+            ProfileSettingsPage(onLogout: _logout),
+          ],
+        );
       default:
         return const SizedBox.shrink();
     }
@@ -63,19 +71,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       // App bar with title
       appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(70),
+        preferredSize: const Size.fromHeight(48),
         child: AppBar(
           elevation: 0,
           centerTitle: true,
-          title: Text(
-            'ومضة',
-            style: Theme.of(context).textTheme.headlineMedium,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () {
+              if (Navigator.of(context).canPop()) {
+                Navigator.of(context).pop();
+              } else {
+                Navigator.of(context).pushReplacementNamed('/');
+              }
+            },
           ),
-          shape: Border(
-            bottom: BorderSide(
-              color: Theme.of(context).dividerColor,
-              width: 0.5,
-            ),
+          title: const Text(
+            'ومضة',
           ),
         ),
       ),
