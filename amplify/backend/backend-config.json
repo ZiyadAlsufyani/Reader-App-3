@@ -1,4 +1,10 @@
 {
+  "analytics": {
+    "wamdhaAnalytics": {
+      "providerPlugin": "awscloudformation",
+      "service": "Pinpoint"
+    }
+  },
   "api": {
     "wamdha": {
       "dependsOn": [
