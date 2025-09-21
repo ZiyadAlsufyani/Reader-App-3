@@ -98,7 +98,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                   padding: EdgeInsets.zero,
                   children: [
                     BookCoverHeader(
-                      author: widget.read.AuthorName,
+                      author: widget.read.authorName,
                       title: widget.read.title,
                       imageUrl: widget.read.thumbnailUrl,
                       rating: 4.5,
