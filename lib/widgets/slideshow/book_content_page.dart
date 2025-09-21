@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:reader_app/models/Slide.dart';
-import 'package:reader_app/Network/API/S3_service.dart';
+import 'package:reader_app/Network/API/s3_service.dart';
 
 class BookContentPage extends StatefulWidget {
   final Slide? slide;
@@ -34,28 +34,29 @@ class _BookContentPageState extends State<BookContentPage> {
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: 20),
-
           // Replace your SizedBox/FittedBox combination with this:
           Container(
             constraints: const BoxConstraints(
-              maxHeight: 400, // Limit maximum height
+              // Limit maximum height
+              maxHeight: 400,
             ),
             width: double.infinity,
-            child: slideMedia != null
-                ? FutureBuilder<Widget>(
-                    future: slideMedia,
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.done &&
-                          snapshot.hasData) {
-                        return snapshot.data!;
-                      } else if (snapshot.hasError) {
-                        return const Text('Error loading media');
-                      } else {
-                        return const Center(child: CircularProgressIndicator());
-                      }
-                    },
-                  )
-                : const Text('لاتوجد صورة'),
+            child:
+                // Note: incase of unexpected behavior, consider uncommenting the below line
+                // slideMedia != null ?
+                FutureBuilder<Widget>(
+              future: slideMedia,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.done &&
+                    snapshot.hasData) {
+                  return snapshot.data!;
+                } else if (snapshot.hasError) {
+                  return const Text('Error loading media');
+                } else {
+                  return const Center(child: CircularProgressIndicator());
+                }
+              },
+            ),
           )
         ],
       ),

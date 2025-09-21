@@ -32,7 +32,7 @@ Future<void> signUpUser({
     }
   } on AuthException catch (e) {
     safePrint('Error signing up user: ${e.message}');
-    throw e;
+    rethrow;
   }
 }
 
@@ -61,7 +61,7 @@ Future<bool> confirmSignUp({
     return result.isSignUpComplete;
   } on AuthException catch (e) {
     safePrint('Error confirming sign up: ${e.message}');
-    throw e;
+    rethrow;
   }
 }
 
@@ -91,7 +91,7 @@ Future<SignInResult> signInUser({
     return result;
   } on AuthException catch (e) {
     safePrint('Error signing in: ${e.message}');
-    throw e;
+    rethrow;
   }
 }
 
@@ -218,7 +218,7 @@ Future<void> initializeUserRecord() async {
     );
   } catch (e) {
     safePrint('Error initializing user record: $e');
-    throw e;
+    rethrow;
   }
 }
 

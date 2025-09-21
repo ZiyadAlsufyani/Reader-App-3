@@ -62,7 +62,8 @@ class BookSection extends StatelessWidget {
                     final read = Read(
                       id: cachedRead.id,
                       title: cachedRead.title,
-                      authorName: cachedRead.authorName,
+                      description: cachedRead.description,
+                      AuthorName: cachedRead.authorName,
                       thumbnailUrl: cachedRead.thumbnailUrl,
                       // Add other fields as needed
                     );
