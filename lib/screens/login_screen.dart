@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../Network/auth/login_form.dart';
+import '../Network/auth/auth_service.dart';
+import '../screens/main_screen.dart';
+import '../providers/user_provider.dart';
 import 'package:reader_app/core/palette.dart';
 import 'package:reader_app/widgets/auth/google_button.dart';
 
@@ -147,12 +151,28 @@ class LoginScreen extends StatelessWidget {
                 child: GoogleButton(
                     height: 48,
                     borderRadius: 12,
-                    onTap: () {
-                      // TODO: Implement Google sign in
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                            content: Text('Google تسجيل الدخول قريباً')),
-                      );
+                    onTap: () async {
+                      try {
+                        await socialSignIn();
+                        if (context.mounted) {
+                          // Load user data after successful Google sign-in
+                          await Provider.of<UserProvider>(context, listen: false).loadUser();
+                          // Navigate to MainScreen
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(builder: (context) => const MainScreen()),
+                          );
+                        }
+                      } catch (e) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('خطأ في تسجيل الدخول: ${e.toString()}'),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                        }
+                      }
                     })),
             const SizedBox(width: 12),
             Expanded(

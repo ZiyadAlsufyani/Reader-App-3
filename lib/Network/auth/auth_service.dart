@@ -7,7 +7,6 @@ import 'package:reader_app/Network/API/api_service.dart';
 /// attributes may be different depending on your app's configuration.
 Future<void> signUpUser({
   required String email,
-  required String username,
   required String givenName,
   required String password,
 }) async {
@@ -15,7 +14,6 @@ Future<void> signUpUser({
     final userAttributes = {
       AuthUserAttributeKey.email: email,
       AuthUserAttributeKey.givenName: givenName,
-      AuthUserAttributeKey.preferredUsername: username,
     };
     final result = await Amplify.Auth.signUp(
       username: email,
@@ -104,6 +102,32 @@ Future<void> signOutCurrentUser() async {
   }
 }
 
+/// Signs in user with Google using Amplify Auth Social Sign-In
+Future<void> socialSignIn() async {
+  try {
+    final result = await Amplify.Auth.signInWithWebUI(
+      provider: AuthProvider.google,
+    );
+    safePrint('Sign in result: $result');
+    
+    // If sign-in is successful, initialize user record and identify user in Analytics
+    if (result.isSignedIn) {
+      try {
+        // Try to create user record - this will only succeed for first-time users
+        await initializeUserRecord();
+        // Identify user in Analytics after successful sign in
+        await _identifyUser();
+      } catch (e) {
+        // If the user record already exists, this will fail silently
+        safePrint('User record may already exist: $e');
+      }
+    }
+  } on AuthException catch (e) {
+    safePrint('Error signing in: ${e.message}');
+    rethrow;
+  }
+}
+
 void _handleCodeDelivery(AuthCodeDeliveryDetails codeDeliveryDetails) {
   safePrint(
     'A confirmation code has been sent to ${codeDeliveryDetails.destination}. '
@@ -155,14 +179,12 @@ Future<void> confirmResetPassword({
 
 Future<void> _createUserRecord(
   String userId,
-  String username,
   String email,
   String givenName,
 ) async {
   try {
     final user = User(
       id: userId,
-      username: username,
       email: email,
       givenName: givenName,
       dailyStreak: 0,
@@ -197,10 +219,7 @@ Future<void> initializeUserRecord() async {
 
     // 3. No existing record, so fetch attributes and create the record
     final attributes = await Amplify.Auth.fetchUserAttributes();
-    final username = attributes
-        .firstWhere((attr) =>
-            attr.userAttributeKey == AuthUserAttributeKey.preferredUsername)
-        .value;
+    
     final email = attributes
         .firstWhere(
             (attr) => attr.userAttributeKey == AuthUserAttributeKey.email)
@@ -212,7 +231,6 @@ Future<void> initializeUserRecord() async {
 
     await _createUserRecord(
       userId,
-      username,
       email,
       givenName,
     );
@@ -240,10 +258,6 @@ Future<void> _identifyUser() async {
         .firstWhere((element) =>
             element.userAttributeKey == AuthUserAttributeKey.givenName)
         .value;
-    final username = userAttributes
-        .firstWhere((element) =>
-            element.userAttributeKey == AuthUserAttributeKey.preferredUsername)
-        .value;
 
     // Create user profile
     final userProfile = UserProfile(
@@ -251,9 +265,7 @@ Future<void> _identifyUser() async {
         email: email,
         location: const UserProfileLocation(
           country: 'SA', // Saudi Arabia
-        ),
-        customProperties: CustomProperties()
-          ..addStringProperty('username', username));
+        ));
 
     // Record user identification
     await Amplify.Analytics.identifyUser(

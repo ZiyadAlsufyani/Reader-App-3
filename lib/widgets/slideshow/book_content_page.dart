@@ -17,7 +17,7 @@ class _BookContentPageState extends State<BookContentPage> {
   @override
   void initState() {
     super.initState();
-    slideMedia = S3Service.downloadMedia(widget.slide!.imageUrl);
+    slideMedia = S3Service.downloadMedia(widget.slide!.imageUrl ?? '');
   }
 
   @override

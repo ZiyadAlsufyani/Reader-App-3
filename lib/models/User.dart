@@ -28,7 +28,6 @@ import 'package:collection/collection.dart';
 class User extends amplify_core.Model {
   static const classType = const _UserModelType();
   final String id;
-  final String? _username;
   final String? _email;
   final String? _givenName;
   final int? _dailyStreak;
@@ -51,19 +50,6 @@ class User extends amplify_core.Model {
       return UserModelIdentifier(
         id: id
       );
-  }
-  
-  String get username {
-    try {
-      return _username!;
-    } catch(e) {
-      throw amplify_core.AmplifyCodeGenModelException(
-          amplify_core.AmplifyExceptionMessages.codeGenRequiredFieldForceCastExceptionMessage,
-          recoverySuggestion:
-            amplify_core.AmplifyExceptionMessages.codeGenRequiredFieldForceCastRecoverySuggestion,
-          underlyingException: e.toString()
-          );
-    }
   }
   
   String get email {
@@ -142,12 +128,11 @@ class User extends amplify_core.Model {
     return _updatedAt;
   }
   
-  const User._internal({required this.id, required username, required email, required givenName, required dailyStreak, required lastActive, reads, progress, achievements, badges, createdAt, updatedAt}): _username = username, _email = email, _givenName = givenName, _dailyStreak = dailyStreak, _lastActive = lastActive, _reads = reads, _progress = progress, _achievements = achievements, _badges = badges, _createdAt = createdAt, _updatedAt = updatedAt;
+  const User._internal({required this.id, required email, required givenName, required dailyStreak, required lastActive, reads, progress, achievements, badges, createdAt, updatedAt}): _email = email, _givenName = givenName, _dailyStreak = dailyStreak, _lastActive = lastActive, _reads = reads, _progress = progress, _achievements = achievements, _badges = badges, _createdAt = createdAt, _updatedAt = updatedAt;
   
-  factory User({String? id, required String username, required String email, required String givenName, required int dailyStreak, required amplify_core.TemporalDateTime lastActive, List<Read>? reads, List<UserBookProgress>? progress, List<Achievement>? achievements, List<Badge>? badges}) {
+  factory User({String? id, required String email, required String givenName, required int dailyStreak, required amplify_core.TemporalDateTime lastActive, List<Read>? reads, List<UserBookProgress>? progress, List<Achievement>? achievements, List<Badge>? badges}) {
     return User._internal(
       id: id == null ? amplify_core.UUID.getUUID() : id,
-      username: username,
       email: email,
       givenName: givenName,
       dailyStreak: dailyStreak,
@@ -167,7 +152,6 @@ class User extends amplify_core.Model {
     if (identical(other, this)) return true;
     return other is User &&
       id == other.id &&
-      _username == other._username &&
       _email == other._email &&
       _givenName == other._givenName &&
       _dailyStreak == other._dailyStreak &&
@@ -187,7 +171,6 @@ class User extends amplify_core.Model {
     
     buffer.write("User {");
     buffer.write("id=" + "$id" + ", ");
-    buffer.write("username=" + "$_username" + ", ");
     buffer.write("email=" + "$_email" + ", ");
     buffer.write("givenName=" + "$_givenName" + ", ");
     buffer.write("dailyStreak=" + (_dailyStreak != null ? _dailyStreak!.toString() : "null") + ", ");
@@ -199,10 +182,9 @@ class User extends amplify_core.Model {
     return buffer.toString();
   }
   
-  User copyWith({String? username, String? email, String? givenName, int? dailyStreak, amplify_core.TemporalDateTime? lastActive, List<Read>? reads, List<UserBookProgress>? progress, List<Achievement>? achievements, List<Badge>? badges}) {
+  User copyWith({String? email, String? givenName, int? dailyStreak, amplify_core.TemporalDateTime? lastActive, List<Read>? reads, List<UserBookProgress>? progress, List<Achievement>? achievements, List<Badge>? badges}) {
     return User._internal(
       id: id,
-      username: username ?? this.username,
       email: email ?? this.email,
       givenName: givenName ?? this.givenName,
       dailyStreak: dailyStreak ?? this.dailyStreak,
@@ -214,7 +196,6 @@ class User extends amplify_core.Model {
   }
   
   User copyWithModelFieldValues({
-    ModelFieldValue<String>? username,
     ModelFieldValue<String>? email,
     ModelFieldValue<String>? givenName,
     ModelFieldValue<int>? dailyStreak,
@@ -226,7 +207,6 @@ class User extends amplify_core.Model {
   }) {
     return User._internal(
       id: id,
-      username: username == null ? this.username : username.value,
       email: email == null ? this.email : email.value,
       givenName: givenName == null ? this.givenName : givenName.value,
       dailyStreak: dailyStreak == null ? this.dailyStreak : dailyStreak.value,
@@ -240,7 +220,6 @@ class User extends amplify_core.Model {
   
   User.fromJson(Map<String, dynamic> json)  
     : id = json['id'],
-      _username = json['username'],
       _email = json['email'],
       _givenName = json['givenName'],
       _dailyStreak = (json['dailyStreak'] as num?)?.toInt(),
@@ -301,12 +280,11 @@ class User extends amplify_core.Model {
       _updatedAt = json['updatedAt'] != null ? amplify_core.TemporalDateTime.fromString(json['updatedAt']) : null;
   
   Map<String, dynamic> toJson() => {
-    'id': id, 'username': _username, 'email': _email, 'givenName': _givenName, 'dailyStreak': _dailyStreak, 'lastActive': _lastActive?.format(), 'reads': _reads?.map((Read? e) => e?.toJson()).toList(), 'progress': _progress?.map((UserBookProgress? e) => e?.toJson()).toList(), 'achievements': _achievements?.map((Achievement? e) => e?.toJson()).toList(), 'badges': _badges?.map((Badge? e) => e?.toJson()).toList(), 'createdAt': _createdAt?.format(), 'updatedAt': _updatedAt?.format()
+    'id': id, 'email': _email, 'givenName': _givenName, 'dailyStreak': _dailyStreak, 'lastActive': _lastActive?.format(), 'reads': _reads?.map((Read? e) => e?.toJson()).toList(), 'progress': _progress?.map((UserBookProgress? e) => e?.toJson()).toList(), 'achievements': _achievements?.map((Achievement? e) => e?.toJson()).toList(), 'badges': _badges?.map((Badge? e) => e?.toJson()).toList(), 'createdAt': _createdAt?.format(), 'updatedAt': _updatedAt?.format()
   };
   
   Map<String, Object?> toMap() => {
     'id': id,
-    'username': _username,
     'email': _email,
     'givenName': _givenName,
     'dailyStreak': _dailyStreak,
@@ -321,7 +299,6 @@ class User extends amplify_core.Model {
 
   static final amplify_core.QueryModelIdentifier<UserModelIdentifier> MODEL_IDENTIFIER = amplify_core.QueryModelIdentifier<UserModelIdentifier>();
   static final ID = amplify_core.QueryField(fieldName: "id");
-  static final USERNAME = amplify_core.QueryField(fieldName: "username");
   static final EMAIL = amplify_core.QueryField(fieldName: "email");
   static final GIVENNAME = amplify_core.QueryField(fieldName: "givenName");
   static final DAILYSTREAK = amplify_core.QueryField(fieldName: "dailyStreak");
@@ -346,7 +323,7 @@ class User extends amplify_core.Model {
       amplify_core.AuthRule(
         authStrategy: amplify_core.AuthStrategy.OWNER,
         ownerField: "id",
-        identityClaim: "sub",
+        identityClaim: "cognito:username",
         provider: amplify_core.AuthRuleProvider.USERPOOLS,
         operations: const [
           amplify_core.ModelOperation.CREATE,
@@ -357,12 +334,6 @@ class User extends amplify_core.Model {
     ];
     
     modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.id());
-    
-    modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
-      key: User.USERNAME,
-      isRequired: true,
-      ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.string)
-    ));
     
     modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
       key: User.EMAIL,

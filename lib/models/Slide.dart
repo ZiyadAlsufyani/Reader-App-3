@@ -77,17 +77,8 @@ class Slide extends amplify_core.Model {
     }
   }
   
-  String get imageUrl {
-    try {
-      return _imageUrl!;
-    } catch(e) {
-      throw amplify_core.AmplifyCodeGenModelException(
-          amplify_core.AmplifyExceptionMessages.codeGenRequiredFieldForceCastExceptionMessage,
-          recoverySuggestion:
-            amplify_core.AmplifyExceptionMessages.codeGenRequiredFieldForceCastRecoverySuggestion,
-          underlyingException: e.toString()
-          );
-    }
+  String? get imageUrl {
+    return _imageUrl;
   }
   
   amplify_core.TemporalDateTime? get createdAt {
@@ -98,9 +89,9 @@ class Slide extends amplify_core.Model {
     return _updatedAt;
   }
   
-  const Slide._internal({required this.id, read, required slideNumber, required text, required imageUrl, createdAt, updatedAt}): _read = read, _slideNumber = slideNumber, _text = text, _imageUrl = imageUrl, _createdAt = createdAt, _updatedAt = updatedAt;
+  const Slide._internal({required this.id, read, required slideNumber, required text, imageUrl, createdAt, updatedAt}): _read = read, _slideNumber = slideNumber, _text = text, _imageUrl = imageUrl, _createdAt = createdAt, _updatedAt = updatedAt;
   
-  factory Slide({String? id, Read? read, required int slideNumber, required String text, required String imageUrl}) {
+  factory Slide({String? id, Read? read, required int slideNumber, required String text, String? imageUrl}) {
     return Slide._internal(
       id: id == null ? amplify_core.UUID.getUUID() : id,
       read: read,
@@ -157,7 +148,7 @@ class Slide extends amplify_core.Model {
     ModelFieldValue<Read?>? read,
     ModelFieldValue<int>? slideNumber,
     ModelFieldValue<String>? text,
-    ModelFieldValue<String>? imageUrl
+    ModelFieldValue<String?>? imageUrl
   }) {
     return Slide._internal(
       id: id,
@@ -216,7 +207,7 @@ class Slide extends amplify_core.Model {
       amplify_core.AuthRule(
         authStrategy: amplify_core.AuthStrategy.OWNER,
         ownerField: "owner",
-        identityClaim: "sub",
+        identityClaim: "cognito:username",
         provider: amplify_core.AuthRuleProvider.USERPOOLS,
         operations: const [
           amplify_core.ModelOperation.CREATE,
@@ -253,7 +244,7 @@ class Slide extends amplify_core.Model {
     
     modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
       key: Slide.IMAGEURL,
-      isRequired: true,
+      isRequired: false,
       ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.string)
     ));
     

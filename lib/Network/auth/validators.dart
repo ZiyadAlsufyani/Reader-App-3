@@ -5,16 +5,6 @@ String? validateName(String? value) {
   return null;
 }
 
-String? validateUsername(String? value) {
-  if (value == null || value.isEmpty) {
-    return 'الرجاء إدخال اسم المستخدم';
-  }
-  if (value.length < 3) {
-    return 'يجب أن يكون اسم المستخدم 3 أحرف على الأقل';
-  }
-  return null;
-}
-
 String? validateEmail(String? value) {
   if (value == null || value.isEmpty) {
     return 'الرجاء إدخال البريد الإلكتروني';

@@ -36,7 +36,7 @@ export 'UserBookProgress.dart';
 
 class ModelProvider implements amplify_core.ModelProviderInterface {
   @override
-  String version = "d9ed480fefde343162957e2a82c7fbab";
+  String version = "25855caa3c1ec7d9732fccfff6d02083";
   @override
   List<amplify_core.ModelSchema> modelSchemas = [Achievement.schema, Badge.schema, Read.schema, Slide.schema, User.schema, UserBookProgress.schema];
   @override
