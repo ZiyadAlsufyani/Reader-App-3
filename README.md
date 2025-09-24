@@ -1,24 +1,30 @@
-# Reader App (ARABIC)
+# Wamdha v2
 
-### This is the Reading App project. It is not only meant for reading, it has many features including:
+## Live Demo
+- **URL:** [your-live-app-url]
+- **Demo Video:** [youtube/vimeo-link]
 
-- Summarizing books to smaller chunks
-- Adding pictures/animations in read slides to enjoy reading and enhance UX 
-- Acheivements system to motivate with reading
-- Communities to share experience/thoughts (coming soon)
-- Library to download and upload books to be summarized (coming soon)
+## What I Built
+- Feature 1: [Brief description + tech used]
+- Feature 2: [Brief description + tech used]
 
----
+## Before/After Comparison
+| MVP Version | V2 Version |
+|-------------|------------|
+| [Screenshot] | [Screenshot] |
+| Problem: [description] | Solution: [description] |
 
-# How to run
-- fork the repository OR download it as .zip folder
-- import it to the chosen directory in your system
-- open the project on vscode/android studio
-- choose an emulator to run the app on
-  - (incase you don't have an emulator)
-  - you can choose google chrome, then right click, inspect to have better interaction with the app
+## Technical Stack
+- Frontend:
+  -  Flutter, Single Codebase for Multiple Platforms & Native-like Performance with Consistent UI
+- Backend:
+  -  AWS Amplify, Simplified Backend Provisioning and Management
+- Key Libraries:
+  -  shared_preferences: Storing Key-Value data in Local File
+  -  hive: Cache Management System
+  -  amplify_flutter: Allows Connection to AWS Amplify
+  -  provider: App State Management System
 
----
-# Explore the app
-you will be greeted with onboarding page to show what you are expecting from us. You can move on and signup which is mandatory. If you already have an account you can choose to login.
-From homepage you can explore the app by going to your profile or click on a book to read. Keep in mind the application is still under development, therefore, it present the core features to you.
+## Biggest Challenge
+Implementing Cache system was difficult. The applicaton code was not built to accept implementing cache system later.
+Therefore, building the system required refactoring several files. The cache system was sucessfully implemented after 3 weeks of work and research
