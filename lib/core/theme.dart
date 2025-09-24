@@ -46,7 +46,7 @@ final ThemeData lightTheme = ThemeData(
     elevation: 0,
   ),
   // bottomAppBarTheme is used to design bottom navigation bar
-  bottomAppBarTheme: BottomAppBarTheme(
+  bottomAppBarTheme: BottomAppBarThemeData(
     color: light.bookBackgroundColor,
     elevation: 0,
     padding: EdgeInsets.zero,
@@ -183,7 +183,7 @@ final ThemeData darkTheme = ThemeData(
     elevation: 0,
   ),
   // bottomAppBarTheme is used to design bottom navigation bar
-  bottomAppBarTheme: BottomAppBarTheme(
+  bottomAppBarTheme: BottomAppBarThemeData(
     color: dark.bookBackgroundColor,
     elevation: 0,
     padding: EdgeInsets.zero,
