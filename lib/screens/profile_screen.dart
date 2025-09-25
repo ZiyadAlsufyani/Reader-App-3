@@ -5,6 +5,7 @@ import 'package:reader_app/screens/login_screen.dart';
 import 'package:reader_app/widgets/profile/pages_selection_bar.dart';
 import 'package:reader_app/widgets/profile/section_title.dart';
 import 'package:reader_app/Network/auth/auth_service.dart';
+import 'package:reader_app/services/screen_analytics_mixin.dart';
 
 // import the existing subpages
 import 'package:reader_app/widgets/profile/profile_settings_page.dart';
@@ -19,9 +20,15 @@ class ProfileScreen extends StatefulWidget {
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
-class _ProfileScreenState extends State<ProfileScreen> {
+class _ProfileScreenState extends State<ProfileScreen> with ScreenAnalyticsMixin {
   // Track the selected tab index, default to 0 (Account)
   int selectedTabIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    setScreenName('profile');
+  }
 
   // Method to handle user logout
   Future<void> _logout() async {

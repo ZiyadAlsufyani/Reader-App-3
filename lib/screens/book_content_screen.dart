@@ -3,27 +3,33 @@ import 'package:provider/provider.dart';
 import 'package:reader_app/models/Slide.dart';
 import 'package:reader_app/providers/read_progress_provider.dart';
 import 'package:reader_app/widgets/slideshow/book_content_page.dart';
+import 'package:reader_app/services/screen_analytics_mixin.dart';
+import 'package:reader_app/services/book_analytics_mixin.dart';
 
 class BookContentScreen extends StatefulWidget {
   const BookContentScreen(
-      {super.key, required this.readSlides, required this.readTitle});
+      {super.key, required this.readSlides, required this.readTitle, required this.bookId});
 
   final List<Slide?> readSlides;
   final String readTitle;
+  final String bookId;
   @override
   State<BookContentScreen> createState() => _BookContentScreenState();
 }
 
-class _BookContentScreenState extends State<BookContentScreen> {
+class _BookContentScreenState extends State<BookContentScreen> with ScreenAnalyticsMixin, BookAnalyticsMixin {
   final PageController _pageController = PageController();
   // Future<List<Slide?>>? _futureSlides;
 
   @override
   void initState() {
     super.initState();
+    setScreenName('book_content');
+    
     Future.microtask(() async {
       final progressProvider =
           Provider.of<ReadProgressProvider>(context, listen: false);
+      progressProvider.setCurrentBook(widget.bookId, widget.readTitle);
       progressProvider.setTotalPages(widget.readSlides.length);
       await progressProvider.loadProgress();
       _pageController.jumpToPage(progressProvider.currentPage);
@@ -39,6 +45,17 @@ class _BookContentScreenState extends State<BookContentScreen> {
   void _onPageChanged(int index) {
     final provider = Provider.of<ReadProgressProvider>(context, listen: false);
     provider.updatePage(index);
+    
+    // Track book navigation
+    trackBookNavigation(widget.bookId, widget.readTitle, 'page_turn', 
+        pageNumber: index + 1, progress: ((index + 1) / widget.readSlides.length * 100).round());
+  }
+
+  @override
+  void dispose() {
+    // Track when user stops reading this book
+    endBookReading(widget.bookId, widget.readTitle);
+    super.dispose();
   }
 
   @override

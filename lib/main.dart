@@ -18,9 +18,15 @@ import 'package:amplify_storage_s3/amplify_storage_s3.dart';
 import 'package:amplify_analytics_pinpoint/amplify_analytics_pinpoint.dart';
 import 'models/ModelProvider.dart';
 import 'amplifyconfiguration.dart';
+import 'services/analytics_service.dart';
+import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  
+  // Initialize Firebase Analytics
+  await AnalyticsService().initialize();
+  
   // Initialize a Hive to cache Reads metadata in home page
   await Hive.initFlutter();
   await Hive.openBox('readsBox');

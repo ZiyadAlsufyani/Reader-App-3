@@ -2,6 +2,7 @@ import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
 import 'package:reader_app/models/User.dart';
 import 'package:reader_app/Network/API/api_service.dart';
+import 'package:reader_app/services/analytics_service.dart';
 
 /// Signs a user up with a username, password, and email. The required
 /// attributes may be different depending on your app's configuration.
@@ -27,6 +28,8 @@ Future<void> signUpUser({
     // Identify user in Analytics after successful sign up
     if (result.nextStep.signUpStep == AuthSignUpStep.done) {
       await _identifyUser();
+      // Track sign up with email/password method
+      await AnalyticsService().trackSignUp('email_password');
     }
   } on AuthException catch (e) {
     safePrint('Error signing up user: ${e.message}');
@@ -80,9 +83,13 @@ Future<SignInResult> signInUser({
         await initializeUserRecord();
         // Identify user in Analytics after successful sign in
         await _identifyUser();
+        // Track login with email/password method
+        await AnalyticsService().trackLogin('email_password');
       } catch (e) {
         // If the user record already exists, this will fail silently
         safePrint('User record may already exist: $e');
+        // Still track login even if user record already exists
+        await AnalyticsService().trackLogin('email_password');
       }
     }
 
@@ -117,9 +124,13 @@ Future<void> socialSignIn() async {
         await initializeUserRecord();
         // Identify user in Analytics after successful sign in
         await _identifyUser();
+        // Track login with Google method
+        await AnalyticsService().trackLogin('google');
       } catch (e) {
         // If the user record already exists, this will fail silently
         safePrint('User record may already exist: $e');
+        // Still track login even if user record already exists
+        await AnalyticsService().trackLogin('google');
       }
     }
   } on AuthException catch (e) {
@@ -234,6 +245,9 @@ Future<void> initializeUserRecord() async {
       email,
       givenName,
     );
+    
+    // Track sign up with Google since this is called during social sign-in for new users
+    await AnalyticsService().trackSignUp('google');
   } catch (e) {
     safePrint('Error initializing user record: $e');
     rethrow;
