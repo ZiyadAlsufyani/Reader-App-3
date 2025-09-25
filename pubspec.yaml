@@ -27,6 +27,8 @@ dependencies:
   path_provider: ^2.0.15
   flutter_cache_manager: ^3.4.1
   sign_in_button: ^4.0.1
+  firebase_core: ^4.1.1
+  firebase_analytics: ^12.0.2
 
 dev_dependencies:
   flutter_test:
