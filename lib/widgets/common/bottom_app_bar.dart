@@ -18,7 +18,7 @@ class CustomBottomAppBar extends StatelessWidget {
           border: Border(
             top: BorderSide(
               color: Theme.of(context).dividerColor,
-              width: 0.5,
+              width: 1,
             ),
           ),
         ),

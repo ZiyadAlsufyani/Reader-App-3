@@ -108,24 +108,24 @@ class _LibraryScreenState extends State<LibraryScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  SizedBox(
-                    height: 200,
-                    width: 200,
-                    child: Lottie.network(
-                      'https://assets5.lottiefiles.com/packages/lf20_touohxv0.json',
-                      fit: BoxFit.contain,
-                      repeat: true,
-                      errorBuilder: (ctx, e, trace) {
-                        safePrint('Lottie error: $e');
-                        return Text('Failed to load animation: $e');
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Lottie Animation Test',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  )
+                  // SizedBox(
+                  //   height: 200,
+                  //   width: 200,
+                  //   child: Lottie.network(
+                  //     'https://assets5.lottiefiles.com/packages/lf20_touohxv0.json',
+                  //     fit: BoxFit.contain,
+                  //     repeat: true,
+                  //     errorBuilder: (ctx, e, trace) {
+                  //       safePrint('Lottie error: $e');
+                  //       return Text('Failed to load animation: $e');
+                  //     },
+                  //   ),
+                  // ),
+                  // const SizedBox(height: 12),
+                  // Text(
+                  //   'Lottie Animation Test',
+                  //   style: Theme.of(context).textTheme.titleMedium,
+                  // )
                 ],
               ),
             ),

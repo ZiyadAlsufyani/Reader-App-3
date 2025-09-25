@@ -3,7 +3,6 @@ import 'package:reader_app/screens/login_screen.dart';
 import 'validators.dart';
 import 'package:reader_app/Network/auth/auth_service.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
-import 'package:reader_app/core/palette.dart';
 
 const Color primaryColor = Color(0xFF90323D); // New refined color
 
@@ -127,30 +126,6 @@ class _SignUpFormState extends State<SignUpForm> {
   InputDecoration _inputDecoration(String label) {
     return InputDecoration(
       labelText: label,
-      floatingLabelBehavior: FloatingLabelBehavior.auto,
-      filled: true,
-      fillColor: Colors.grey.shade50,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(color: Colors.grey.shade200),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: BookPalette.forest, width: 2),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: BookPalette.error, width: 1),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: BookPalette.error, width: 2),
-      ),
-      labelStyle: TextStyle(
-        color: Colors.grey.shade600,
-        fontSize: 15,
-      ),
     );
   }
 
@@ -163,37 +138,33 @@ class _SignUpFormState extends State<SignUpForm> {
           TextFormField(
             controller: _nameController,
             textAlign: TextAlign.right,
-            decoration: _inputDecoration('الاسم'),
+            decoration: _inputDecoration('الاسم '),
             validator: validateName,
-            style: const TextStyle(fontSize: 16),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           TextFormField(
             controller: _usernameController,
             textAlign: TextAlign.right,
             decoration: _inputDecoration('اسم المستخدم'),
             validator: validateUsername,
-            style: const TextStyle(fontSize: 16),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           TextFormField(
             controller: _emailController,
             textAlign: TextAlign.right,
             keyboardType: TextInputType.emailAddress,
             decoration: _inputDecoration('البريد الإلكتروني'),
             validator: validateEmail,
-            style: const TextStyle(fontSize: 16),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           TextFormField(
             controller: _passwordController,
             textAlign: TextAlign.right,
             obscureText: true,
             decoration: _inputDecoration('كلمة المرور'),
             validator: validatePassword,
-            style: const TextStyle(fontSize: 16),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           TextFormField(
             controller: _confirmPasswordController,
             textAlign: TextAlign.right,
@@ -201,105 +172,46 @@ class _SignUpFormState extends State<SignUpForm> {
             decoration: _inputDecoration('تأكيد كلمة المرور'),
             validator: (value) =>
                 validateConfirmPassword(value, _passwordController.text),
-            style: const TextStyle(fontSize: 16),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Checkbox(
                 value: _agreedToPolicy,
                 onChanged: (value) {
                   setState(() => _agreedToPolicy = value ?? false);
                 },
-                activeColor: BookPalette.forest,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(3),
-                ),
-                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    'أوافق على الشروط والأحكام وسياسة الخصوصية',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Colors.grey.shade700,
-                      height: 1.3,
-                    ),
-                  ),
+              const Expanded(
+                child: Text(
+                  'أوافق على الشروط والأحكام',
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 2,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 24),
           SizedBox(
             width: double.infinity,
-            height: 48,
             child: ElevatedButton(
               onPressed: _isLoading ? null : (_agreedToPolicy ? _submit : null),
-              style: ElevatedButton.styleFrom(
-                backgroundColor:
-                    _agreedToPolicy ? BookPalette.forest : Colors.grey.shade300,
-                foregroundColor:
-                    _agreedToPolicy ? Colors.white : Colors.grey.shade600,
-                elevation: _agreedToPolicy ? 6 : 0,
-                shadowColor: _agreedToPolicy
-                    ? BookPalette.forest.withOpacity(0.3)
-                    : Colors.transparent,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
               child: _isLoading
-                  ? const SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                        strokeWidth: 2,
-                      ),
-                    )
+                  ? const CircularProgressIndicator(color: Colors.white)
                   : Text(
                       'إنشاء حساب',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
-                        color: _agreedToPolicy
-                            ? Colors.white
-                            : Colors.grey.shade600,
-                      ),
                     ),
             ),
           ),
-          const SizedBox(height: 14),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                'هل لديك حساب بالفعل؟ ',
-                style: TextStyle(
-                  fontSize: 15,
-                  color: Colors.grey.shade600,
-                ),
-              ),
-              TextButton(
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const LoginScreen()),
-                ),
-                child: const Text(
-                  'سجل دخول',
-                  style: TextStyle(
-                    fontSize: 15,
-                    color: Color(0xFFff9a9e),
-                    fontWeight: FontWeight.w600,
+          const SizedBox(height: 24),
+          TextButton(
+              onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const LoginScreen()),
                   ),
-                ),
-              ),
-            ],
-          ),
+              child: Text('هل لديك حساب بالفعل؟',
+                  style: Theme.of(context).textTheme.bodyMedium)),
         ],
       ),
     );

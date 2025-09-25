@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:reader_app/widgets/profile/overview/profile_info_card.dart';
 import 'package:reader_app/widgets/profile/overview/goal_progress_card.dart';
 
-class ProfileOverview extends StatelessWidget {
-  const ProfileOverview({super.key});
+class ProfileOverviewPage extends StatelessWidget {
+  const ProfileOverviewPage({super.key});
 
   @override
   Widget build(BuildContext context) {
