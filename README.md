@@ -19,19 +19,14 @@
 ## Before/After Comparison
 | MVP Version | V2 Version |
 | Problem: Only basic book listing with no caching. Data was reloaded on every navigation. | Solution: Implemented Hive-based caching. Data loads instantly when navigating between pages. |
-<img width="426" height="862" alt="image" src="https://github.com/user-attachments/assets/02180e07-780d-4eaa-8bf9-d6f9de0aeeab" />
 
-<img width="307" height="660" alt="image" src="https://github.com/user-attachments/assets/3414c752-6766-43fd-81d9-8c4ac152a18f" />
+<img width="426" height="862" alt="image" src="https://github.com/user-attachments/assets/02180e07-780d-4eaa-8bf9-d6f9de0aeeab" /><img width="307" height="660" alt="image" src="https://github.com/user-attachments/assets/3414c752-6766-43fd-81d9-8c4ac152a18f" />
 
 | Problem: No user personalization or achievements. | Solution: Added stats tracking and achievement system synced with backend. |
-<img width="422" height="862" alt="image" src="https://github.com/user-attachments/assets/c75023b7-485e-4ae9-b7eb-718cfe113fe7" />
-
-<img width="423" height="861" alt="image" src="https://github.com/user-attachments/assets/67660646-172e-45ed-b612-cfc74b63996e" />
+<img width="422" height="862" alt="image" src="https://github.com/user-attachments/assets/c75023b7-485e-4ae9-b7eb-718cfe113fe7" /><img width="423" height="861" alt="image" src="https://github.com/user-attachments/assets/67660646-172e-45ed-b612-cfc74b63996e" />
 
 | Problem: Limited settings. | Solution: Added expandable settings page with theme toggle and preferences. |
-<img width="422" height="862" alt="image" src="https://github.com/user-attachments/assets/3850b944-1649-4b1b-9cf6-5b576b526231" />
-
-<img width="418" height="862" alt="image" src="https://github.com/user-attachments/assets/ce8ea286-2d68-4ff5-b05b-4614ab863691" />
+<img width="422" height="862" alt="image" src="https://github.com/user-attachments/assets/3850b944-1649-4b1b-9cf6-5b576b526231" /><img width="418" height="862" alt="image" src="https://github.com/user-attachments/assets/ce8ea286-2d68-4ff5-b05b-4614ab863691" />
 
 ## Technical Stack
 - Frontend:  
