@@ -136,6 +136,10 @@ class _MyAppState extends State<MyApp> {
       themeMode: context.watch<ThemeProvider>().themeMode,
       theme: lightTheme,
       darkTheme: darkTheme,
+      // Add Firebase Analytics Observer for automatic screen tracking
+      navigatorObservers: [
+        if (AnalyticsService().observer != null) AnalyticsService().observer!,
+      ],
       // Show loading indicator while checking auth status
       home: _isLoading
           ? const Center(child: CircularProgressIndicator())

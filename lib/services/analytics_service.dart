@@ -134,10 +134,15 @@ class AnalyticsService {
   // Authentication Method Tracking
   Future<void> trackSignUp(String method) async {
     try {
+      await _analytics?.logSignUp(
+        signUpMethod: method, // 'google' or 'email_password'
+      );
+      
+      // Also log custom event for additional tracking
       await _analytics?.logEvent(
-        name: 'sign_up',
+        name: 'user_signup_method',
         parameters: {
-          'method': method, // 'google' or 'email_password'
+          'signup_method': method,
           'timestamp': DateTime.now().millisecondsSinceEpoch,
         },
       );
@@ -148,10 +153,15 @@ class AnalyticsService {
 
   Future<void> trackLogin(String method) async {
     try {
+      await _analytics?.logLogin(
+        loginMethod: method, // 'google' or 'email_password'
+      );
+      
+      // Also log custom event for additional tracking
       await _analytics?.logEvent(
-        name: 'login',
+        name: 'user_login_method',
         parameters: {
-          'method': method, // 'google' or 'email_password'
+          'login_method': method,
           'timestamp': DateTime.now().millisecondsSinceEpoch,
         },
       );

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:lottie/lottie.dart'; // Add this import
-import 'package:reader_app/services/screen_analytics_mixin.dart';
+// import 'package:reader_app/services/screen_analytics_mixin.dart'; // No longer needed with FirebaseAnalyticsObserver
 
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({super.key});
@@ -10,7 +10,7 @@ class LibraryScreen extends StatefulWidget {
   State<LibraryScreen> createState() => _LibraryScreenState();
 }
 
-class _LibraryScreenState extends State<LibraryScreen> with ScreenAnalyticsMixin {
+class _LibraryScreenState extends State<LibraryScreen> {
   final TextEditingController _searchController = TextEditingController();
   bool _isLoading = true;
   List<Map<String, String>> filteredBooks = [];
@@ -18,7 +18,7 @@ class _LibraryScreenState extends State<LibraryScreen> with ScreenAnalyticsMixin
   @override
   void initState() {
     super.initState();
-    setScreenName('library');
+    // Screen tracking now handled automatically by FirebaseAnalyticsObserver
     _loadBooks();
   }
 

@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:reader_app/models/Slide.dart';
 import 'package:reader_app/providers/read_progress_provider.dart';
 import 'package:reader_app/widgets/slideshow/book_content_page.dart';
-import 'package:reader_app/services/screen_analytics_mixin.dart';
+// import 'package:reader_app/services/screen_analytics_mixin.dart'; // No longer needed with FirebaseAnalyticsObserver
 import 'package:reader_app/services/book_analytics_mixin.dart';
 
 class BookContentScreen extends StatefulWidget {
@@ -17,14 +17,14 @@ class BookContentScreen extends StatefulWidget {
   State<BookContentScreen> createState() => _BookContentScreenState();
 }
 
-class _BookContentScreenState extends State<BookContentScreen> with ScreenAnalyticsMixin, BookAnalyticsMixin {
+class _BookContentScreenState extends State<BookContentScreen> with BookAnalyticsMixin {
   final PageController _pageController = PageController();
   // Future<List<Slide?>>? _futureSlides;
 
   @override
   void initState() {
     super.initState();
-    setScreenName('book_content');
+    // Screen tracking now handled automatically by FirebaseAnalyticsObserver
     
     Future.microtask(() async {
       final progressProvider =

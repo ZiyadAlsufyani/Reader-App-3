@@ -4,7 +4,7 @@ import 'package:reader_app/models/Slide.dart';
 import 'package:reader_app/screens/book_content_screen.dart';
 import 'package:reader_app/Network/API/api_service.dart';
 import 'package:reader_app/widgets/slideshow/book_cover_header.dart';
-import 'package:reader_app/services/screen_analytics_mixin.dart';
+// import 'package:reader_app/services/screen_analytics_mixin.dart'; // No longer needed with FirebaseAnalyticsObserver
 import 'package:reader_app/services/book_analytics_mixin.dart';
 
 class BookDetailsScreen extends StatefulWidget {
@@ -16,7 +16,7 @@ class BookDetailsScreen extends StatefulWidget {
   State<BookDetailsScreen> createState() => _BookDetailsScreenState();
 }
 
-class _BookDetailsScreenState extends State<BookDetailsScreen> with ScreenAnalyticsMixin, BookAnalyticsMixin {
+class _BookDetailsScreenState extends State<BookDetailsScreen> with BookAnalyticsMixin {
   late List<Slide?> readSlides;
   bool _isLoading = false;
 
