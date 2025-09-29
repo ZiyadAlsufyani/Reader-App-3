@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:reader_app/widgets/profile/section_title.dart';
 import 'package:reader_app/widgets/profile/stats/stat_tile.dart';
 import 'package:reader_app/widgets/profile/stats/favorite_genres_card.dart';
-import 'package:reader_app/widgets/profile/analytics_dashboard.dart';
+// import 'package:reader_app/widgets/profile/analytics_dashboard.dart'; // Temporarily disabled
 
 class ProfileStats extends StatelessWidget {
   const ProfileStats({super.key});
@@ -51,12 +51,12 @@ class ProfileStats extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Firebase Analytics Dashboard
-        const AnalyticsDashboard(),
-        const SizedBox(height: 30),
+        // Firebase Analytics Dashboard - Temporarily disabled
+        // const AnalyticsDashboard(),
+        // const SizedBox(height: 30),
         
         // Original Stats
-        const SectionTitle(title: 'إحصائيات إضافية'),
+        const SectionTitle(title: 'إحصائيات القراءة'),
         const SizedBox(height: 12),
         GridView.builder(
           shrinkWrap: true,
