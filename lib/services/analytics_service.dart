@@ -42,6 +42,7 @@ class AnalyticsService {
   Future<void> setUserId(String userId) async {
     try {
       await _analytics?.setUserId(id: userId);
+      safePrint('Successfully set user ID in Firebase Analytics: $userId');
     } catch (e) {
       safePrint('Error setting user ID: $e');
     }
@@ -52,6 +53,27 @@ class AnalyticsService {
       await _analytics?.setUserProperty(name: name, value: value);
     } catch (e) {
       safePrint('Error setting user property: $e');
+    }
+  }
+
+  // Set user properties for Firebase Analytics
+  Future<void> identifyUser(String userId, {String? email, String? name}) async {
+    try {
+      await setUserId(userId);
+      
+      if (email != null) {
+        await setUserProperty('email', email);
+      }
+      
+      if (name != null) {
+        await setUserProperty('name', name);
+      }
+      
+      await setUserProperty('country', 'SA'); // Saudi Arabia
+      
+      safePrint('Successfully identified user in Firebase Analytics');
+    } catch (e) {
+      safePrint('Error identifying user in Firebase Analytics: $e');
     }
   }
 

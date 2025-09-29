@@ -20,9 +20,6 @@
       },
       "storage": {
         "wamdhaStorage": {}
-      },
-      "analytics": {
-        "wamdhaAnalytics": {}
       }
     }
   },

@@ -10,7 +10,7 @@ packages:
     source: hosted
     version: "1.3.62"
   amplify_analytics_pinpoint:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: amplify_analytics_pinpoint
       sha256: dcb64467a6548e711a4e2649ac942b288dfd4becd4ae80062b1ec7a72ca25230
