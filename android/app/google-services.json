@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "980702315239",
+    "project_id": "wamdha-3682e",
+    "storage_bucket": "wamdha-3682e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:980702315239:android:bbd8b52aed7f7ebcf39842",
+        "android_client_info": {
+          "package_name": "com.example.lab_forms"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDMUtGGv0nT43Ba2li-3bw1L40qZrZbyXk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:980702315239:android:98057ef13d52ea89f39842",
+        "android_client_info": {
+          "package_name": "com.meshal.wamdha"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDMUtGGv0nT43Ba2li-3bw1L40qZrZbyXk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

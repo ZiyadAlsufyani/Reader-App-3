@@ -4,6 +4,8 @@ import 'package:reader_app/models/Slide.dart';
 import 'package:reader_app/screens/book_content_screen.dart';
 import 'package:reader_app/Network/API/api_service.dart';
 import 'package:reader_app/widgets/slideshow/book_cover_header.dart';
+// import 'package:reader_app/services/screen_analytics_mixin.dart'; // No longer needed with FirebaseAnalyticsObserver
+import 'package:reader_app/services/book_analytics_mixin.dart';
 
 class BookDetailsScreen extends StatefulWidget {
   final Read read;
@@ -14,7 +16,7 @@ class BookDetailsScreen extends StatefulWidget {
   State<BookDetailsScreen> createState() => _BookDetailsScreenState();
 }
 
-class _BookDetailsScreenState extends State<BookDetailsScreen> {
+class _BookDetailsScreenState extends State<BookDetailsScreen> with BookAnalyticsMixin {
   late List<Slide?> readSlides;
   bool _isLoading = false;
 
@@ -31,12 +33,17 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
       setState(() {
         _isLoading = false;
       });
+      
+      // Track that user started reading this book
+      startBookReading(widget.read.id, widget.read.title);
+      
       Navigator.push(
         context,
         MaterialPageRoute(
           builder: (context) => BookContentScreen(
             readSlides: readSlides,
             readTitle: widget.read.title,
+            bookId: widget.read.id,
           ),
         ),
       );

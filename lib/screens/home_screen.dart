@@ -4,6 +4,7 @@ import 'package:reader_app/Network/cache/read_repository.dart';
 import 'package:reader_app/widgets/mainwidget/book_section.dart';
 import 'package:reader_app/widgets/mainwidget/continue_reading_card.dart';
 import 'package:reader_app/widgets/mainwidget/home_header.dart';
+// import 'package:reader_app/services/screen_analytics_mixin.dart'; // No longer needed with FirebaseAnalyticsObserver
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -22,6 +23,7 @@ class _MainScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    // Screen tracking now handled automatically by FirebaseAnalyticsObserver
     trendingFuture = repository.getReads(5);
     historyFuture = repository.getReads(5);
     selfDevFuture = repository.getReads(5);

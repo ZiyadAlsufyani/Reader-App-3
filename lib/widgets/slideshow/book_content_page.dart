@@ -11,26 +11,17 @@ class BookContentPage extends StatefulWidget {
   State<BookContentPage> createState() => _BookContentPageState();
 }
 
-class _BookContentPageState extends State<BookContentPage>
-    with AutomaticKeepAliveClientMixin<BookContentPage> {
+class _BookContentPageState extends State<BookContentPage> {
   late final Future<Widget> slideMedia;
-
-  @override
-  bool get wantKeepAlive => true; // keep this page alive when swiped away
 
   @override
   void initState() {
     super.initState();
-    final url = widget.slide?.imageUrl ?? '';
-    slideMedia = url.isEmpty
-        ? Future.value(const SizedBox())
-        : S3Service.downloadMedia(url); // your existing API that returns Widget
+    slideMedia = S3Service.downloadMedia(widget.slide!.imageUrl ?? '');
   }
 
   @override
   Widget build(BuildContext context) {
-    super.build(context); // required with keep-alive mixin
-
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -39,14 +30,21 @@ class _BookContentPageState extends State<BookContentPage>
         children: [
           const SizedBox(height: 10),
           Text(
-            widget.slide?.text ?? '',
+            widget.slide!.text,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: 20),
+          // Replace your SizedBox/FittedBox combination with this:
           Container(
-            constraints: const BoxConstraints(maxHeight: 400),
+            constraints: const BoxConstraints(
+              // Limit maximum height
+              maxHeight: 400,
+            ),
             width: double.infinity,
-            child: FutureBuilder<Widget>(
+            child:
+                // Note: incase of unexpected behavior, consider uncommenting the below line
+                // slideMedia != null ?
+                FutureBuilder<Widget>(
               future: slideMedia,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.done &&
@@ -59,7 +57,7 @@ class _BookContentPageState extends State<BookContentPage>
                 }
               },
             ),
-          ),
+          )
         ],
       ),
     );

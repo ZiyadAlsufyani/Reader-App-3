@@ -15,12 +15,17 @@ import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
 import 'package:amplify_api/amplify_api.dart';
 import 'package:amplify_storage_s3/amplify_storage_s3.dart';
-import 'package:amplify_analytics_pinpoint/amplify_analytics_pinpoint.dart';
 import 'models/ModelProvider.dart';
 import 'amplifyconfiguration.dart';
+import 'services/analytics_service.dart';
+import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  
+  // Initialize Firebase Analytics
+  await AnalyticsService().initialize();
+  
   // Initialize a Hive to cache Reads metadata in home page
   await Hive.initFlutter();
   await Hive.openBox('readsBox');
@@ -53,13 +58,11 @@ Future<void> _configureAmplify() async {
         options: APIPluginOptions(modelProvider: ModelProvider.instance),
       );
       final storage = AmplifyStorageS3();
-      final analyticsPlugin = AmplifyAnalyticsPinpoint();
       // Add plugins
       await Amplify.addPlugins([
         auth,
         api,
         storage,
-        analyticsPlugin,
       ]);
 
       // Configure Amplify
@@ -130,6 +133,10 @@ class _MyAppState extends State<MyApp> {
       themeMode: context.watch<ThemeProvider>().themeMode,
       theme: lightTheme,
       darkTheme: darkTheme,
+      // Add Firebase Analytics Observer for automatic screen tracking
+      navigatorObservers: [
+        if (AnalyticsService().observer != null) AnalyticsService().observer!,
+      ],
       // Show loading indicator while checking auth status
       home: _isLoading
           ? const Center(child: CircularProgressIndicator())
