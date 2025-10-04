@@ -43,7 +43,7 @@ class ReadProgressProvider extends ChangeNotifier {
       final currentUser = await cognitoPlugin.getCurrentUser();
       final userId = currentUser.userId;
 
-      // Get progress for this specific user and book combination
+      // Use the efficient direct query method
       final bookProgress = await ApiService.getProgressByUserAndBook(userId, _currentBookId!);
 
       if (bookProgress != null) {
@@ -54,6 +54,7 @@ class ReadProgressProvider extends ChangeNotifier {
         _currentPage = 0;
       }
     } catch (e) {
+      safePrint('Error loading progress: $e');
       // If loading fails, start from the beginning
       _currentPage = 0;
     }
@@ -84,6 +85,7 @@ class ReadProgressProvider extends ChangeNotifier {
       
       // Create UserBookProgress object with cached user
       final progress = UserBookProgress(
+        userId: _cachedUser!.id,
         user: _cachedUser,
         bookId: _currentBookId!,
         lastSlideNumber: _currentPage,
@@ -91,7 +93,10 @@ class ReadProgressProvider extends ChangeNotifier {
       );
 
       // Save progress using ApiService
-      await ApiService.saveProgress(progress);
+      final result = await ApiService.saveProgress(progress);
+      if (result == null) {
+        safePrint('Failed to save progress for book $_currentBookId');
+      }
     } catch (e) {
       // Clear cache on error and don't rethrow
       _cachedUser = null;

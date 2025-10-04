@@ -26,9 +26,9 @@ import 'package:amplify_core/amplify_core.dart' as amplify_core;
 /** This is an auto generated class representing the UserBookProgress type in your schema. */
 class UserBookProgress extends amplify_core.Model {
   static const classType = const _UserBookProgressModelType();
-  final String id;
-  final User? _user;
+  final String? _userId;
   final String? _bookId;
+  final User? _user;
   final int? _lastSlideNumber;
   final amplify_core.TemporalDateTime? _updatedAt;
   final amplify_core.TemporalDateTime? _createdAt;
@@ -38,16 +38,35 @@ class UserBookProgress extends amplify_core.Model {
   
   @Deprecated('[getId] is being deprecated in favor of custom primary key feature. Use getter [modelIdentifier] to get model identifier.')
   @override
-  String getId() => id;
+  String getId() => modelIdentifier.serializeAsString();
   
   UserBookProgressModelIdentifier get modelIdentifier {
+    try {
       return UserBookProgressModelIdentifier(
-        id: id
+        userId: _userId!,
+        bookId: _bookId!
       );
+    } catch(e) {
+      throw amplify_core.AmplifyCodeGenModelException(
+          amplify_core.AmplifyExceptionMessages.codeGenRequiredFieldForceCastExceptionMessage,
+          recoverySuggestion:
+            amplify_core.AmplifyExceptionMessages.codeGenRequiredFieldForceCastRecoverySuggestion,
+          underlyingException: e.toString()
+          );
+    }
   }
   
-  User? get user {
-    return _user;
+  String get userId {
+    try {
+      return _userId!;
+    } catch(e) {
+      throw amplify_core.AmplifyCodeGenModelException(
+          amplify_core.AmplifyExceptionMessages.codeGenRequiredFieldForceCastExceptionMessage,
+          recoverySuggestion:
+            amplify_core.AmplifyExceptionMessages.codeGenRequiredFieldForceCastRecoverySuggestion,
+          underlyingException: e.toString()
+          );
+    }
   }
   
   String get bookId {
@@ -61,6 +80,10 @@ class UserBookProgress extends amplify_core.Model {
           underlyingException: e.toString()
           );
     }
+  }
+  
+  User? get user {
+    return _user;
   }
   
   int get lastSlideNumber {
@@ -93,13 +116,13 @@ class UserBookProgress extends amplify_core.Model {
     return _createdAt;
   }
   
-  const UserBookProgress._internal({required this.id, user, required bookId, required lastSlideNumber, required updatedAt, createdAt}): _user = user, _bookId = bookId, _lastSlideNumber = lastSlideNumber, _updatedAt = updatedAt, _createdAt = createdAt;
+  const UserBookProgress._internal({required userId, required bookId, user, required lastSlideNumber, required updatedAt, createdAt}): _userId = userId, _bookId = bookId, _user = user, _lastSlideNumber = lastSlideNumber, _updatedAt = updatedAt, _createdAt = createdAt;
   
-  factory UserBookProgress({String? id, User? user, required String bookId, required int lastSlideNumber, required amplify_core.TemporalDateTime updatedAt}) {
+  factory UserBookProgress({required String userId, required String bookId, User? user, required int lastSlideNumber, required amplify_core.TemporalDateTime updatedAt}) {
     return UserBookProgress._internal(
-      id: id == null ? amplify_core.UUID.getUUID() : id,
-      user: user,
+      userId: userId,
       bookId: bookId,
+      user: user,
       lastSlideNumber: lastSlideNumber,
       updatedAt: updatedAt);
   }
@@ -112,9 +135,9 @@ class UserBookProgress extends amplify_core.Model {
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
     return other is UserBookProgress &&
-      id == other.id &&
-      _user == other._user &&
+      _userId == other._userId &&
       _bookId == other._bookId &&
+      _user == other._user &&
       _lastSlideNumber == other._lastSlideNumber &&
       _updatedAt == other._updatedAt;
   }
@@ -127,9 +150,9 @@ class UserBookProgress extends amplify_core.Model {
     var buffer = new StringBuffer();
     
     buffer.write("UserBookProgress {");
-    buffer.write("id=" + "$id" + ", ");
-    buffer.write("user=" + (_user != null ? _user!.toString() : "null") + ", ");
+    buffer.write("userId=" + "$_userId" + ", ");
     buffer.write("bookId=" + "$_bookId" + ", ");
+    buffer.write("user=" + (_user != null ? _user!.toString() : "null") + ", ");
     buffer.write("lastSlideNumber=" + (_lastSlideNumber != null ? _lastSlideNumber!.toString() : "null") + ", ");
     buffer.write("updatedAt=" + (_updatedAt != null ? _updatedAt!.format() : "null") + ", ");
     buffer.write("createdAt=" + (_createdAt != null ? _createdAt!.format() : "null"));
@@ -138,61 +161,60 @@ class UserBookProgress extends amplify_core.Model {
     return buffer.toString();
   }
   
-  UserBookProgress copyWith({User? user, String? bookId, int? lastSlideNumber, amplify_core.TemporalDateTime? updatedAt}) {
+  UserBookProgress copyWith({User? user, int? lastSlideNumber, amplify_core.TemporalDateTime? updatedAt}) {
     return UserBookProgress._internal(
-      id: id,
+      userId: userId,
+      bookId: bookId,
       user: user ?? this.user,
-      bookId: bookId ?? this.bookId,
       lastSlideNumber: lastSlideNumber ?? this.lastSlideNumber,
       updatedAt: updatedAt ?? this.updatedAt);
   }
   
   UserBookProgress copyWithModelFieldValues({
     ModelFieldValue<User?>? user,
-    ModelFieldValue<String>? bookId,
     ModelFieldValue<int>? lastSlideNumber,
     ModelFieldValue<amplify_core.TemporalDateTime>? updatedAt
   }) {
     return UserBookProgress._internal(
-      id: id,
+      userId: userId,
+      bookId: bookId,
       user: user == null ? this.user : user.value,
-      bookId: bookId == null ? this.bookId : bookId.value,
       lastSlideNumber: lastSlideNumber == null ? this.lastSlideNumber : lastSlideNumber.value,
       updatedAt: updatedAt == null ? this.updatedAt : updatedAt.value
     );
   }
   
   UserBookProgress.fromJson(Map<String, dynamic> json)  
-    : id = json['id'],
+    : _userId = json['userId'],
+      _bookId = json['bookId'],
       _user = json['user'] != null
         ? json['user']['serializedData'] != null
           ? User.fromJson(new Map<String, dynamic>.from(json['user']['serializedData']))
           : User.fromJson(new Map<String, dynamic>.from(json['user']))
         : null,
-      _bookId = json['bookId'],
       _lastSlideNumber = (json['lastSlideNumber'] as num?)?.toInt(),
       _updatedAt = json['updatedAt'] != null ? amplify_core.TemporalDateTime.fromString(json['updatedAt']) : null,
       _createdAt = json['createdAt'] != null ? amplify_core.TemporalDateTime.fromString(json['createdAt']) : null;
   
   Map<String, dynamic> toJson() => {
-    'id': id, 'user': _user?.toJson(), 'bookId': _bookId, 'lastSlideNumber': _lastSlideNumber, 'updatedAt': _updatedAt?.format(), 'createdAt': _createdAt?.format()
+    'userId': _userId, 'bookId': _bookId, 'user': _user?.toJson(), 'lastSlideNumber': _lastSlideNumber, 'updatedAt': _updatedAt?.format(), 'createdAt': _createdAt?.format()
   };
   
   Map<String, Object?> toMap() => {
-    'id': id,
-    'user': _user,
+    'userId': _userId,
     'bookId': _bookId,
+    'user': _user,
     'lastSlideNumber': _lastSlideNumber,
     'updatedAt': _updatedAt,
     'createdAt': _createdAt
   };
 
   static final amplify_core.QueryModelIdentifier<UserBookProgressModelIdentifier> MODEL_IDENTIFIER = amplify_core.QueryModelIdentifier<UserBookProgressModelIdentifier>();
-  static final ID = amplify_core.QueryField(fieldName: "id");
+  static final USERID = amplify_core.QueryField(fieldName: "userId");
+  static final BOOKID = amplify_core.QueryField(fieldName: "bookId");
   static final USER = amplify_core.QueryField(
     fieldName: "user",
     fieldType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.model, ofModelName: 'User'));
-  static final BOOKID = amplify_core.QueryField(fieldName: "bookId");
   static final LASTSLIDENUMBER = amplify_core.QueryField(fieldName: "lastSlideNumber");
   static final UPDATEDAT = amplify_core.QueryField(fieldName: "updatedAt");
   static var schema = amplify_core.Model.defineSchema(define: (amplify_core.ModelSchemaDefinition modelSchemaDefinition) {
@@ -214,22 +236,27 @@ class UserBookProgress extends amplify_core.Model {
     ];
     
     modelSchemaDefinition.indexes = [
+      amplify_core.ModelIndex(fields: const ["userId", "bookId"], name: null),
       amplify_core.ModelIndex(fields: const ["userId"], name: "byUser")
     ];
     
-    modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.id());
-    
-    modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.belongsTo(
-      key: UserBookProgress.USER,
-      isRequired: false,
-      targetNames: ['userId'],
-      ofModelName: 'User'
+    modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
+      key: UserBookProgress.USERID,
+      isRequired: true,
+      ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.string)
     ));
     
     modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
       key: UserBookProgress.BOOKID,
       isRequired: true,
       ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.string)
+    ));
+    
+    modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.belongsTo(
+      key: UserBookProgress.USER,
+      isRequired: false,
+      targetNames: ['userId'],
+      ofModelName: 'User'
     ));
     
     modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
@@ -272,15 +299,21 @@ class _UserBookProgressModelType extends amplify_core.ModelType<UserBookProgress
  * of [UserBookProgress] in your schema.
  */
 class UserBookProgressModelIdentifier implements amplify_core.ModelIdentifier<UserBookProgress> {
-  final String id;
+  final String userId;
+  final String bookId;
 
-  /** Create an instance of UserBookProgressModelIdentifier using [id] the primary key. */
+  /**
+   * Create an instance of UserBookProgressModelIdentifier using [userId] the primary key.
+   * And [bookId] the sort key.
+   */
   const UserBookProgressModelIdentifier({
-    required this.id});
+    required this.userId,
+    required this.bookId});
   
   @override
   Map<String, dynamic> serializeAsMap() => (<String, dynamic>{
-    'id': id
+    'userId': userId,
+    'bookId': bookId
   });
   
   @override
@@ -293,7 +326,7 @@ class UserBookProgressModelIdentifier implements amplify_core.ModelIdentifier<Us
   String serializeAsString() => serializeAsMap().values.join('#');
   
   @override
-  String toString() => 'UserBookProgressModelIdentifier(id: $id)';
+  String toString() => 'UserBookProgressModelIdentifier(userId: $userId, bookId: $bookId)';
   
   @override
   bool operator ==(Object other) {
@@ -302,10 +335,12 @@ class UserBookProgressModelIdentifier implements amplify_core.ModelIdentifier<Us
     }
     
     return other is UserBookProgressModelIdentifier &&
-      id == other.id;
+      userId == other.userId &&
+      bookId == other.bookId;
   }
   
   @override
   int get hashCode =>
-    id.hashCode;
+    userId.hashCode ^
+    bookId.hashCode;
 }
