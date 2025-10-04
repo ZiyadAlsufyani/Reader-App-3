@@ -6,6 +6,8 @@ import 'package:reader_app/Network/API/api_service.dart';
 import 'package:reader_app/widgets/slideshow/book_cover_header.dart';
 // import 'package:reader_app/services/screen_analytics_mixin.dart'; // No longer needed with FirebaseAnalyticsObserver
 import 'package:reader_app/services/book_analytics_mixin.dart';
+import 'package:amplify_flutter/amplify_flutter.dart';
+import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
 
 class BookDetailsScreen extends StatefulWidget {
   final Read read;
@@ -17,8 +19,48 @@ class BookDetailsScreen extends StatefulWidget {
 }
 
 class _BookDetailsScreenState extends State<BookDetailsScreen> with BookAnalyticsMixin {
-  late List<Slide?> readSlides;
+  List<Slide?> readSlides = [];
   bool _isLoading = false;
+  bool _isCheckingProgress = false;
+  int? _lastReadPage;
+  int? _totalPages;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkUserProgress();
+  }
+
+  void _checkUserProgress() async {
+    setState(() {
+      _isCheckingProgress = true;
+    });
+
+    try {
+      // Get slides to know total pages
+      final slides = await ApiService.listSlidesByRead(widget.read.id);
+      readSlides = slides.whereType<Slide>().toList();
+      final slideCount = readSlides.length;
+      
+      // Get user's progress for this book
+      final cognitoPlugin = Amplify.Auth.getPlugin(AmplifyAuthCognito.pluginKey);
+      final currentUser = await cognitoPlugin.getCurrentUser();
+      final userId = currentUser.userId;
+      
+      final progress = await ApiService.getProgressByUserAndBook(userId, widget.read.id);
+      
+      setState(() {
+        _totalPages = slideCount;
+        _lastReadPage = progress?.lastSlideNumber;
+        _isCheckingProgress = false;
+      });
+    } catch (e) {
+      setState(() {
+        _isCheckingProgress = false;
+      });
+      safePrint('Error checking progress: $e');
+    }
+  }
 
   void _getSlides() async {
     setState(() {
@@ -26,9 +68,12 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> with BookAnalytic
     });
 
     try {
-      readSlides = (await ApiService.listSlidesByRead(widget.read.id))
-          .whereType<Slide>()
-          .toList();
+      // Use cached slides if we already fetched them during progress check
+      if (readSlides.isEmpty) {
+        readSlides = (await ApiService.listSlidesByRead(widget.read.id))
+            .whereType<Slide>()
+            .toList();
+      }
 
       setState(() {
         _isLoading = false;
@@ -178,33 +223,90 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> with BookAnalytic
               // Read button
               Padding(
                 padding: const EdgeInsets.all(16),
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size(double.infinity, 50),
-                    backgroundColor: accentColor,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
-                  ),
-                  onPressed: _isLoading ? null : _getSlides,
-                  child: _isLoading
-                      ? const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                child: Column(
+                  children: [
+                    // Progress indicator if user has read this book before
+                    if (_lastReadPage != null && _totalPages != null && _totalPages! > 0)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Column(
                           children: [
-                            SizedBox(
-                              width: 24,
-                              height: 24,
-                              child: CircularProgressIndicator(
-                                  color: Colors.white, strokeWidth: 2),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'التقدم: ${((_lastReadPage! + 1) / _totalPages! * 100).round()}%',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: secondaryTextColor,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                                Text(
+                                  'صفحة ${_lastReadPage! + 1} من $_totalPages',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: secondaryTextColor,
+                                  ),
+                                ),
+                              ],
                             ),
-                            SizedBox(width: 12),
-                            Text('جاري تجهيز الكتاب...',
-                                style: TextStyle(color: Colors.white)),
+                            const SizedBox(height: 6),
+                            LinearProgressIndicator(
+                              value: (_lastReadPage! + 1) / _totalPages!,
+                              backgroundColor: Colors.grey[300],
+                              valueColor: AlwaysStoppedAnimation<Color>(accentColor),
+                              minHeight: 4,
+                            ),
                           ],
-                        )
-                      : const Text('ابدأ القراءة',
-                          style: TextStyle(
-                              fontSize: 18, fontWeight: FontWeight.bold)),
+                        ),
+                      ),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        minimumSize: const Size(double.infinity, 50),
+                        backgroundColor: accentColor,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
+                      ),
+                      onPressed: (_isLoading || _isCheckingProgress) ? null : _getSlides,
+                      child: _isLoading
+                          ? const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                SizedBox(
+                                  width: 24,
+                                  height: 24,
+                                  child: CircularProgressIndicator(
+                                      color: Colors.white, strokeWidth: 2),
+                                ),
+                                SizedBox(width: 12),
+                                Text('جاري تجهيز الكتاب...',
+                                    style: TextStyle(color: Colors.white)),
+                              ],
+                            )
+                          : _isCheckingProgress
+                              ? const Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                          color: Colors.white, strokeWidth: 2),
+                                    ),
+                                    SizedBox(width: 8),
+                                    Text('جاري فحص التقدم...',
+                                        style: TextStyle(color: Colors.white, fontSize: 16)),
+                                  ],
+                                )
+                              : Text(
+                                  _lastReadPage != null ? 'متابعة القراءة' : 'ابدأ القراءة',
+                                  style: const TextStyle(
+                                      fontSize: 18, fontWeight: FontWeight.bold),
+                                ),
+                    ),
+                  ],
                 ),
               ),
             ],

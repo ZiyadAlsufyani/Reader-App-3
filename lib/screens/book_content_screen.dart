@@ -194,6 +194,10 @@ class _BookContentScreenState extends State<BookContentScreen>
 
   @override
   void dispose() {
+    // Save user's reading progress before disposing
+    final progressProvider = Provider.of<ReadProgressProvider>(context, listen: false);
+    progressProvider.saveProgress();
+    
     // Track when user stops reading this book
     endBookReading(widget.bookId, widget.readTitle);
     super.dispose();
