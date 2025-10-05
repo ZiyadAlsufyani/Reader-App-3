@@ -276,6 +276,7 @@ class ApiService {
         // If the record exists, create an updated version...
         final updatedProgress = existingProgress.copyWith(
           lastSlideNumber: progress.lastSlideNumber,
+          updatedAt: TemporalDateTime.now(), // ADD THIS LINE
         );
         // ...and send an UPDATE mutation.
         final request = ModelMutations.update(updatedProgress);
@@ -288,7 +289,11 @@ class ApiService {
         return response.data;
       } else {
         // If the record does NOT exist, send a CREATE mutation.
-        final request = ModelMutations.create(progress);
+        // Make sure to include updatedAt when creating new progress
+        final newProgressWithTimestamp = progress.copyWith(
+          updatedAt: TemporalDateTime.now(),
+        );
+        final request = ModelMutations.create(newProgressWithTimestamp);
         final response = await Amplify.API.mutate(request: request).response;
 
         if (response.hasErrors) {
@@ -315,6 +320,7 @@ class ApiService {
         final updatedProgress = existingProgress.copyWith(
           lastSlideNumber: lastSlideNumber,
           isFinished: true,
+          updatedAt: TemporalDateTime.now(), // ADD THIS LINE
         );
         final request = ModelMutations.update(updatedProgress);
         final response = await Amplify.API.mutate(request: request).response;
@@ -361,6 +367,7 @@ class ApiService {
         final updatedProgress = existingProgress.copyWith(
           isSaved: isSaved,
           lastSlideNumber: lastSlideNumber ?? existingProgress.lastSlideNumber,
+          updatedAt: TemporalDateTime.now(), // ADD THIS LINE
         );
         final request = ModelMutations.update(updatedProgress);
         final response = await Amplify.API.mutate(request: request).response;
@@ -435,13 +442,13 @@ class ApiService {
           limit: 1
         ) {
           items {
-            id
             userId
             bookId
             lastSlideNumber
             updatedAt
             isSaved
             isFinished
+            createdAt
           }
         }
       }
