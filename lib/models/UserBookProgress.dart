@@ -30,6 +30,8 @@ class UserBookProgress extends amplify_core.Model {
   final String? _bookId;
   final User? _user;
   final int? _lastSlideNumber;
+  final bool? _isSaved;
+  final bool? _isFinished;
   final amplify_core.TemporalDateTime? _updatedAt;
   final amplify_core.TemporalDateTime? _createdAt;
 
@@ -99,6 +101,14 @@ class UserBookProgress extends amplify_core.Model {
     }
   }
   
+  bool? get isSaved {
+    return _isSaved;
+  }
+  
+  bool? get isFinished {
+    return _isFinished;
+  }
+  
   amplify_core.TemporalDateTime get updatedAt {
     try {
       return _updatedAt!;
@@ -116,14 +126,16 @@ class UserBookProgress extends amplify_core.Model {
     return _createdAt;
   }
   
-  const UserBookProgress._internal({required userId, required bookId, user, required lastSlideNumber, required updatedAt, createdAt}): _userId = userId, _bookId = bookId, _user = user, _lastSlideNumber = lastSlideNumber, _updatedAt = updatedAt, _createdAt = createdAt;
+  const UserBookProgress._internal({required userId, required bookId, user, required lastSlideNumber, isSaved, isFinished, required updatedAt, createdAt}): _userId = userId, _bookId = bookId, _user = user, _lastSlideNumber = lastSlideNumber, _isSaved = isSaved, _isFinished = isFinished, _updatedAt = updatedAt, _createdAt = createdAt;
   
-  factory UserBookProgress({required String userId, required String bookId, User? user, required int lastSlideNumber, required amplify_core.TemporalDateTime updatedAt}) {
+  factory UserBookProgress({required String userId, required String bookId, User? user, required int lastSlideNumber, bool? isSaved, bool? isFinished, required amplify_core.TemporalDateTime updatedAt}) {
     return UserBookProgress._internal(
       userId: userId,
       bookId: bookId,
       user: user,
       lastSlideNumber: lastSlideNumber,
+      isSaved: isSaved,
+      isFinished: isFinished,
       updatedAt: updatedAt);
   }
   
@@ -139,6 +151,8 @@ class UserBookProgress extends amplify_core.Model {
       _bookId == other._bookId &&
       _user == other._user &&
       _lastSlideNumber == other._lastSlideNumber &&
+      _isSaved == other._isSaved &&
+      _isFinished == other._isFinished &&
       _updatedAt == other._updatedAt;
   }
   
@@ -154,6 +168,8 @@ class UserBookProgress extends amplify_core.Model {
     buffer.write("bookId=" + "$_bookId" + ", ");
     buffer.write("user=" + (_user != null ? _user!.toString() : "null") + ", ");
     buffer.write("lastSlideNumber=" + (_lastSlideNumber != null ? _lastSlideNumber!.toString() : "null") + ", ");
+    buffer.write("isSaved=" + (_isSaved != null ? _isSaved!.toString() : "null") + ", ");
+    buffer.write("isFinished=" + (_isFinished != null ? _isFinished!.toString() : "null") + ", ");
     buffer.write("updatedAt=" + (_updatedAt != null ? _updatedAt!.format() : "null") + ", ");
     buffer.write("createdAt=" + (_createdAt != null ? _createdAt!.format() : "null"));
     buffer.write("}");
@@ -161,18 +177,22 @@ class UserBookProgress extends amplify_core.Model {
     return buffer.toString();
   }
   
-  UserBookProgress copyWith({User? user, int? lastSlideNumber, amplify_core.TemporalDateTime? updatedAt}) {
+  UserBookProgress copyWith({User? user, int? lastSlideNumber, bool? isSaved, bool? isFinished, amplify_core.TemporalDateTime? updatedAt}) {
     return UserBookProgress._internal(
       userId: userId,
       bookId: bookId,
       user: user ?? this.user,
       lastSlideNumber: lastSlideNumber ?? this.lastSlideNumber,
+      isSaved: isSaved ?? this.isSaved,
+      isFinished: isFinished ?? this.isFinished,
       updatedAt: updatedAt ?? this.updatedAt);
   }
   
   UserBookProgress copyWithModelFieldValues({
     ModelFieldValue<User?>? user,
     ModelFieldValue<int>? lastSlideNumber,
+    ModelFieldValue<bool?>? isSaved,
+    ModelFieldValue<bool?>? isFinished,
     ModelFieldValue<amplify_core.TemporalDateTime>? updatedAt
   }) {
     return UserBookProgress._internal(
@@ -180,6 +200,8 @@ class UserBookProgress extends amplify_core.Model {
       bookId: bookId,
       user: user == null ? this.user : user.value,
       lastSlideNumber: lastSlideNumber == null ? this.lastSlideNumber : lastSlideNumber.value,
+      isSaved: isSaved == null ? this.isSaved : isSaved.value,
+      isFinished: isFinished == null ? this.isFinished : isFinished.value,
       updatedAt: updatedAt == null ? this.updatedAt : updatedAt.value
     );
   }
@@ -193,11 +215,13 @@ class UserBookProgress extends amplify_core.Model {
           : User.fromJson(new Map<String, dynamic>.from(json['user']))
         : null,
       _lastSlideNumber = (json['lastSlideNumber'] as num?)?.toInt(),
+      _isSaved = json['isSaved'],
+      _isFinished = json['isFinished'],
       _updatedAt = json['updatedAt'] != null ? amplify_core.TemporalDateTime.fromString(json['updatedAt']) : null,
       _createdAt = json['createdAt'] != null ? amplify_core.TemporalDateTime.fromString(json['createdAt']) : null;
   
   Map<String, dynamic> toJson() => {
-    'userId': _userId, 'bookId': _bookId, 'user': _user?.toJson(), 'lastSlideNumber': _lastSlideNumber, 'updatedAt': _updatedAt?.format(), 'createdAt': _createdAt?.format()
+    'userId': _userId, 'bookId': _bookId, 'user': _user?.toJson(), 'lastSlideNumber': _lastSlideNumber, 'isSaved': _isSaved, 'isFinished': _isFinished, 'updatedAt': _updatedAt?.format(), 'createdAt': _createdAt?.format()
   };
   
   Map<String, Object?> toMap() => {
@@ -205,6 +229,8 @@ class UserBookProgress extends amplify_core.Model {
     'bookId': _bookId,
     'user': _user,
     'lastSlideNumber': _lastSlideNumber,
+    'isSaved': _isSaved,
+    'isFinished': _isFinished,
     'updatedAt': _updatedAt,
     'createdAt': _createdAt
   };
@@ -216,6 +242,8 @@ class UserBookProgress extends amplify_core.Model {
     fieldName: "user",
     fieldType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.model, ofModelName: 'User'));
   static final LASTSLIDENUMBER = amplify_core.QueryField(fieldName: "lastSlideNumber");
+  static final ISSAVED = amplify_core.QueryField(fieldName: "isSaved");
+  static final ISFINISHED = amplify_core.QueryField(fieldName: "isFinished");
   static final UPDATEDAT = amplify_core.QueryField(fieldName: "updatedAt");
   static var schema = amplify_core.Model.defineSchema(define: (amplify_core.ModelSchemaDefinition modelSchemaDefinition) {
     modelSchemaDefinition.name = "UserBookProgress";
@@ -263,6 +291,18 @@ class UserBookProgress extends amplify_core.Model {
       key: UserBookProgress.LASTSLIDENUMBER,
       isRequired: true,
       ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.int)
+    ));
+    
+    modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
+      key: UserBookProgress.ISSAVED,
+      isRequired: false,
+      ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.bool)
+    ));
+    
+    modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
+      key: UserBookProgress.ISFINISHED,
+      isRequired: false,
+      ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.bool)
     ));
     
     modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:amplify_flutter/amplify_flutter.dart';
-import 'package:lottie/lottie.dart'; // Add this import
-// import 'package:reader_app/services/screen_analytics_mixin.dart'; // No longer needed with FirebaseAnalyticsObserver
+import 'package:provider/provider.dart';
+import 'package:reader_app/providers/library_provider.dart';
+import 'package:reader_app/providers/user_provider.dart';
+import '../widgets/library/library_continue_reading_card.dart';
 
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({super.key});
@@ -11,142 +12,117 @@ class LibraryScreen extends StatefulWidget {
 }
 
 class _LibraryScreenState extends State<LibraryScreen> {
-  final TextEditingController _searchController = TextEditingController();
-  bool _isLoading = true;
-  List<Map<String, String>> filteredBooks = [];
-
   @override
   void initState() {
     super.initState();
-    // Screen tracking now handled automatically by FirebaseAnalyticsObserver
-    _loadBooks();
-  }
-
-  // Simulate loading
-  Future<void> _loadBooks() async {
-    await Future.delayed(const Duration(seconds: 1));
-    setState(() {
-      _isLoading = false;
+    // Fetch data when the screen is first loaded
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final user = Provider.of<UserProvider>(context, listen: false).user;
+      if (user != null) {
+        Provider.of<LibraryProvider>(context, listen: false).fetchData(user.id);
+      }
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: SingleChildScrollView(
-        child: Column(
-          children: [
-            Container(
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primary,
-                  borderRadius: BorderRadius.only(
-                      bottomLeft: Radius.circular(28),
-                      bottomRight: Radius.circular(28)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color.fromARGB(50, 0, 0, 0),
-                      blurRadius: 2,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                padding: const EdgeInsets.only(bottom: 24, right: 16),
-                child: Column(
-                  children: [
-                    Align(
-                      alignment: Alignment.topRight,
-                      child: Container(
-                        margin: const EdgeInsets.only(
-                            top: 24, bottom: 24, right: 16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              margin: const EdgeInsets.only(right: 16, top: 32),
-                              child: Text(
-                                'المكتبة',
-                                style:
-                                    Theme.of(context).textTheme.headlineLarge,
-                              ),
-                            ),
-                            Container(
-                              margin: const EdgeInsets.only(right: 16, top: 8),
-                              child: Text(
-                                'إبحث في محفوظات مكتبتك',
-                                style: Theme.of(context).textTheme.titleMedium,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+    final libraryProvider = context.watch<LibraryProvider>();
 
-                    // Search Bar
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: TextField(
-                        controller: _searchController,
-                        // onChanged: (value) => ,
-                        decoration: InputDecoration(
-                          hintText: 'ابحث عن كتاب...',
-                          prefixIcon: const Icon(Icons.search),
-                        ),
-                      ),
-                    ),
-                  ],
-                )),
-            // Header
-
-            const SizedBox(height: 16),
-
-            // Add Lottie animation for testing
-            Container(
-              height: 300,
-              width: double.infinity,
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.grey.shade300)),
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('My Library'),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16.0),
+            child: CircleAvatar(
+              backgroundColor: Colors.purple.shade300,
+              child: const Text('P', style: TextStyle(color: Colors.white)),
+            ),
+          )
+        ],
+      ),
+      body: libraryProvider.isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : SingleChildScrollView(
+              padding: const EdgeInsets.all(16.0),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(
-                    height: 200,
-                    width: 200,
-                    child: Lottie.network(
-                      'https://assets5.lottiefiles.com/packages/lf20_touohxv0.json',
-                      fit: BoxFit.contain,
-                      repeat: true,
-                      errorBuilder: (ctx, e, trace) {
-                        safePrint('Lottie error: $e');
-                        return Text('Failed to load animation: $e');
-                      },
-                    ),
+                  const Text(
+                    'Continue Reading',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
-                  Text(
-                    'Lottie Animation Test',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  )
+                  const LibraryContinueReadingCard(),
+                  const SizedBox(height: 24),
+                  _LibrarySectionTile(
+                    icon: Icons.bookmark,
+                    iconColor: Colors.blue,
+                    title: 'Saved',
+                    itemCount: libraryProvider.savedBooks.length,
+                    onTap: () { /* TODO: Navigate to saved books list screen */ },
+                  ),
+                  _LibrarySectionTile(
+                    icon: Icons.collections,
+                    iconColor: Colors.purple,
+                    title: 'Collections',
+                    itemCount: 0, // Placeholder
+                    onTap: () { /* TODO: Navigate to collections screen */ },
+                  ),
+                   _LibrarySectionTile(
+                    icon: Icons.check_circle,
+                    iconColor: Colors.green,
+                    title: 'Finished',
+                    itemCount: libraryProvider.finishedBooks.length,
+                    onTap: () { /* TODO: Navigate to finished books list screen */ },
+                  ),
+                  _LibrarySectionTile(
+                    icon: Icons.download_done,
+                    iconColor: Colors.orange,
+                    title: 'Downloads',
+                    itemCount: 0, // We will implement this logic later
+                    onTap: () { /* TODO: Navigate to downloads list screen */ },
+                  ),
                 ],
               ),
             ),
+    );
+  }
+}
 
-            if (_isLoading)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 50),
-                child: CircularProgressIndicator(),
-              )
-            else if (filteredBooks.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 50),
-                child: Text(
-                  'لا توجد نتائج',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              )
+// Reusable tile for the library sections
+class _LibrarySectionTile extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
+  final String title;
+  final int itemCount;
+  final VoidCallback onTap;
+
+  const _LibrarySectionTile({
+    required this.icon,
+    required this.iconColor,
+    required this.title,
+    required this.itemCount,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: ListTile(
+        leading: Icon(icon, color: iconColor),
+        title: Text(title),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('items $itemCount', style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(width: 8),
+            const Icon(Icons.arrow_forward_ios, size: 16),
           ],
         ),
+        onTap: onTap,
       ),
     );
   }

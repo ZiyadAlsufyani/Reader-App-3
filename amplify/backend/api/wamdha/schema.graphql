@@ -64,6 +64,8 @@ type UserBookProgress @model
   bookId: ID!
   user: User @belongsTo(fields: ["userId"])
   lastSlideNumber: Int!
+  isSaved: Boolean
+  isFinished: Boolean
   updatedAt: AWSDateTime!
 }
 

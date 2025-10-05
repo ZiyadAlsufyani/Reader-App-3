@@ -18,7 +18,8 @@ import 'package:amplify_storage_s3/amplify_storage_s3.dart';
 import 'models/ModelProvider.dart';
 import 'amplifyconfiguration.dart';
 import 'services/analytics_service.dart';
-import 'firebase_options.dart';
+import 'package:reader_app/providers/library_provider.dart';
+
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -43,6 +44,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => UserProvider()),
         ChangeNotifierProvider(create: (_) => ReadProgressProvider()),
         ChangeNotifierProvider(create: (_) => themeProvider),
+        ChangeNotifierProvider(create: (_) => LibraryProvider()),
       ],
       child: const MyApp(),
     ),
