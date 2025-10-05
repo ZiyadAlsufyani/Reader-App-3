@@ -22,6 +22,8 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> with BookAnalytic
   List<Slide?> readSlides = [];
   bool _isLoading = false;
   bool _isCheckingProgress = false;
+  bool _isSaving = false;
+  bool _isSaved = false;
   int? _lastReadPage;
   int? _totalPages;
 
@@ -52,6 +54,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> with BookAnalytic
       setState(() {
         _totalPages = slideCount;
         _lastReadPage = progress?.lastSlideNumber;
+        _isSaved = progress?.isSaved ?? false;
         _isCheckingProgress = false;
       });
     } catch (e) {
@@ -59,6 +62,62 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> with BookAnalytic
         _isCheckingProgress = false;
       });
       safePrint('Error checking progress: $e');
+    }
+  }
+
+  void _toggleSaveBook() async {
+    setState(() {
+      _isSaving = true;
+    });
+
+    try {
+      final cognitoPlugin = Amplify.Auth.getPlugin(AmplifyAuthCognito.pluginKey);
+      final currentUser = await cognitoPlugin.getCurrentUser();
+      final userId = currentUser.userId;
+      
+      final newSavedStatus = !_isSaved;
+      
+      final result = await ApiService.toggleBookSaved(
+        userId, 
+        widget.read.id, 
+        newSavedStatus,
+        lastSlideNumber: _lastReadPage
+      );
+      
+      if (result != null) {
+        setState(() {
+          _isSaved = newSavedStatus;
+          _isSaving = false;
+        });
+        
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(newSavedStatus ? 'تم حفظ الكتاب' : 'تم إلغاء حفظ الكتاب'),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      } else {
+        setState(() {
+          _isSaving = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('حدث خطأ أثناء حفظ الكتاب'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    } catch (e) {
+      setState(() {
+        _isSaving = false;
+      });
+      safePrint('Error toggling save status: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('حدث خطأ أثناء حفظ الكتاب'),
+          duration: Duration(seconds: 2),
+        ),
+      );
     }
   }
 
@@ -132,6 +191,23 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> with BookAnalytic
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                     const Spacer(),
+                    // Save button
+                    IconButton(
+                      icon: _isSaving
+                          ? SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(textColor),
+                              ),
+                            )
+                          : Icon(
+                              _isSaved ? Icons.bookmark : Icons.bookmark_border,
+                              color: _isSaved ? Colors.blue : textColor,
+                            ),
+                      onPressed: _isSaving ? null : _toggleSaveBook,
+                    ),
                     // Heart
                     IconButton(
                       icon: Icon(Icons.favorite_border, color: textColor),

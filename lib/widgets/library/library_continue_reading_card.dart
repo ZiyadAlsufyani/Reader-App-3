@@ -6,6 +6,7 @@ import 'package:reader_app/models/Slide.dart';
 import 'package:reader_app/providers/user_provider.dart';
 import 'package:reader_app/Network/API/api_service.dart';
 import 'package:reader_app/Network/API/S3_service.dart'; // For images
+import 'package:reader_app/screens/book_content_screen.dart';
 
 class LibraryContinueReadingCard extends StatefulWidget {
   const LibraryContinueReadingCard({super.key});
@@ -115,7 +116,20 @@ class _LibraryContinueReadingCardState extends State<LibraryContinueReadingCard>
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: () { /* TODO: Navigate to BookContentScreen */ },
+                onPressed: () {
+                  if (_lastRead != null && _progress != null) {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => BookContentScreen(
+                          readSlides: _lastRead!.slides ?? [],
+                          readTitle: _lastRead!.title,
+                          bookId: _lastRead!.id,
+                        ),
+                      ),
+                    );
+                  }
+                },
                 child: const Text('Continue Reading'),
               ),
             ),

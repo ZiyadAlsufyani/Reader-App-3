@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:reader_app/providers/library_provider.dart';
 import 'package:reader_app/providers/user_provider.dart';
+import 'package:reader_app/screens/library/saved_books_screen.dart';
+import 'package:reader_app/screens/library/finished_books_screen.dart';
 import '../widgets/library/library_continue_reading_card.dart';
 
 class LibraryScreen extends StatefulWidget {
@@ -60,7 +62,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     iconColor: Colors.blue,
                     title: 'Saved',
                     itemCount: libraryProvider.savedBooks.length,
-                    onTap: () { /* TODO: Navigate to saved books list screen */ },
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const SavedBooksScreen(),
+                        ),
+                      );
+                    },
                   ),
                   _LibrarySectionTile(
                     icon: Icons.collections,
@@ -74,7 +83,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     iconColor: Colors.green,
                     title: 'Finished',
                     itemCount: libraryProvider.finishedBooks.length,
-                    onTap: () { /* TODO: Navigate to finished books list screen */ },
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const FinishedBooksScreen(),
+                        ),
+                      );
+                    },
                   ),
                   _LibrarySectionTile(
                     icon: Icons.download_done,

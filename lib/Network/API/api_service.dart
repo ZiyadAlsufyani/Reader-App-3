@@ -1,7 +1,6 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import '../../models/ModelProvider.dart';
 import 'package:amplify_api/amplify_api.dart';
-import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
 
 class ApiService {
   // ------------------------
@@ -304,6 +303,94 @@ static Future<UserBookProgress?> saveProgress(UserBookProgress progress) async {
   }
 }
 
+  /// Mark a book as finished
+  static Future<UserBookProgress?> markBookAsFinished(String userId, String bookId, int lastSlideNumber) async {
+    try {
+      // Get existing progress or create new one
+      final existingProgress = await getProgressByUserAndBook(userId, bookId);
+
+      if (existingProgress != null) {
+        // Update existing progress to mark as finished
+        final updatedProgress = existingProgress.copyWith(
+          lastSlideNumber: lastSlideNumber,
+          isFinished: true,
+        );
+        final request = ModelMutations.update(updatedProgress);
+        final response = await Amplify.API.mutate(request: request).response;
+        
+        if (response.hasErrors) {
+          safePrint('Mark as finished failed: ${response.errors}');
+          return null;
+        }
+        return response.data;
+      } else {
+        // Create new progress marked as finished
+        final newProgress = UserBookProgress(
+          userId: userId,
+          bookId: bookId,
+          lastSlideNumber: lastSlideNumber,
+          isFinished: true,
+          updatedAt: TemporalDateTime.now(),
+        );
+        final request = ModelMutations.create(newProgress);
+        final response = await Amplify.API.mutate(request: request).response;
+
+        if (response.hasErrors) {
+          safePrint('Create finished progress failed: ${response.errors}');
+          return null;
+        }
+        return response.data;
+      }
+    } on ApiException catch (e) {
+      safePrint('Mark book as finished failed: $e');
+      return null;
+    }
+  }
+
+  /// Toggle save status of a book
+  static Future<UserBookProgress?> toggleBookSaved(String userId, String bookId, bool isSaved, {int? lastSlideNumber}) async {
+    try {
+      // Get existing progress or create new one
+      final existingProgress = await getProgressByUserAndBook(userId, bookId);
+
+      if (existingProgress != null) {
+        // Update existing progress to toggle saved status
+        final updatedProgress = existingProgress.copyWith(
+          isSaved: isSaved,
+          lastSlideNumber: lastSlideNumber ?? existingProgress.lastSlideNumber,
+        );
+        final request = ModelMutations.update(updatedProgress);
+        final response = await Amplify.API.mutate(request: request).response;
+        
+        if (response.hasErrors) {
+          safePrint('Toggle saved failed: ${response.errors}');
+          return null;
+        }
+        return response.data;
+      } else {
+        // Create new progress with saved status
+        final newProgress = UserBookProgress(
+          userId: userId,
+          bookId: bookId,
+          lastSlideNumber: lastSlideNumber ?? 0,
+          isSaved: isSaved,
+          updatedAt: TemporalDateTime.now(),
+        );
+        final request = ModelMutations.create(newProgress);
+        final response = await Amplify.API.mutate(request: request).response;
+
+        if (response.hasErrors) {
+          safePrint('Create saved progress failed: ${response.errors}');
+          return null;
+        }
+        return response.data;
+      }
+    } on ApiException catch (e) {
+      safePrint('Toggle book saved failed: $e');
+      return null;
+    }
+  }
+
 
   /// Delete a progress entry
   static Future<UserBookProgress> deleteProgress(
@@ -345,8 +432,7 @@ static Future<UserBookProgress?> saveProgress(UserBookProgress progress) async {
       final request = ModelQueries.list(
         UserBookProgress.classType,
         where: basePredicate,
-        // Get the most recent one first
-        limit: 1,
+        // No limit here to get all progress records for proper sorting
       );
 
       final response = await Amplify.API.query(request: request).response;
@@ -356,8 +442,15 @@ static Future<UserBookProgress?> saveProgress(UserBookProgress progress) async {
         return null;
       }
 
-      // Return the most recent progress
-      return progresses.first;
+      // Filter out null items and sort by updatedAt descending to get the most recent
+      final validProgresses = progresses.whereType<UserBookProgress>().toList();
+      if (validProgresses.isEmpty) {
+        return null;
+      }
+
+      // Sort by updatedAt descending and return the most recent
+      validProgresses.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+      return validProgresses.first;
     } on ApiException catch (e) {
       safePrint('Query failed: $e');
       return null;

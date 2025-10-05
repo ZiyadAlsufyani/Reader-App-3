@@ -107,8 +107,10 @@ import 'package:provider/provider.dart';
 
 import 'package:reader_app/models/Slide.dart';
 import 'package:reader_app/providers/read_progress_provider.dart';
+import 'package:reader_app/providers/user_provider.dart';
 import 'package:reader_app/widgets/slideshow/book_content_page.dart';
 import 'package:reader_app/Network/API/s3_service.dart';
+import 'package:reader_app/Network/API/api_service.dart';
 import 'package:reader_app/services/book_analytics_mixin.dart';
 
 class BookContentScreen extends StatefulWidget {
@@ -244,7 +246,20 @@ class _BookContentScreenState extends State<BookContentScreen>
                     child: progressProvider.currentPage ==
                             progressProvider.totalPages - 1
                         ? ElevatedButton(
-                            onPressed: () {
+                            onPressed: () async {
+                              // Get the current user to mark book as finished
+                              final userProvider = Provider.of<UserProvider>(context, listen: false);
+                              final user = userProvider.user;
+                              
+                              if (user != null) {
+                                // Mark the book as finished in the database
+                                await ApiService.markBookAsFinished(
+                                  user.id, 
+                                  widget.bookId, 
+                                  progressProvider.currentPage
+                                );
+                              }
+                              
                               Navigator.pop(context);
                               progressProvider.loadProgress();
                             },
