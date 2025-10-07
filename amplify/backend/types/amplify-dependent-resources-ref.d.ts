@@ -1,31 +1,25 @@
 export type AmplifyDependentResourcesAttributes = {
-  "analytics": {
-    "readerapp": {
-      "Id": "string",
-      "Region": "string",
-      "appName": "string"
-    }
-  },
   "api": {
-    "readerapp": {
+    "wamdha": {
       "GraphQLAPIEndpointOutput": "string",
-      "GraphQLAPIIdOutput": "string",
-      "GraphQLAPIKeyOutput": "string"
+      "GraphQLAPIIdOutput": "string"
     }
   },
   "auth": {
-    "ReaderApp": {
+    "wamdha7c758018": {
       "AppClientID": "string",
       "AppClientIDWeb": "string",
+      "HostedUIDomain": "string",
       "IdentityPoolId": "string",
       "IdentityPoolName": "string",
+      "OAuthMetadata": "string",
       "UserPoolArn": "string",
       "UserPoolId": "string",
       "UserPoolName": "string"
     }
   },
   "storage": {
-    "readerAppContentStorage": {
+    "wamdhaStorage": {
       "BucketName": "string",
       "Region": "string"
     }
