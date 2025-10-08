@@ -185,7 +185,7 @@ class ProfileSettingsPage extends StatelessWidget {
         child: Switch(
           value: isDarkMode,
           onChanged: (value) => themeProvider.toggleTheme(value),
-          trackColor: MaterialStateProperty.resolveWith<Color>((states) {
+          trackColor: WidgetStateProperty.resolveWith<Color>((states) {
             final brightness = Theme.of(context).brightness;
             if (brightness == Brightness.light) {
               return Colors.white;

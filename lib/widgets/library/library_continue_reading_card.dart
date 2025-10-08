@@ -12,10 +12,12 @@ class LibraryContinueReadingCard extends StatefulWidget {
   const LibraryContinueReadingCard({super.key});
 
   @override
-  State<LibraryContinueReadingCard> createState() => _LibraryContinueReadingCardState();
+  State<LibraryContinueReadingCard> createState() =>
+      _LibraryContinueReadingCardState();
 }
 
-class _LibraryContinueReadingCardState extends State<LibraryContinueReadingCard> {
+class _LibraryContinueReadingCardState
+    extends State<LibraryContinueReadingCard> {
   Read? _lastRead;
   UserBookProgress? _progress;
   ImageProvider? _imageProvider;
@@ -42,12 +44,12 @@ class _LibraryContinueReadingCardState extends State<LibraryContinueReadingCard>
 
     final read = await ApiService.getReadById(progress.bookId);
     final slides = await ApiService.listSlidesByRead(progress.bookId);
-    
+
     ImageProvider? image;
     if (read != null) {
       image = await S3Service().imageProvider(read.thumbnailUrl);
     }
-    
+
     if (mounted) {
       setState(() {
         _progress = progress;
@@ -64,7 +66,11 @@ class _LibraryContinueReadingCardState extends State<LibraryContinueReadingCard>
       return const Center(child: CircularProgressIndicator());
     }
     if (_lastRead == null || _progress == null) {
-      return const Card(child: ListTile(title: Text("You haven't started reading yet!")));
+      return Card(
+          child: ListTile(
+        title: Text("لم تبدأ بالقراءة بعد",
+            style: Theme.of(context).textTheme.bodyMedium),
+      ));
     }
 
     final totalPages = _lastRead!.slides?.length ?? 1;
@@ -72,69 +78,67 @@ class _LibraryContinueReadingCardState extends State<LibraryContinueReadingCard>
     final percentage = totalPages > 0 ? (currentPage + 1) / totalPages : 0.0;
 
     return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'complete ${ (percentage * 100).toStringAsFixed(0) }%'),
-                      const SizedBox(height: 8),
-                      Text(_lastRead!.title, style: Theme.of(context).textTheme.titleLarge),
-                      Text('by ${_lastRead!.authorName}', style: Theme.of(context).textTheme.bodySmall),
-                      const SizedBox(height: 12),
-                      LinearProgressIndicator(value: percentage),
-                    ],
-                  ),
+      child: Column(
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 3,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('complete ${(percentage * 100).toStringAsFixed(0)}%'),
+                    const SizedBox(height: 8),
+                    Text(_lastRead!.title,
+                        style: Theme.of(context).textTheme.titleLarge),
+                    Text('by ${_lastRead!.authorName}',
+                        style: Theme.of(context).textTheme.bodySmall),
+                    const SizedBox(height: 12),
+                    LinearProgressIndicator(value: percentage),
+                  ],
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  flex: 2,
-                  child: Container(
-                    height: 120,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
-                      image: _imageProvider != null
-                          ? DecorationImage(image: _imageProvider!, fit: BoxFit.cover)
-                          : null,
-                      color: Colors.grey.shade200,
-                    ),
-                    child: _imageProvider == null ? const Icon(Icons.book) : null,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  if (_lastRead != null && _progress != null) {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => BookContentScreen(
-                          readSlides: _lastRead!.slides ?? [],
-                          readTitle: _lastRead!.title,
-                          bookId: _lastRead!.id,
-                        ),
-                      ),
-                    );
-                  }
-                },
-                child: const Text('Continue Reading'),
               ),
+              const SizedBox(width: 16),
+              Expanded(
+                flex: 2,
+                child: Container(
+                  height: 120,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    image: _imageProvider != null
+                        ? DecorationImage(
+                            image: _imageProvider!, fit: BoxFit.cover)
+                        : null,
+                    color: Colors.grey.shade200,
+                  ),
+                  child: _imageProvider == null ? const Icon(Icons.book) : null,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () {
+                if (_lastRead != null && _progress != null) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => BookContentScreen(
+                        readSlides: _lastRead!.slides ?? [],
+                        readTitle: _lastRead!.title,
+                        bookId: _lastRead!.id,
+                      ),
+                    ),
+                  );
+                }
+              },
+              child: const Text('أكمل القراءة'),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
