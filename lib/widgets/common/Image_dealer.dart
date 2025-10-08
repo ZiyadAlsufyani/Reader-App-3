@@ -35,23 +35,34 @@ class _ImageDealerState extends State<ImageDealer> {
   }
 
   Future<void> _loadMediumThenScheduleFull() async {
-    final p = await widget.cache.getImageProvider(widget.imageUrl, SizeHint.medium);
-    if (!mounted) return;
-    setState(() => _provider = p);
-
-    // quietly upgrade to full after ~800ms if user lingers
-    _cancelLinger = widget.cache.scheduleLingerUpgrade(widget.imageUrl);
+    try {
+      if (widget.imageUrl.isEmpty) return;
+      final p = await widget.cache.getImageProvider(widget.imageUrl, SizeHint.medium);
+      if (!mounted) return;
+      setState(() => _provider = p);
+    } catch (e, st) {
+      debugPrint('ImageDealer error for "${widget.imageUrl}": $e\n$st');
+      if (!mounted) return;
+      setState(() => _provider = null);
+    }
   }
 
   Future<void> _ensureFullNow() async {
-    await widget.cache.ensureFull(widget.imageUrl);
-    final full = await widget.cache.getImageProvider(widget.imageUrl, SizeHint.full);
-    if (!mounted) return;
-    setState(() => _provider = full);
+    try {
+      await widget.cache.ensureFull(widget.imageUrl);
+      final full = await widget.cache.getImageProvider(widget.imageUrl, SizeHint.full);
+      if (!mounted) return;
+      setState(() => _provider = full);
+    } catch (e, st) {
+      debugPrint('ImageDealer upgrade error for "${widget.imageUrl}": $e\n$st');
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    if (widget.imageUrl.isEmpty) {
+      return const Center(child: Text('لا توجد صورة لهذه الشريحة'));
+    }
     if (_provider == null) {
       return const Center(child: CircularProgressIndicator());
     }

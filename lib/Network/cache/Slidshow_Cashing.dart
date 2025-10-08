@@ -5,8 +5,6 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
-
-// Shared types (SizeHint, ImageFetcher)
 import 'package:reader_app/widgets/common/ImageFetchTypes.dart';
 
 class _Lru<K, V> {
@@ -18,20 +16,43 @@ class _Lru<K, V> {
   bool containsKey(K k) => _m.containsKey(k);
 }
 
+// Tuning knobs (full-only mode)
+const int _kMemEntries         = 48;   // decoded image providers
+const int _prefetchConcurrency = 3;
+const int _prefetchAhead       = 4;
+const int _prefetchBehind      = 3;
+
+// Retention
+const Duration _defaultMaxAge   = Duration(days: 7);
+const int      _defaultMaxBytes = 300 * 1024 * 1024; // 300MB
+
 class SlideshowCaching {
   final ImageFetcher fetcher;
   SlideshowCaching({required this.fetcher});
 
-  // LRU caches for decoded providers
-  final _med  = _Lru<String, ImageProvider>(24);
-  final _full = _Lru<String, ImageProvider>(6);
+  // One in-memory LRU of decoded images (full only)
+  final _mem = _Lru<String, ImageProvider>(_kMemEntries);
 
-  // Deduplicate in-flight downloads
-  final _inM  = <String, Future<Uint8List>>{};
-  final _inF  = <String, Future<Uint8List>>{};
+  // Dedup in-flight downloads (full only)
+  final _inFlight = <String, Future<Uint8List>>{};
 
+  // Disk root
   late Directory _dir;
   bool _ready = false;
+
+  // Prefetch queue
+  final Set<String> _queued = <String>{};
+  final Queue<String> _queue = Queue<String>();
+  int _running = 0;
+
+  // Retention policy
+  Duration _maxAge   = _defaultMaxAge;
+  int      _maxBytes = _defaultMaxBytes;
+
+  void configure({Duration? maxAge, int? maxBytes}) {
+    if (maxAge  != null) _maxAge  = maxAge;
+    if (maxBytes!= null) _maxBytes= maxBytes;
+  }
 
   Future<void> init({required String bookId}) async {
     if (_ready) return;
@@ -39,112 +60,198 @@ class SlideshowCaching {
     _dir = Directory('${base.path}/slides_cache/${_sanitize(bookId)}');
     if (!await _dir.exists()) await _dir.create(recursive: true);
     _ready = true;
+    unawaited(_enforcePolicy());
   }
 
-  Future<ImageProvider> getImageProvider(String url, [SizeHint size = SizeHint.medium]) async {
-    assert(_ready, 'Call init(bookId: ...) first');
+  // Always returns FULL image provider. SizeHint param kept for API compatibility.
+  Future<ImageProvider> getImageProvider(String url, [SizeHint _ignored = SizeHint.full]) async {
+    if (!_isImage(url)) {
+      throw StateError('Requested ImageProvider for non-image url: $url');
+    }
+
+    // If cache not ready yet → fetch now, return, and skip disk write.
+    if (!_ready) {
+      final bytes = await _getBytes(url);
+      return MemoryImage(bytes);
+    }
 
     // 1) Memory
-    final mem = (size == SizeHint.medium) ? _med.get(url) : _full.get(url);
-    if (mem != null) return mem;
+    final memHit = _mem.get(url);
+    if (memHit != null) return memHit;
 
     // 2) Disk
-    final f = await _file(url, size);
+    final f = await _file(url);
     if (await f.exists()) {
       final b = await f.readAsBytes();
       final p = MemoryImage(b);
-      _remember(url, size, p);
+      _mem.put(url, p);
+      try { await f.setLastModified(DateTime.now()); } catch (_) {}
       return p;
     }
 
     // 3) Network
-    final b = await _dedup(url, size);
+    final b = await _getBytes(url);
     final p = MemoryImage(b);
-    _remember(url, size, p);
-    unawaited(f.writeAsBytes(b, flush: false));
+    _mem.put(url, p);
+    await f.writeAsBytes(b, flush: true); // write-through so revisits hit disk
+    unawaited(_enforcePolicy());
     return p;
   }
 
-  /// Ensure the full-res variant is cached. Returns true if a new fetch occurred.
-  Future<bool> ensureFull(String url) async {
-    if (_full.containsKey(url) || await (await _file(url, SizeHint.full)).exists()) {
-      return false;
-    }
-    final b = await _dedup(url, SizeHint.full);
-    _full.put(url, MemoryImage(b));
-    unawaited((await _file(url, SizeHint.full)).writeAsBytes(b, flush: false));
-    return true;
-  }
-
-  /// Prefetch a window of pages around the current index.
+  /// Prefetch a window of FULL images.
   void prefetchAround({
     required List<String> slides,
     required int currentIndex,
-    int imagesAhead = 6,
-    int imagesBehind = 5,
-    SizeHint size = SizeHint.medium,
+    int imagesAhead = _prefetchAhead,
+    int imagesBehind = _prefetchBehind,
+    SizeHint size = SizeHint.full, // ignored
   }) {
+    if (!_ready || slides.isEmpty) return;
+
     final start = (currentIndex - imagesBehind).clamp(0, slides.length - 1);
     final end   = (currentIndex + imagesAhead).clamp(0, slides.length - 1);
 
+    final ahead = <String>[];
+    final behind = <String>[];
     for (int i = start; i <= end; i++) {
-      _prefetch(slides[i], size);
+      final url = slides[i];
+      if (!_isImage(url)) continue;
+      if (i >= currentIndex) ahead.add(url); else behind.add(url);
     }
 
-    // Best-effort prune older disk files far behind current
-    final pruneBefore = currentIndex - (imagesBehind + 5);
+    _enqueueMany(ahead);
+    _enqueueMany(behind);
+
+    // Prune old disk files far behind
+    final pruneBefore = currentIndex - (imagesBehind + 6);
     if (pruneBefore > 0) _pruneDisk(slides, pruneBefore);
   }
 
-  /// Upgrade to full after a short linger (default 800ms). Returns a cancel function.
-  VoidCallback scheduleLingerUpgrade(String url, {Duration delay = const Duration(milliseconds: 800)}) {
-    bool cancelled = false;
-    final t = Timer(delay, () { if (!cancelled) ensureFull(url); });
-    return () { cancelled = true; t.cancel(); };
+  /// No-op in full-only mode (kept for API compatibility).
+  Future<bool> ensureFull(String url) async => false;
+
+  // ---- queue ----
+
+  void _enqueueMany(List<String> urls) {
+    for (final url in urls) { _enqueue(url); }
+    _drain();
   }
 
-  // ----- internals -----
+  void _enqueue(String url) async {
+    if (_mem.containsKey(url)) return;
 
-  void _remember(String url, SizeHint s, ImageProvider p) {
-    (s == SizeHint.medium ? _med : _full).put(url, p);
-  }
-
-  Future<File> _file(String url, SizeHint s) async {
-    final suf = (s == SizeHint.medium) ? 'm' : 'f';
-    return File('${_dir.path}/${_sanitize(url)}.$suf');
-  }
-
-  Future<Uint8List> _dedup(String url, SizeHint s) {
-    final map = (s == SizeHint.medium) ? _inM : _inF;
-    final existing = map[url];
-    if (existing != null) return existing;
-    final fut = fetcher.fetchBytes(url, size: s).whenComplete(() => map.remove(url));
-    map[url] = fut;
-    return fut;
-  }
-
-  void _prefetch(String url, SizeHint s) async {
-    if ((s == SizeHint.medium && _med.containsKey(url)) ||
-        (s == SizeHint.full   && _full.containsKey(url))) return;
-    final f = await _file(url, s);
+    final f = await _file(url);
     if (await f.exists()) return;
 
-    // Fire & forget
-    _dedup(url, s).then((b) async {
-      _remember(url, s, MemoryImage(b));
-      await f.writeAsBytes(b, flush: false);
-    });
+    if (_queued.contains(url)) return;
+    _queued.add(url);
+    _queue.addLast(url);
   }
 
-  Future<void> _pruneDisk(List<String> urls, int beforeIndexExclusive) async {
-    for (int i = 0; i < beforeIndexExclusive && i < urls.length; i++) {
-      for (final s in SizeHint.values) {
-        final f = await _file(urls[i], s);
-        if (await f.exists()) { try { await f.delete(); } catch (_) {} }
-      }
+  void _drain() {
+    while (_running < _prefetchConcurrency && _queue.isNotEmpty) {
+      final url = _queue.removeFirst();
+      _running++;
+      _runTicket(url).whenComplete(() {
+        _running--;
+        _queued.remove(url);
+        if (_queue.isNotEmpty) scheduleMicrotask(_drain);
+      });
     }
   }
 
-  static String _sanitize(String s) =>
-      s.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_').substring(0, s.length.clamp(0, 120));
+  Future<void> _runTicket(String url) async {
+    try {
+      final b = await _getBytes(url);
+      _mem.put(url, MemoryImage(b));
+      final f = await _file(url);
+      await f.writeAsBytes(b, flush: false);
+    } catch (_) {
+      // ignore prefetch errors
+    }
+  }
+
+  // ---- helpers ----
+
+  Future<Uint8List> _getBytes(String url) {
+    final existing = _inFlight[url];
+    if (existing != null) return existing;
+    final fut = fetcher.fetchBytes(url, size: SizeHint.full)
+      .whenComplete(() => _inFlight.remove(url));
+    _inFlight[url] = fut;
+    return fut;
+  }
+
+  static bool _isImage(String url) {
+    final lower = url.toLowerCase();
+    return lower.endsWith('.jpg') ||
+           lower.endsWith('.jpeg') ||
+           lower.endsWith('.png') ||
+           lower.endsWith('.webp') ||
+           lower.endsWith('.avif');
+  }
+
+  Future<File> _file(String url) async {
+    // Full-only: single file per URL with suffix '.f'
+    return File('${_dir.path}/${_sanitize(url)}.f');
+  }
+
+  Future<void> _pruneDisk(List<String> urls, int beforeExclusive) async {
+    for (int i = 0; i < beforeExclusive && i < urls.length; i++) {
+      final url = urls[i];
+      if (!_isImage(url)) continue;
+      final f = await _file(url);
+      if (await f.exists()) { try { await f.delete(); } catch (_) {} }
+    }
+  }
+
+  Future<void> _enforcePolicy() async {
+    try {
+      if (!await _dir.exists()) return;
+      final now = DateTime.now();
+
+      // Collect files (Stream -> List)
+      final entries = await _dir.list(recursive: false).toList();
+      final files = entries.where((e) => e is File).cast<File>().toList();
+
+      // 1) TTL
+      for (final f in files) {
+        try {
+          final stat = await f.stat();
+          final age = now.difference(stat.modified);
+          if (age > _maxAge) { await f.delete(); }
+        } catch (_) {}
+      }
+
+      final freshEntries = await _dir.list(recursive: false).toList();
+      final freshFiles = freshEntries.where((e) => e is File).cast<File>().toList();
+
+      // 2) Size cap
+      int totalBytes = 0;
+      final stats = <File, FileStat>{};
+      for (final f in freshFiles) {
+        try {
+          final s = await f.stat();
+          stats[f] = s;
+          totalBytes += s.size;
+        } catch (_) {}
+      }
+
+      if (totalBytes > _maxBytes) {
+        final byOldest = stats.entries.toList()
+          ..sort((a, b) => a.value.modified.compareTo(b.value.modified));
+        var bytes = totalBytes;
+        for (final e in byOldest) {
+          if (bytes <= _maxBytes) break;
+          try { await e.key.delete(); } catch (_) {}
+          bytes -= e.value.size;
+        }
+      }
+    } catch (_) { /* best-effort */ }
+  }
+
+  static String _sanitize(String s) {
+    final sanitized = s.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
+    return sanitized.length > 120 ? sanitized.substring(0, 120) : sanitized;
+  }
 }

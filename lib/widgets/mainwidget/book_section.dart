@@ -63,7 +63,7 @@ class BookSection extends StatelessWidget {
                       id: cachedRead.id,
                       title: cachedRead.title,
                       description: cachedRead.description,
-                      AuthorName: cachedRead.authorName,
+                      authorName: cachedRead.authorName,
                       thumbnailUrl: cachedRead.thumbnailUrl,
                       // Add other fields as needed
                     );

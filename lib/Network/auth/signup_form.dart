@@ -16,7 +16,6 @@ class SignUpForm extends StatefulWidget {
 class _SignUpFormState extends State<SignUpForm> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
-  final _usernameController = TextEditingController(); // Add this line
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
@@ -26,7 +25,6 @@ class _SignUpFormState extends State<SignUpForm> {
   @override
   void dispose() {
     _nameController.dispose();
-    _usernameController.dispose(); // Add this line
     _emailController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
@@ -49,7 +47,6 @@ class _SignUpFormState extends State<SignUpForm> {
       try {
         await signUpUser(
           email: _emailController.text.trim(),
-          username: _usernameController.text.trim(),
           givenName: _nameController.text.trim(),
           password: _passwordController.text,
         );
@@ -141,14 +138,7 @@ class _SignUpFormState extends State<SignUpForm> {
             decoration: _inputDecoration('الاسم '),
             validator: validateName,
           ),
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: _usernameController,
-            textAlign: TextAlign.right,
-            decoration: _inputDecoration('اسم المستخدم'),
-            validator: validateUsername,
-          ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           TextFormField(
             controller: _emailController,
             textAlign: TextAlign.right,

@@ -101,103 +101,108 @@
 //   }
 // }
 // lib/screens/book_content_screen.dart
+// lib/screens/book_content_screen.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:reader_app/Network/API/S3_service.dart';
-import 'package:reader_app/Network/cache/Slidshow_Cashing.dart';
+
 import 'package:reader_app/models/Slide.dart';
 import 'package:reader_app/providers/read_progress_provider.dart';
-import 'package:reader_app/widgets/common/ImageFetchTypes.dart';
+import 'package:reader_app/providers/user_provider.dart';
 import 'package:reader_app/widgets/slideshow/book_content_page.dart';
-
-// ADDED: cache + s3 adapter + shared types (non-UI)
-
+import 'package:reader_app/Network/API/s3_service.dart';
+import 'package:reader_app/Network/API/api_service.dart';
+import 'package:reader_app/services/book_analytics_mixin.dart';
 
 class BookContentScreen extends StatefulWidget {
   const BookContentScreen({
     super.key,
     required this.readSlides,
     required this.readTitle,
+    required this.bookId,
   });
 
   final List<Slide?> readSlides;
   final String readTitle;
-
+  final String bookId;
   @override
   State<BookContentScreen> createState() => _BookContentScreenState();
 }
 
-class _BookContentScreenState extends State<BookContentScreen> {
+class _BookContentScreenState extends State<BookContentScreen>
+    with BookAnalyticsMixin {
   final PageController _pageController = PageController();
 
-  // ADDED: slideshow cache shared by all pages
-  late final SlideshowCaching cache;
-
-  // ADDED: non-null slides and urls for convenience
-  late final List<Slide> _slides;
-  late final List<String> _urls;
+  // how many NEXT pages to warm (content-only)
+  static const int _warmAhead = 2;
 
   @override
   void initState() {
     super.initState();
+    // Screen tracking now handled automatically by FirebaseAnalyticsObserver
 
-    // Build non-null slide list once
-    _slides = widget.readSlides.whereType<Slide>().toList(growable: false);
-    _urls = _slides.map((s) => s.imageUrl).toList(growable: false);
-
-    // Keep your existing progress setup and jump-to-page
     Future.microtask(() async {
-      final progressProvider =
+      final progress =
           Provider.of<ReadProgressProvider>(context, listen: false);
-      progressProvider.setTotalPages(_slides.length);
-      await progressProvider.loadProgress();
-      if (mounted) {
-        _pageController.jumpToPage(progressProvider.currentPage);
-      }
-    });
-
-    // ADDED: create cache once and (optionally) warm up first pages
-    Future.microtask(() async {
-      // Use a stable ID for the book cache dir.
-      // If you have access to Read.id on your Slide, prefer that; fallback to title.
-      final String bookId = _slides.isNotEmpty
-          ? (_slides.first.read?.modelIdentifier.serializeAsString() ??
-              'book-${widget.readTitle}')
-          : 'book-${widget.readTitle}';
-
-      cache = SlideshowCaching(fetcher: S3ImageFetcher());
-      await cache.init(bookId: bookId);
-
-      if (_urls.isNotEmpty) {
-        // Warm up medium images for first few pages (no UI changes)
-        cache.prefetchAround(
-          slides: _urls,
-          currentIndex: 0,
-          imagesAhead: 6,
-          imagesBehind: 0,
-          size: SizeHint.medium,
-        );
-      }
-
-      if (mounted) setState(() {});
+      progress.setCurrentBook(widget.bookId, widget.readTitle);
+      progress.setTotalPages(widget.readSlides.length);
+      await progress.loadProgress();
+      final start = progress.currentPage.clamp(0, widget.readSlides.length - 1);
+      _pageController.jumpToPage(start);
+      _warmNextImages(start); // warm as soon as screen opens
     });
   }
 
   void _onPageChanged(int index) {
-    // Keep your existing progress update
     final provider = Provider.of<ReadProgressProvider>(context, listen: false);
     provider.updatePage(index);
+    _warmNextImages(index); // warm next pages’ content
 
-    // ADDED: prefetch around current page (no UI changes)
-    if (_urls.isNotEmpty) {
-      cache.prefetchAround(
-        slides: _urls,
-        currentIndex: index,
-        imagesAhead: 6, // tune if needed
-        imagesBehind: 5,
-        size: SizeHint.medium,
+    // Track book navigation
+    trackBookNavigation(widget.bookId, widget.readTitle, 'page_turn',
+        pageNumber: index + 1,
+        progress: ((index + 1) / widget.readSlides.length * 100).round());
+  }
+
+  /// Download bytes for the next N images and precache (decode) them
+  /// so when the user swipes, content appears instantly.
+  void _warmNextImages(int current) {
+    if (!mounted || widget.readSlides.isEmpty) return;
+
+    final futures = <Future<void>>[];
+    for (int i = 1; i <= _warmAhead; i++) {
+      final idx = current + i;
+      if (idx >= widget.readSlides.length) break;
+
+      final slide = widget.readSlides[idx];
+      final url = slide?.imageUrl ?? '';
+      if (url.isEmpty) continue;
+
+      final s3Service = S3Service();
+      futures.add(
+        s3Service.downloadBytes(url).then((bytes) {
+          // Decode into Flutter image cache — no UI build required.
+          final provider = MemoryImage(bytes);
+          return precacheImage(provider, context);
+        }).catchError((_) {
+          // ignore warm-up failures
+        }),
       );
     }
+
+    // Run in background; don’t block UI:
+    // ignore: unawaited_futures
+    Future.wait(futures);
+  }
+
+  @override
+  void dispose() {
+    // Save user's reading progress before disposing
+    final progressProvider = Provider.of<ReadProgressProvider>(context, listen: false);
+    progressProvider.saveProgress();
+    
+    // Track when user stops reading this book
+    endBookReading(widget.bookId, widget.readTitle);
+    super.dispose();
   }
 
   @override
@@ -216,22 +221,23 @@ class _BookContentScreenState extends State<BookContentScreen> {
             },
           ),
         ),
-        body: _slides.isEmpty
+        body: widget.readSlides.isEmpty
             ? const Center(child: Text('لا توجد شرائح لهذا الكتاب.'))
             : Column(
                 children: [
                   Expanded(
                     child: PageView.builder(
                       controller: _pageController,
-                      itemCount: _slides.length,
+                      itemCount: widget.readSlides.length,
                       onPageChanged: _onPageChanged,
+                      // keeps neighbor render objects warm for smoother swipes
+                      allowImplicitScrolling: true,
+                      padEnds: false,
                       itemBuilder: (context, index) {
-                        final slide = _slides[index];
-                        // ADDED: pass cache to the page (no visual change)
-                        return BookContentPage(
-                          slide: slide,
-                          cache: cache,
-                        );
+                        final slide = widget.readSlides[index];
+                        return slide == null
+                            ? const Center(child: Text('شريحة غير متوفرة'))
+                            : BookContentPage(slide: slide);
                       },
                     ),
                   ),
@@ -240,7 +246,20 @@ class _BookContentScreenState extends State<BookContentScreen> {
                     child: progressProvider.currentPage ==
                             progressProvider.totalPages - 1
                         ? ElevatedButton(
-                            onPressed: () {
+                            onPressed: () async {
+                              // Get the current user to mark book as finished
+                              final userProvider = Provider.of<UserProvider>(context, listen: false);
+                              final user = userProvider.user;
+                              
+                              if (user != null) {
+                                // Mark the book as finished in the database
+                                await ApiService.markBookAsFinished(
+                                  user.id, 
+                                  widget.bookId, 
+                                  progressProvider.currentPage
+                                );
+                              }
+                              
                               Navigator.pop(context);
                               progressProvider.loadProgress();
                             },

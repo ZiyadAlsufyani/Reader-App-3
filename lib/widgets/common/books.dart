@@ -55,7 +55,7 @@ class _BookCardState extends State<BookCard> {
         title: widget.read.title,
         description: widget.read.description ?? '',
         thumbnailUrl: widget.read.thumbnailUrl,
-        authorName: widget.read.AuthorName,
+        authorName: widget.read.authorName,
         thumbnailBytes: bytes,
       );
       await box.put(widget.read.id, updated.toJson());
@@ -181,7 +181,7 @@ class _BookCardState extends State<BookCard> {
                         const SizedBox(height: 2),
                         // Author name
                         Text(
-                          widget.read.AuthorName,
+                          widget.read.authorName,
                           style: Theme.of(context).textTheme.bodySmall,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

@@ -2,12 +2,12 @@ import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
 import 'package:reader_app/models/User.dart';
 import 'package:reader_app/Network/API/api_service.dart';
+import 'package:reader_app/services/analytics_service.dart';
 
 /// Signs a user up with a username, password, and email. The required
 /// attributes may be different depending on your app's configuration.
 Future<void> signUpUser({
   required String email,
-  required String username,
   required String givenName,
   required String password,
 }) async {
@@ -15,7 +15,6 @@ Future<void> signUpUser({
     final userAttributes = {
       AuthUserAttributeKey.email: email,
       AuthUserAttributeKey.givenName: givenName,
-      AuthUserAttributeKey.preferredUsername: username,
     };
     final result = await Amplify.Auth.signUp(
       username: email,
@@ -26,9 +25,10 @@ Future<void> signUpUser({
     );
     await _handleSignUpResult(result);
 
-    // Identify user in Analytics after successful sign up
+    // Track sign up with email/password method and identify user
     if (result.nextStep.signUpStep == AuthSignUpStep.done) {
-      await _identifyUser();
+      await AnalyticsService().trackSignUp('email_password');
+      await _identifyUserInFirebase();
     }
   } on AuthException catch (e) {
     safePrint('Error signing up user: ${e.message}');
@@ -80,11 +80,15 @@ Future<SignInResult> signInUser({
         // Try to create user record - this will only succeed for first-time users
         // since the User model has owner-based authorization
         await initializeUserRecord();
-        // Identify user in Analytics after successful sign in
-        await _identifyUser();
+        // Track login with email/password method and identify user
+        await AnalyticsService().trackLogin('email_password');
+        await _identifyUserInFirebase();
       } catch (e) {
         // If the user record already exists, this will fail silently
         safePrint('User record may already exist: $e');
+        // Still track login and identify user even if user record already exists
+        await AnalyticsService().trackLogin('email_password');
+        await _identifyUserInFirebase();
       }
     }
 
@@ -101,6 +105,36 @@ Future<void> signOutCurrentUser() async {
     safePrint('Sign out completed successfully');
   } else if (result is CognitoFailedSignOut) {
     safePrint('Error signing user out: ${result.exception.message}');
+  }
+}
+
+/// Signs in user with Google using Amplify Auth Social Sign-In
+Future<void> socialSignIn() async {
+  try {
+    final result = await Amplify.Auth.signInWithWebUI(
+      provider: AuthProvider.google,
+    );
+    safePrint('Sign in result: $result');
+    
+    // If sign-in is successful, initialize user record and identify user
+    if (result.isSignedIn) {
+      try {
+        // Try to create user record - this will only succeed for first-time users
+        await initializeUserRecord();
+        // Track login with Google method and identify user
+        await AnalyticsService().trackLogin('google');
+        await _identifyUserInFirebase();
+      } catch (e) {
+        // If the user record already exists, this will fail silently
+        safePrint('User record may already exist: $e');
+        // Still track login and identify user even if user record already exists
+        await AnalyticsService().trackLogin('google');
+        await _identifyUserInFirebase();
+      }
+    }
+  } on AuthException catch (e) {
+    safePrint('Error signing in: ${e.message}');
+    rethrow;
   }
 }
 
@@ -155,14 +189,12 @@ Future<void> confirmResetPassword({
 
 Future<void> _createUserRecord(
   String userId,
-  String username,
   String email,
   String givenName,
 ) async {
   try {
     final user = User(
       id: userId,
-      username: username,
       email: email,
       givenName: givenName,
       dailyStreak: 0,
@@ -197,10 +229,7 @@ Future<void> initializeUserRecord() async {
 
     // 3. No existing record, so fetch attributes and create the record
     final attributes = await Amplify.Auth.fetchUserAttributes();
-    final username = attributes
-        .firstWhere((attr) =>
-            attr.userAttributeKey == AuthUserAttributeKey.preferredUsername)
-        .value;
+    
     final email = attributes
         .firstWhere(
             (attr) => attr.userAttributeKey == AuthUserAttributeKey.email)
@@ -212,18 +241,21 @@ Future<void> initializeUserRecord() async {
 
     await _createUserRecord(
       userId,
-      username,
       email,
       givenName,
     );
+    
+    // Track sign up with Google since this is called during social sign-in for new users
+    await AnalyticsService().trackSignUp('google');
+    await _identifyUserInFirebase();
   } catch (e) {
     safePrint('Error initializing user record: $e');
     rethrow;
   }
 }
 
-/// Identifies the user in Analytics with their attributes
-Future<void> _identifyUser() async {
+/// Identifies the user in Firebase Analytics with their attributes
+Future<void> _identifyUserInFirebase() async {
   try {
     final userAttributes = await Amplify.Auth.fetchUserAttributes();
 
@@ -240,29 +272,16 @@ Future<void> _identifyUser() async {
         .firstWhere((element) =>
             element.userAttributeKey == AuthUserAttributeKey.givenName)
         .value;
-    final username = userAttributes
-        .firstWhere((element) =>
-            element.userAttributeKey == AuthUserAttributeKey.preferredUsername)
-        .value;
 
-    // Create user profile
-    final userProfile = UserProfile(
-        name: givenName,
-        email: email,
-        location: const UserProfileLocation(
-          country: 'SA', // Saudi Arabia
-        ),
-        customProperties: CustomProperties()
-          ..addStringProperty('username', username));
-
-    // Record user identification
-    await Amplify.Analytics.identifyUser(
-      userId: currentUser.userId,
-      userProfile: userProfile,
+    // Identify user in Firebase Analytics
+    await AnalyticsService().identifyUser(
+      currentUser.userId,
+      email: email,
+      name: givenName,
     );
 
-    safePrint('Successfully identified user in Analytics');
+    safePrint('Successfully identified user in Firebase Analytics');
   } catch (e) {
-    safePrint('Error identifying user: $e');
+    safePrint('Error identifying user in Firebase Analytics: $e');
   }
 }
