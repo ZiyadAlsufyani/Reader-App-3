@@ -33,6 +33,10 @@ migrate_working_dir/
 .pub/
 /build/
 
+# Test coverage reports
+coverage/
+
+
 # Symbolication related
 app.*.symbols
 
