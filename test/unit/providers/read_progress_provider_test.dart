@@ -94,10 +94,101 @@ void main() {
         notified = true;
       });
 
-      provider.totalPages = 20;
-      // Note: totalPages doesn't trigger notifyListeners in current implementation
-      // This tests the field assignment
+      provider.setTotalPages(20);
       expect(provider.totalPages, 20);
+      expect(notified, true);
+    });
+
+    test('should notify listeners when updating page', () {
+      var notificationCount = 0;
+      provider.addListener(() {
+        notificationCount++;
+      });
+
+      provider.setCurrentBook('book1', 'Test Book');
+      provider.setTotalPages(10);
+      expect(notificationCount, 2);
+      
+      provider.updatePage(3);
+      expect(provider.currentPage, 3);
+      expect(notificationCount, 3);
+    });
+
+    test('should notify listeners when setting current book', () {
+      var notified = false;
+      provider.addListener(() {
+        notified = true;
+      });
+
+      provider.setCurrentBook('book123', 'My Test Book');
+      expect(notified, true);
+    });
+
+    test('should reset state when switching to different book', () {
+      provider.setCurrentBook('book1', 'First Book');
+      provider.setTotalPages(10);
+      provider.updatePage(5);
+      
+      expect(provider.currentPage, 5);
+      
+      // Switch to different book
+      provider.setCurrentBook('book2', 'Second Book');
+      expect(provider.currentPage, 0); // Should reset to 0
+    });
+
+    test('should not reset state when setting same book', () {
+      provider.setCurrentBook('book1', 'First Book');
+      provider.setTotalPages(10);
+      provider.updatePage(5);
+      
+      expect(provider.currentPage, 5);
+      
+      // Set same book again with different title
+      provider.setCurrentBook('book1', 'First Book Updated');
+      expect(provider.currentPage, 5); // Should NOT reset
+    });
+  });
+
+  group('ReadProgressProvider Completion Tracking', () {
+    late ReadProgressProvider provider;
+
+    setUp(() {
+      provider = ReadProgressProvider();
+    });
+
+    tearDown(() {
+      provider.dispose();
+    });
+
+    test('should identify completed books correctly', () {
+      provider.setTotalPages(5);
+      expect(provider.isCompleted, false);
+      
+      provider.updatePage(4); // Last page (0-indexed)
+      expect(provider.isCompleted, true);
+    });
+
+    test('should not mark book as completed for middle pages', () {
+      provider.setTotalPages(10);
+      provider.updatePage(4);
+      expect(provider.isCompleted, false);
+    });
+
+    test('should handle single page book as completed', () {
+      provider.setTotalPages(1);
+      expect(provider.isCompleted, true);
+    });
+  });
+
+  group('ReadProgressProvider Additional Tests', () {
+    late ReadProgressProvider provider;
+
+    setUp(() {
+      provider = ReadProgressProvider();
+    });
+
+    tearDown(() {
+      provider.dispose();
     });
 
     test('should handle multiple listener registrations', () {
@@ -107,17 +198,12 @@ void main() {
       provider.addListener(() => count1++);
       provider.addListener(() => count2++);
 
-      // Trigger a notification by calling notifyListeners indirectly
-      // In actual usage, this would happen through loadProgress or other methods
-      provider.totalPages = 10;
-
-      // Both listeners should be registered
-      expect(count1, equals(count2));
+      provider.setTotalPages(10);
+      expect(count1, greaterThan(0));
+      expect(count2, greaterThan(0));
     });
 
     test('should clean up resources on dispose', () {
-      // Don't call dispose here - tearDown will handle it
-      // Just verify the provider is in a valid state before disposal
       expect(provider.currentPage, equals(0));
     });
   });
