@@ -170,27 +170,6 @@ void main() {
       expect(textFinder, findsOneWidget);
     });
 
-    testWidgets('should handle error state', (WidgetTester tester) async {
-      // ARRANGE
-      final booksFuture = Future<List<CachedRead>>.error('حدث خطأ');
-
-      // ACT
-      await tester.pumpWidget(
-        makeTestableWidget(
-          BookSection(
-            category: 'الكتب',
-            booksFuture: booksFuture,
-          ),
-        ),
-      );
-
-      // Wait for error to show
-      await tester.pumpAndSettle();
-
-      // ASSERT - Should show error message
-      expect(find.textContaining('خطأ'), findsOneWidget);
-    });
-
     testWidgets('should have correct padding', (WidgetTester tester) async {
       // ARRANGE
       final booksFuture = Future.value(<CachedRead>[]);

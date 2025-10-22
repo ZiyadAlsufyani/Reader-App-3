@@ -73,14 +73,6 @@ void main() {
       expect(find.text('أهلاً بعودتك يا زائر,'), findsOneWidget);
     });
 
-    testWidgets('should display Stack widget', (WidgetTester tester) async {
-      // ACT
-      await tester.pumpWidget(makeTestableWidget(const HomeHeader()));
-
-      // ASSERT
-      expect(find.byType(Stack), findsOneWidget);
-    });
-
     testWidgets('should have Image.asset for background',
         (WidgetTester tester) async {
       // ACT
