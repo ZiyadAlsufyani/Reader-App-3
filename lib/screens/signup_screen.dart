@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../Network/auth/signup_form.dart';
-import '../Network/auth/auth_service.dart';
+import '../network/auth/signup_form.dart';
+import '../network/auth/auth_service.dart';
 import '../screens/main_screen.dart';
 import '../providers/user_provider.dart';
 import 'package:reader_app/core/palette.dart';
@@ -12,13 +12,129 @@ class SignUpScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final screenHeight = media.size.height;
+    final screenWidth = media.size.width;
+    // Responsive sizes for header and helper texts
+    final double titleSize =
+        screenWidth >= 390 ? 28 : (screenWidth >= 360 ? 26 : 24);
+    final double subtitleSize =
+        screenWidth >= 390 ? 16 : (screenWidth >= 360 ? 15 : 14);
+
     return Scaffold(
-        body: Center(
-      child: Padding(
-        padding: EdgeInsets.all(24.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [BookPalette.paper, BookPalette.paper2],
+          ),
+        ),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 20.0),
+            child: Column(
+              children: [
+                SizedBox(height: screenHeight * 0.03),
+                // Compact Header: Icon + Texts in one row
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [BookPalette.forest, BookPalette.leather],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(14),
+                        boxShadow: [
+                          BoxShadow(
+                            color: BookPalette.forest.withOpacity(0.35),
+                            blurRadius: 12,
+                            offset: const Offset(0, 5),
+                          ),
+                        ],
+                      ),
+                      child: const Icon(
+                        Icons.person_add_rounded,
+                        size: 28,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'انضم إلينا!',
+                          style: TextStyle(
+                            fontSize: titleSize,
+                            fontWeight: FontWeight.bold,
+                            color: BookPalette.ink,
+                            letterSpacing: 1.2,
+                            shadows: [
+                              Shadow(
+                                color: Colors.black.withOpacity(0.08),
+                                offset: const Offset(0, 2),
+                                blurRadius: 4,
+                              ),
+                            ],
+                          ),
+                          textAlign: TextAlign.right,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'أنشئ حسابك وابدأ رحلتك في عالم القراءة',
+                          style: TextStyle(
+                            fontSize: subtitleSize,
+                            color: BookPalette.ink.withOpacity(0.8),
+                            height: 1.3,
+                          ),
+                          textAlign: TextAlign.right,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                SizedBox(height: screenHeight * 0.025),
+                // Signup Form Card
+                Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 20,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: const SignUpForm(),
+                ),
+                SizedBox(height: screenHeight * 0.02),
+                // Social Login Section
+                _buildSocialLoginSection(context),
+                SizedBox(height: screenHeight * 0.02),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSocialLoginSection(BuildContext context) {
+    return Column(
+      children: [
+        Row(
           children: [
             Expanded(
               child: Container(
@@ -57,11 +173,13 @@ class SignUpScreen extends StatelessWidget {
                     await socialSignIn();
                     if (context.mounted) {
                       // Load user data after successful Google sign-in
-                      await Provider.of<UserProvider>(context, listen: false).loadUser();
+                      await Provider.of<UserProvider>(context, listen: false)
+                          .loadUser();
                       // Navigate to MainScreen
                       Navigator.pushReplacement(
                         context,
-                        MaterialPageRoute(builder: (context) => const MainScreen()),
+                        MaterialPageRoute(
+                            builder: (context) => const MainScreen()),
                       );
                     }
                   } catch (e) {

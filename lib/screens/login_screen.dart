@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../Network/auth/login_form.dart';
-import '../Network/auth/auth_service.dart';
+import '../network/auth/login_form.dart';
+import '../network/auth/auth_service.dart';
 import '../screens/main_screen.dart';
 import '../providers/user_provider.dart';
 import 'package:reader_app/core/palette.dart';
@@ -12,6 +12,8 @@ class LoginScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final screenHeight = MediaQuery.of(context).size.height;
+
     return Scaffold(
       body: Container(
         width: double.infinity,
@@ -225,17 +227,20 @@ class LoginScreen extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
-                'مرحباً بعودتك!',
-                style: Theme.of(context).textTheme.headlineLarge,
+              Icon(
+                icon,
+                size: 20,
+                color: Colors.white,
               ),
-              SizedBox(height: 16),
-              // Text(
-              //   'أدخل بريدك الإلكتروني وكلمة المرور لتسجيل الدخول.',
-              //   style: TextStyle(fontSize: 16, color: Colors.grey[700]),
-              // ),
-              // SizedBox(height: 32),
-              LoginForm(),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
+              ),
             ],
           ),
         ),
