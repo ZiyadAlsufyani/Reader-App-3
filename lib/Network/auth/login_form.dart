@@ -97,6 +97,10 @@ class _LoginFormState extends State<LoginForm> {
   InputDecoration _inputDecoration(String label) {
     return InputDecoration(
       labelText: label,
+      labelStyle: TextStyle(
+        color: Colors.grey.shade600,
+        fontSize: 15,
+      ),
       floatingLabelBehavior: FloatingLabelBehavior.auto,
       filled: true,
       fillColor: Colors.grey.shade50,
@@ -116,10 +120,6 @@ class _LoginFormState extends State<LoginForm> {
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: const BorderSide(color: BookPalette.error, width: 2),
-      ),
-      labelStyle: TextStyle(
-        color: Colors.grey.shade600,
-        fontSize: 15,
       ),
     );
   }
@@ -159,48 +159,21 @@ class _LoginFormState extends State<LoginForm> {
                   ),
                 );
               },
-              child: const Text(
+              child: Text(
                 'نسيت كلمة المرور؟',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: BookPalette.forest,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
           ),
           const SizedBox(height: 24),
-          SizedBox(
-            width: double.infinity,
-            height: 52,
-            child: ElevatedButton(
-              onPressed: _isLoading ? null : _submit,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: BookPalette.forest,
-                foregroundColor: Colors.white,
-                elevation: 8,
-                shadowColor: BookPalette.forest.withOpacity(0.3),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: _isLoading
-                  ? const SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                        strokeWidth: 2,
-                      ),
-                    )
-                  : const Text(
-                      'تسجيل دخول',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+          ElevatedButton(
+            onPressed: _isLoading ? null : _submit,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: BookPalette.forest,
+              shadowColor: BookPalette.forest.withOpacity(0.3),
             ),
+            child:
+                _isLoading ? CircularProgressIndicator() : Text('تسجيل دخول'),
           ),
           const SizedBox(height: 18),
           Row(
@@ -208,23 +181,18 @@ class _LoginFormState extends State<LoginForm> {
             children: [
               Text(
                 'ليس لديك حساب؟ ',
-                style: TextStyle(
-                  fontSize: 15,
-                  color: Colors.grey.shade600,
-                ),
+                style: Theme.of(context).textTheme.bodySmall,
               ),
               TextButton(
                 onPressed: () => Navigator.pushReplacement(
                   context,
                   MaterialPageRoute(builder: (_) => const SignUpScreen()),
                 ),
-                child: const Text(
+                child: Text(
                   'سجل الآن',
-                  style: TextStyle(
-                    fontSize: 15,
-                    color: BookPalette.forest,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall!.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                 ),
               ),
             ],

@@ -121,36 +121,6 @@ class _SignUpFormState extends State<SignUpForm> {
     }
   }
 
-  InputDecoration _inputDecoration(String label) {
-    return InputDecoration(
-      labelText: label,
-      floatingLabelBehavior: FloatingLabelBehavior.auto,
-      filled: true,
-      fillColor: Colors.grey.shade50,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(color: Colors.grey.shade200),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: BookPalette.forest, width: 2),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: BookPalette.error, width: 1),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: BookPalette.error, width: 2),
-      ),
-      labelStyle: TextStyle(
-        color: Colors.grey.shade600,
-        fontSize: 15,
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Form(
@@ -160,107 +130,76 @@ class _SignUpFormState extends State<SignUpForm> {
           TextFormField(
             controller: _nameController,
             textAlign: TextAlign.right,
-            decoration: _inputDecoration('الاسم'),
+            decoration: InputDecoration(labelText: 'الاسم'),
             validator: validateName,
-            style: const TextStyle(fontSize: 16),
           ),
           const SizedBox(height: 14),
           TextFormField(
             controller: _emailController,
             textAlign: TextAlign.right,
             keyboardType: TextInputType.emailAddress,
-            decoration: _inputDecoration('البريد الإلكتروني'),
+            decoration: InputDecoration(
+              labelText: 'البريد الإلكتروني',
+            ),
             validator: validateEmail,
-            style: const TextStyle(fontSize: 16),
           ),
           const SizedBox(height: 14),
           TextFormField(
             controller: _passwordController,
             textAlign: TextAlign.right,
             obscureText: true,
-            decoration: _inputDecoration('كلمة المرور'),
+            decoration: InputDecoration(labelText: 'كلمة المرور'),
             validator: validatePassword,
-            style: const TextStyle(fontSize: 16),
           ),
           const SizedBox(height: 14),
           TextFormField(
             controller: _confirmPasswordController,
             textAlign: TextAlign.right,
             obscureText: true,
-            decoration: _inputDecoration('تأكيد كلمة المرور'),
+            decoration: InputDecoration(labelText: 'تأكيد كلمة المرور'),
             validator: (value) =>
                 validateConfirmPassword(value, _passwordController.text),
-            style: const TextStyle(fontSize: 16),
           ),
           const SizedBox(height: 12),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Checkbox(
                 value: _agreedToPolicy,
                 onChanged: (value) {
                   setState(() => _agreedToPolicy = value ?? false);
                 },
-                activeColor: BookPalette.forest,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(3),
-                ),
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    'أوافق على الشروط والأحكام وسياسة الخصوصية',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Colors.grey.shade700,
-                      height: 1.3,
-                    ),
-                  ),
+                child: Text(
+                  'أوافق على الشروط والأحكام وسياسة الخصوصية',
+                  style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 18),
-          SizedBox(
-            width: double.infinity,
-            height: 48,
-            child: ElevatedButton(
-              onPressed: _isLoading ? null : (_agreedToPolicy ? _submit : null),
-              style: ElevatedButton.styleFrom(
-                backgroundColor:
-                    _agreedToPolicy ? BookPalette.forest : Colors.grey.shade300,
-                foregroundColor:
-                    _agreedToPolicy ? Colors.white : Colors.grey.shade600,
-                elevation: _agreedToPolicy ? 6 : 0,
-                shadowColor: _agreedToPolicy
-                    ? BookPalette.forest.withOpacity(0.3)
-                    : Colors.transparent,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: _isLoading
-                  ? const SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                        strokeWidth: 2,
-                      ),
-                    )
-                  : Text(
-                      'إنشاء حساب',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
-                        color: _agreedToPolicy
-                            ? Colors.white
-                            : Colors.grey.shade600,
-                      ),
-                    ),
+          ElevatedButton(
+            onPressed: _isLoading ? null : (_agreedToPolicy ? _submit : null),
+            style: ElevatedButton.styleFrom(
+              backgroundColor:
+                  _agreedToPolicy ? BookPalette.forest : Colors.grey.shade300,
+              foregroundColor:
+                  _agreedToPolicy ? Colors.white : Colors.grey.shade600,
+              elevation: _agreedToPolicy ? 8 : 0,
+              shadowColor: _agreedToPolicy
+                  ? BookPalette.forest.withOpacity(0.3)
+                  : Colors.transparent,
             ),
+            child: _isLoading
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(),
+                  )
+                : Text(
+                    'إنشاء حساب',
+                  ),
           ),
           const SizedBox(height: 14),
           Row(
@@ -268,23 +207,18 @@ class _SignUpFormState extends State<SignUpForm> {
             children: [
               Text(
                 'هل لديك حساب بالفعل؟ ',
-                style: TextStyle(
-                  fontSize: 15,
-                  color: Colors.grey.shade600,
-                ),
+                style: Theme.of(context).textTheme.bodySmall,
               ),
               TextButton(
-                onPressed: () => Navigator.push(
+                onPressed: () => Navigator.pushReplacement(
                   context,
                   MaterialPageRoute(builder: (_) => const LoginScreen()),
                 ),
-                child: const Text(
+                child: Text(
                   'سجل دخول',
-                  style: TextStyle(
-                    fontSize: 15,
-                    color: Color(0xFFff9a9e),
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall!.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
               ),
             ],
