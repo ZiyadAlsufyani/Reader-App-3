@@ -59,7 +59,6 @@ class _MainScreenState extends State<HomeScreen> {
                   const SizedBox(height: 20),
                   BookSection(
                       category: 'الرائجة الآن 🔥', booksFuture: trendingFuture),
-                  ContinueReadingCard(),
                   BookSection(
                       category: 'التاريخ والحضارات 📚',
                       booksFuture: historyFuture),

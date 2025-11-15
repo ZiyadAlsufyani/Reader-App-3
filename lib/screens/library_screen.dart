@@ -4,7 +4,7 @@ import 'package:reader_app/providers/library_provider.dart';
 import 'package:reader_app/providers/user_provider.dart';
 import 'package:reader_app/screens/library/saved_books_screen.dart';
 import 'package:reader_app/screens/library/finished_books_screen.dart';
-import '../widgets/library/library_continue_reading_card.dart';
+import '../widgets/library/continue_reading_card.dart';
 
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({super.key});

@@ -91,7 +91,7 @@ final ThemeData lightTheme = ThemeData(
       ),
       fixedSize: Size(double.maxFinite, 60),
       padding: EdgeInsets.symmetric(vertical: 14, horizontal: 24),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
   ),
   // Switch Theme
@@ -135,7 +135,7 @@ final ThemeData lightTheme = ThemeData(
   // progressIndicatorTheme for loading indicators
   progressIndicatorTheme: ProgressIndicatorThemeData(
       color: light.primaryButtonColor,
-      linearTrackColor: light.bookBackgroundColor,
+      linearTrackColor: light.backgroundColor,
       borderRadius: BorderRadius.circular(4),
       linearMinHeight: 8,
       strokeWidth: 2),
@@ -243,7 +243,7 @@ final ThemeData darkTheme = ThemeData(
       ),
       fixedSize: Size(double.maxFinite, 60),
       padding: EdgeInsets.symmetric(vertical: 14, horizontal: 24),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
   ),
   // Switch Theme
@@ -286,7 +286,7 @@ final ThemeData darkTheme = ThemeData(
   // progressIndicatorTheme for loading indicators
   progressIndicatorTheme: ProgressIndicatorThemeData(
       color: dark.primaryButtonColor,
-      linearTrackColor: dark.bookBackgroundColor,
+      linearTrackColor: dark.backgroundColor,
       borderRadius: BorderRadius.circular(4),
       linearMinHeight: 8,
       strokeWidth: 2),
