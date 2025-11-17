@@ -143,9 +143,8 @@ final ThemeData lightTheme = ThemeData(
     color: light.bookBackgroundColor,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(12),
-      side: BorderSide(color: Colors.grey.shade300, width: 1),
     ),
-    elevation: 0,
+    elevation: 4,
   ),
   cardColor: light.bookBackgroundColor,
   dividerColor: Colors.grey.shade300,
@@ -294,9 +293,8 @@ final ThemeData darkTheme = ThemeData(
     color: dark.bookBackgroundColor,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(16),
-      side: BorderSide(color: Colors.grey.shade800, width: 1),
     ),
-    elevation: 0,
+    elevation: 4,
   ),
   cardColor: dark.bookBackgroundColor,
   dividerColor: Colors.grey.shade800,

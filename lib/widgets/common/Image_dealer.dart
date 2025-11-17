@@ -1,8 +1,7 @@
 // lib/widgets/slideshow/image_dealer.dart
 import 'package:flutter/material.dart';
 import 'package:reader_app/network/cache/slideshow_cache.dart';
-
-import 'package:reader_app/widgets/common/ImageFetchTypes.dart';
+import 'package:reader_app/widgets/common/image_fetch_types.dart';
 
 class ImageDealer extends StatefulWidget {
   final String imageUrl;

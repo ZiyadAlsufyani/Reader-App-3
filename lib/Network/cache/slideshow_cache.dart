@@ -5,26 +5,36 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:reader_app/widgets/common/ImageFetchTypes.dart';
+import 'package:reader_app/widgets/common/image_fetch_types.dart';
 
 class _Lru<K, V> {
   final int max;
   final _m = LinkedHashMap<K, V>();
   _Lru(this.max);
-  V? get(K k) { final v = _m.remove(k); if (v != null) _m[k] = v; return v; }
-  void put(K k, V v) { if (_m.containsKey(k)) _m.remove(k); _m[k] = v; if (_m.length > max) _m.remove(_m.keys.first); }
+  V? get(K k) {
+    final v = _m.remove(k);
+    if (v != null) _m[k] = v;
+    return v;
+  }
+
+  void put(K k, V v) {
+    if (_m.containsKey(k)) _m.remove(k);
+    _m[k] = v;
+    if (_m.length > max) _m.remove(_m.keys.first);
+  }
+
   bool containsKey(K k) => _m.containsKey(k);
 }
 
 // Tuning knobs (full-only mode)
-const int _kMemEntries         = 48;   // decoded image providers
+const int _kMemEntries = 48; // decoded image providers
 const int _prefetchConcurrency = 3;
-const int _prefetchAhead       = 4;
-const int _prefetchBehind      = 3;
+const int _prefetchAhead = 4;
+const int _prefetchBehind = 3;
 
 // Retention
-const Duration _defaultMaxAge   = Duration(days: 7);
-const int      _defaultMaxBytes = 300 * 1024 * 1024; // 300MB
+const Duration _defaultMaxAge = Duration(days: 7);
+const int _defaultMaxBytes = 300 * 1024 * 1024; // 300MB
 
 class SlideshowCaching {
   final ImageFetcher fetcher;
@@ -46,12 +56,12 @@ class SlideshowCaching {
   int _running = 0;
 
   // Retention policy
-  Duration _maxAge   = _defaultMaxAge;
-  int      _maxBytes = _defaultMaxBytes;
+  Duration _maxAge = _defaultMaxAge;
+  int _maxBytes = _defaultMaxBytes;
 
   void configure({Duration? maxAge, int? maxBytes}) {
-    if (maxAge  != null) _maxAge  = maxAge;
-    if (maxBytes!= null) _maxBytes= maxBytes;
+    if (maxAge != null) _maxAge = maxAge;
+    if (maxBytes != null) _maxBytes = maxBytes;
   }
 
   Future<void> init({required String bookId}) async {
@@ -64,7 +74,8 @@ class SlideshowCaching {
   }
 
   // Always returns FULL image provider. SizeHint param kept for API compatibility.
-  Future<ImageProvider> getImageProvider(String url, [SizeHint _ignored = SizeHint.full]) async {
+  Future<ImageProvider> getImageProvider(String url,
+      [SizeHint _ignored = SizeHint.full]) async {
     if (!_isImage(url)) {
       throw StateError('Requested ImageProvider for non-image url: $url');
     }
@@ -85,7 +96,9 @@ class SlideshowCaching {
       final b = await f.readAsBytes();
       final p = MemoryImage(b);
       _mem.put(url, p);
-      try { await f.setLastModified(DateTime.now()); } catch (_) {}
+      try {
+        await f.setLastModified(DateTime.now());
+      } catch (_) {}
       return p;
     }
 
@@ -109,14 +122,17 @@ class SlideshowCaching {
     if (!_ready || slides.isEmpty) return;
 
     final start = (currentIndex - imagesBehind).clamp(0, slides.length - 1);
-    final end   = (currentIndex + imagesAhead).clamp(0, slides.length - 1);
+    final end = (currentIndex + imagesAhead).clamp(0, slides.length - 1);
 
     final ahead = <String>[];
     final behind = <String>[];
     for (int i = start; i <= end; i++) {
       final url = slides[i];
       if (!_isImage(url)) continue;
-      if (i >= currentIndex) ahead.add(url); else behind.add(url);
+      if (i >= currentIndex)
+        ahead.add(url);
+      else
+        behind.add(url);
     }
 
     _enqueueMany(ahead);
@@ -133,7 +149,9 @@ class SlideshowCaching {
   // ---- queue ----
 
   void _enqueueMany(List<String> urls) {
-    for (final url in urls) { _enqueue(url); }
+    for (final url in urls) {
+      _enqueue(url);
+    }
     _drain();
   }
 
@@ -176,8 +194,9 @@ class SlideshowCaching {
   Future<Uint8List> _getBytes(String url) {
     final existing = _inFlight[url];
     if (existing != null) return existing;
-    final fut = fetcher.fetchBytes(url, size: SizeHint.full)
-      .whenComplete(() => _inFlight.remove(url));
+    final fut = fetcher
+        .fetchBytes(url, size: SizeHint.full)
+        .whenComplete(() => _inFlight.remove(url));
     _inFlight[url] = fut;
     return fut;
   }
@@ -185,10 +204,10 @@ class SlideshowCaching {
   static bool _isImage(String url) {
     final lower = url.toLowerCase();
     return lower.endsWith('.jpg') ||
-           lower.endsWith('.jpeg') ||
-           lower.endsWith('.png') ||
-           lower.endsWith('.webp') ||
-           lower.endsWith('.avif');
+        lower.endsWith('.jpeg') ||
+        lower.endsWith('.png') ||
+        lower.endsWith('.webp') ||
+        lower.endsWith('.avif');
   }
 
   Future<File> _file(String url) async {
@@ -201,7 +220,11 @@ class SlideshowCaching {
       final url = urls[i];
       if (!_isImage(url)) continue;
       final f = await _file(url);
-      if (await f.exists()) { try { await f.delete(); } catch (_) {} }
+      if (await f.exists()) {
+        try {
+          await f.delete();
+        } catch (_) {}
+      }
     }
   }
 
@@ -219,12 +242,15 @@ class SlideshowCaching {
         try {
           final stat = await f.stat();
           final age = now.difference(stat.modified);
-          if (age > _maxAge) { await f.delete(); }
+          if (age > _maxAge) {
+            await f.delete();
+          }
         } catch (_) {}
       }
 
       final freshEntries = await _dir.list(recursive: false).toList();
-      final freshFiles = freshEntries.where((e) => e is File).cast<File>().toList();
+      final freshFiles =
+          freshEntries.where((e) => e is File).cast<File>().toList();
 
       // 2) Size cap
       int totalBytes = 0;
@@ -243,11 +269,13 @@ class SlideshowCaching {
         var bytes = totalBytes;
         for (final e in byOldest) {
           if (bytes <= _maxBytes) break;
-          try { await e.key.delete(); } catch (_) {}
+          try {
+            await e.key.delete();
+          } catch (_) {}
           bytes -= e.value.size;
         }
       }
-    } catch (_) { /* best-effort */ }
+    } catch (_) {/* best-effort */}
   }
 
   static String _sanitize(String s) {

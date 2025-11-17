@@ -29,26 +29,29 @@ class _SavedBooksScreenState extends State<SavedBooksScreen> {
 
   Future<void> _loadBookDetails() async {
     setState(() => _isLoadingBooks = true);
-    
-    final libraryProvider = Provider.of<LibraryProvider>(context, listen: false);
+
+    final libraryProvider =
+        Provider.of<LibraryProvider>(context, listen: false);
     final savedBooks = libraryProvider.savedBooks;
-    
+
     for (final progress in savedBooks) {
-      if (progress.bookId.isNotEmpty && !_booksCache.containsKey(progress.bookId)) {
+      if (progress.bookId.isNotEmpty &&
+          !_booksCache.containsKey(progress.bookId)) {
         try {
           final read = await ApiService.getReadById(progress.bookId);
           if (read != null) {
             _booksCache[progress.bookId] = read;
             // Load thumbnail image
-            final imageProvider = await S3Service().imageProvider(read.thumbnailUrl);
+            final imageProvider =
+                await S3Service().imageProvider(read.thumbnailUrl);
             _imageCache[progress.bookId] = imageProvider;
           }
         } catch (e) {
-          print('Error loading book ${progress.bookId}: $e');
+          print('حدث خطأ ${progress.bookId}: $e');
         }
       }
     }
-    
+
     if (mounted) {
       setState(() => _isLoadingBooks = false);
     }
@@ -57,7 +60,8 @@ class _SavedBooksScreenState extends State<SavedBooksScreen> {
   Future<void> _refreshData() async {
     final user = Provider.of<UserProvider>(context, listen: false).user;
     if (user != null) {
-      await Provider.of<LibraryProvider>(context, listen: false).fetchData(user.id);
+      await Provider.of<LibraryProvider>(context, listen: false)
+          .fetchData(user.id);
       await _loadBookDetails();
     }
   }
@@ -66,7 +70,7 @@ class _SavedBooksScreenState extends State<SavedBooksScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Saved Books'),
+        title: const Text('المحفوظات'),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -81,7 +85,7 @@ class _SavedBooksScreenState extends State<SavedBooksScreen> {
           }
 
           final savedBooks = libraryProvider.savedBooks;
-          
+
           if (savedBooks.isEmpty) {
             return const Center(
               child: Column(
@@ -90,12 +94,12 @@ class _SavedBooksScreenState extends State<SavedBooksScreen> {
                   Icon(Icons.bookmark_border, size: 64, color: Colors.grey),
                   SizedBox(height: 16),
                   Text(
-                    'No saved books yet',
+                    'لاتوجد كتب محفوظة',
                     style: TextStyle(fontSize: 18, color: Colors.grey),
                   ),
                   SizedBox(height: 8),
                   Text(
-                    'Books you save for later will appear here',
+                    'احفظ الكتب للعودة إليها لاحقًا',
                     style: TextStyle(color: Colors.grey),
                   ),
                 ],
@@ -110,7 +114,7 @@ class _SavedBooksScreenState extends State<SavedBooksScreen> {
               itemCount: savedBooks.length,
               itemBuilder: (context, index) {
                 final progress = savedBooks[index];
-                
+
                 final book = _booksCache[progress.bookId];
                 final imageProvider = _imageCache[progress.bookId];
 
@@ -135,7 +139,8 @@ class _SavedBooksScreenState extends State<SavedBooksScreen> {
       if (book == null) return;
 
       final slides = await ApiService.listSlidesByRead(progress.bookId);
-      final bookWithSlides = book.copyWith(slides: slides.whereType<Slide>().toList());
+      final bookWithSlides =
+          book.copyWith(slides: slides.whereType<Slide>().toList());
 
       if (mounted) {
         Navigator.push(
@@ -152,7 +157,7 @@ class _SavedBooksScreenState extends State<SavedBooksScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error opening book: $e')),
+          SnackBar(content: Text('حدث خطأ اثناء فتح الكتاب: $e')),
         );
       }
     }
@@ -174,9 +179,9 @@ class _SavedBookCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final displayTitle = book?.title ?? 'Loading...';
+    final displayTitle = book?.title ?? 'كتاب غير معروف';
     final displayAuthor = book?.authorName ?? '';
-    
+
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -194,7 +199,8 @@ class _SavedBookCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
                   image: imageProvider != null
-                      ? DecorationImage(image: imageProvider!, fit: BoxFit.cover)
+                      ? DecorationImage(
+                          image: imageProvider!, fit: BoxFit.cover)
                       : null,
                   color: Colors.grey.shade200,
                 ),
@@ -215,7 +221,7 @@ class _SavedBookCard extends StatelessWidget {
                     if (displayAuthor.isNotEmpty) ...[
                       const SizedBox(height: 4),
                       Text(
-                        'by $displayAuthor',
+                        'من $displayAuthor',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
@@ -225,7 +231,7 @@ class _SavedBookCard extends StatelessWidget {
                         Icon(Icons.bookmark, size: 16, color: Colors.blue),
                         const SizedBox(width: 4),
                         Text(
-                          'Saved',
+                          'مكملة',
                           style: TextStyle(color: Colors.blue, fontSize: 12),
                         ),
                       ],
