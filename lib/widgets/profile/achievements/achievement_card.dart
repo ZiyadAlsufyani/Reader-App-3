@@ -21,15 +21,6 @@ class AchievementCard extends StatelessWidget {
     // return a card with an icon, title, subtitle, and
     // different styles based on unlocked status
     return Card(
-      // Card style
-      elevation: 0,
-      color: Theme.of(context).cardColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22),
-        side: BorderSide(
-            color: unlocked ? accent : Theme.of(context).dividerColor,
-            width: 1),
-      ),
       // Card content
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),

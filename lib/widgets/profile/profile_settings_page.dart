@@ -9,14 +9,7 @@ class ProfileSettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final borderColor = Theme.of(context).dividerColor;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).appBarTheme.backgroundColor,
-        borderRadius: const BorderRadius.all(Radius.circular(24)),
-        border: Border.all(color: borderColor, width: 1),
-      ),
+    return Card(
       child: ListView(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),

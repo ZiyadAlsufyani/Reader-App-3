@@ -15,12 +15,6 @@ class ProfileInfoCard extends StatelessWidget {
       child: SizedBox(
         width: double.infinity,
         child: Card(
-          color: Theme.of(context).cardColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: BorderSide(color: Theme.of(context).dividerColor, width: 1.2),
-          ),
-          elevation: 0,
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
