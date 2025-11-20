@@ -20,14 +20,11 @@ class PagesSelectionBar extends StatelessWidget {
         int reverseIndex(int i) => labels.length - 1 - i;
 
         return Container(
-          margin: const EdgeInsets.only(top: 16),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            color: Theme.of(context).appBarTheme.backgroundColor,
-            border: Border.all(
-              color: Theme.of(context).dividerColor,
-              width: 1.2,
+            borderRadius: BorderRadius.all(
+              Radius.circular(24),
             ),
+            color: Theme.of(context).appBarTheme.backgroundColor,
           ),
           child: Stack(
             children: [
@@ -41,7 +38,9 @@ class PagesSelectionBar extends StatelessWidget {
                 width: itemWidth,
                 child: Container(
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.all(
+                      Radius.circular(24),
+                    ),
                     color: Theme.of(context).primaryColor,
                   ),
                 ),
@@ -49,6 +48,7 @@ class PagesSelectionBar extends StatelessWidget {
               // This is the row of selectable buttons on top
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   _iconButton(context, Icons.grid_view_rounded, 0, 'نظرة عامة'),
                   _iconButton(

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:reader_app/Network/cache/cached_read.dart';
 import 'package:reader_app/models/Read.dart';
-import 'package:reader_app/widgets/common/books.dart';
+import 'package:reader_app/widgets/common/book_card.dart';
 
 class BookSection extends StatelessWidget {
   final String category;

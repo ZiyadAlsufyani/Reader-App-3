@@ -9,77 +9,77 @@ class ProfileInfoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = context.watch<UserProvider>().user;
     final name = user?.givenName ?? 'مستخدم';
+    final createdDate = user!.createdAt;
 
-    return Card(
-      color: Theme.of(context).cardColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: Theme.of(context).dividerColor, width: 1.2),
-      ),
-      elevation: 0,
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            CircleAvatar(
-              radius: 48,
-              backgroundColor:
-                  Theme.of(context).primaryColor.withValues(alpha: 0.15),
-              child: Icon(
-                Icons.person,
-                size: 48,
-                color: Theme.of(context).primaryColor,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              name,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'قارئ مميز منذ 2020',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: const [
-                _Stat(number: '24', label: 'متابع'),
-                _Stat(number: '8', label: 'مراجعة'),
-                _Stat(number: '142', label: 'كتاب مقروء'),
+    return Center(
+      child: SizedBox(
+        width: double.infinity,
+        child: Card(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                CircleAvatar(
+                  radius: 48,
+                  backgroundColor: Theme.of(context).primaryColor.withAlpha(38),
+                  child: Icon(
+                    Icons.person,
+                    size: 48,
+                    color: Theme.of(context).primaryColor,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  name,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'قارئ مميز منذ $createdDate',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                //// THERE ARE NO USERSTATICS IN DATABASE SCHEMA YET
+                // const SizedBox(height: 16),
+                // Row(
+                //   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                //   children: const [
+                //     _Stat(number: '24', label: 'متابع'),
+                //     _Stat(number: '8', label: 'مراجعة'),
+                //     _Stat(number: '142', label: 'كتاب مقروء'),
+                //   ],
+                // )
               ],
-            )
-          ],
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-class _Stat extends StatelessWidget {
-  final String number;
-  final String label;
-  const _Stat({required this.number, required this.label});
+// class _Stat extends StatelessWidget {
+//   final String number;
+//   final String label;
+//   const _Stat({required this.number, required this.label});
 
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(
-          number,
-          style: Theme.of(context)
-              .textTheme
-              .titleMedium
-              ?.copyWith(fontWeight: FontWeight.w700),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: Theme.of(context).textTheme.bodySmall,
-        )
-      ],
-    );
-  }
-}
+//   @override
+//   Widget build(BuildContext context) {
+//     return Column(
+//       children: [
+//         Text(
+//           number,
+//           style: Theme.of(context)
+//               .textTheme
+//               .titleMedium
+//               ?.copyWith(fontWeight: FontWeight.w700),
+//         ),
+//         const SizedBox(height: 4),
+//         Text(
+//           label,
+//           style: Theme.of(context).textTheme.bodySmall,
+//         )
+//       ],
+//     );
+//   }
+// }

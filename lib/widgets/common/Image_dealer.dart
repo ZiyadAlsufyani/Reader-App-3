@@ -1,8 +1,7 @@
 // lib/widgets/slideshow/image_dealer.dart
 import 'package:flutter/material.dart';
-import 'package:reader_app/Network/cache/Slidshow_Cashing.dart';
-
-import 'package:reader_app/widgets/common/ImageFetchTypes.dart';
+import 'package:reader_app/network/cache/slideshow_cache.dart';
+import 'package:reader_app/widgets/common/image_fetch_types.dart';
 
 class ImageDealer extends StatefulWidget {
   final String imageUrl;
@@ -37,7 +36,8 @@ class _ImageDealerState extends State<ImageDealer> {
   Future<void> _loadMediumThenScheduleFull() async {
     try {
       if (widget.imageUrl.isEmpty) return;
-      final p = await widget.cache.getImageProvider(widget.imageUrl, SizeHint.medium);
+      final p =
+          await widget.cache.getImageProvider(widget.imageUrl, SizeHint.medium);
       if (!mounted) return;
       setState(() => _provider = p);
     } catch (e, st) {
@@ -50,7 +50,8 @@ class _ImageDealerState extends State<ImageDealer> {
   Future<void> _ensureFullNow() async {
     try {
       await widget.cache.ensureFull(widget.imageUrl);
-      final full = await widget.cache.getImageProvider(widget.imageUrl, SizeHint.full);
+      final full =
+          await widget.cache.getImageProvider(widget.imageUrl, SizeHint.full);
       if (!mounted) return;
       setState(() => _provider = full);
     } catch (e, st) {

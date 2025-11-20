@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../Network/auth/signup_form.dart';
-import '../Network/auth/auth_service.dart';
+import '../network/auth/signup_form.dart';
+import '../network/auth/auth_service.dart';
 import '../screens/main_screen.dart';
 import '../providers/user_provider.dart';
 import 'package:reader_app/core/palette.dart';
@@ -173,11 +173,13 @@ class SignUpScreen extends StatelessWidget {
                     await socialSignIn();
                     if (context.mounted) {
                       // Load user data after successful Google sign-in
-                      await Provider.of<UserProvider>(context, listen: false).loadUser();
+                      await Provider.of<UserProvider>(context, listen: false)
+                          .loadUser();
                       // Navigate to MainScreen
                       Navigator.pushReplacement(
                         context,
-                        MaterialPageRoute(builder: (context) => const MainScreen()),
+                        MaterialPageRoute(
+                            builder: (context) => const MainScreen()),
                       );
                     }
                   } catch (e) {

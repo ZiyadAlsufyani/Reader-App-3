@@ -9,14 +9,7 @@ class ProfileSettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final borderColor = Theme.of(context).dividerColor;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).appBarTheme.backgroundColor,
-        borderRadius: const BorderRadius.all(Radius.circular(24)),
-        border: Border.all(color: borderColor, width: 1),
-      ),
+    return Card(
       child: ListView(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
@@ -102,14 +95,11 @@ class ProfileSettingsPage extends StatelessWidget {
           leading: Icon(
             icon,
             color: Theme.of(context).textTheme.bodyMedium?.color,
+            size: 28, // Increased icon size
           ),
-          title: Text(
-            label,
-            style: TextStyle(
-              color: Theme.of(context).textTheme.bodyMedium?.color,
-            ),
-          ),
-          trailing: const Icon(Icons.expand_more),
+          title: Text(label, style: Theme.of(context).textTheme.bodyMedium),
+          trailing:
+              const Icon(Icons.expand_more, size: 28), // Increased icon size
           children: subItems,
         ),
       ),
@@ -137,10 +127,14 @@ class ProfileSettingsPage extends StatelessWidget {
         leading: Icon(
           icon,
           color: labelColor ?? Theme.of(context).colorScheme.primary,
+          size: 28, // Increased icon size
         ),
         title: Text(
           label,
-          style: TextStyle(color: labelColor),
+          style: Theme.of(context)
+              .textTheme
+              .bodyMedium
+              ?.copyWith(color: labelColor),
         ),
         onTap: onTap,
       ),
@@ -153,13 +147,9 @@ class ProfileSettingsPage extends StatelessWidget {
       leading: Icon(
         icon,
         color: Theme.of(context).textTheme.bodyMedium?.color, // opposite color
+        size: 28, // Increased icon size
       ),
-      title: Text(
-        label,
-        style: TextStyle(
-          color: Theme.of(context).textTheme.bodyMedium?.color,
-        ),
-      ),
+      title: Text(label, style: Theme.of(context).textTheme.bodyMedium),
       onTap: () {},
     );
   }
@@ -173,19 +163,16 @@ class ProfileSettingsPage extends StatelessWidget {
       leading: Icon(
         Icons.brightness_6,
         color: Theme.of(context).textTheme.bodyMedium?.color, // subitem color
+        size: 18, // Increased icon size
       ),
-      title: Text(
-        isDarkMode ? 'الوضع الليلي' : 'الوضع النهاري',
-        style: TextStyle(
-          color: Theme.of(context).textTheme.bodyMedium?.color,
-        ),
-      ),
+      title: Text(isDarkMode ? 'الوضع الليلي' : 'الوضع النهاري',
+          style: Theme.of(context).textTheme.bodyMedium),
       trailing: Transform.scale(
         scale: 1.1,
         child: Switch(
           value: isDarkMode,
           onChanged: (value) => themeProvider.toggleTheme(value),
-          trackColor: MaterialStateProperty.resolveWith<Color>((states) {
+          trackColor: WidgetStateProperty.resolveWith<Color>((states) {
             final brightness = Theme.of(context).brightness;
             if (brightness == Brightness.light) {
               return Colors.white;

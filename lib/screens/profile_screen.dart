@@ -9,8 +9,8 @@ import 'package:reader_app/Network/auth/auth_service.dart';
 
 // import the existing subpages
 import 'package:reader_app/widgets/profile/profile_settings_page.dart';
-import 'package:reader_app/widgets/profile/achievements/achievements_grid.dart';
-import 'package:reader_app/widgets/profile/overview/profile_overview.dart';
+import 'package:reader_app/widgets/profile/achievements/profile_achiev_page.dart';
+import 'package:reader_app/widgets/profile/overview/profile_overview_page.dart';
 import 'package:reader_app/widgets/profile/stats/profile_stats.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -50,11 +50,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildContent() {
     switch (selectedTabIndex) {
       case 0: // Overview
-        return const ProfileOverview();
+        return const ProfileOverviewPage();
       case 1: // Stats
         return const ProfileStats();
       case 2: // Achievements
-        return const AchievementsGrid();
+        return const ProfileAchievementsPage();
       case 3: // Settings
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -78,15 +78,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: AppBar(
           elevation: 0,
           centerTitle: true,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: () {
-              if (Navigator.of(context).canPop()) {
-                Navigator.of(context).pop();
-              } else {
-                Navigator.of(context).pushReplacementNamed('/');
-              }
-            },
+          shape: Border(
+            bottom: BorderSide(
+              color: Theme.of(context).dividerColor,
+              width: .5,
+            ),
           ),
           title: const Text(
             'ومضة',
@@ -98,7 +94,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         children: [
           // Call the pages selection bar
           Container(
-            margin: const EdgeInsets.symmetric(horizontal: 24),
+            padding: const EdgeInsets.only(top: 16, left: 24, right: 24),
             child: PagesSelectionBar(
               selectedIndex: selectedTabIndex,
               onTabSelected: (index) {

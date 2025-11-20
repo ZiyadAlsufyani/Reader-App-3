@@ -20,13 +20,14 @@ import 'amplifyconfiguration.dart';
 import 'services/analytics_service.dart';
 import 'package:reader_app/providers/library_provider.dart';
 
-
+final RouteObserver<ModalRoute<void>> routeObserver =
+    RouteObserver<ModalRoute<void>>();
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   // Initialize Firebase Analytics
   await AnalyticsService().initialize();
-  
+
   // Initialize a Hive to cache Reads metadata in home page
   await Hive.initFlutter();
   await Hive.openBox('readsBox');
@@ -138,6 +139,9 @@ class _MyAppState extends State<MyApp> {
       // Add Firebase Analytics Observer for automatic screen tracking
       navigatorObservers: [
         if (AnalyticsService().observer != null) AnalyticsService().observer!,
+
+        // 🔵 ADDED — enables didPush/didPop tracking
+        routeObserver,
       ],
       // Show loading indicator while checking auth status
       home: _isLoading

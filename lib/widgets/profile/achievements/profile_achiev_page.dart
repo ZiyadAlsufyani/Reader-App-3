@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:reader_app/widgets/profile/achievements/achievement_card.dart';
 import 'package:reader_app/widgets/profile/section_title.dart';
 
-class AchievementsGrid extends StatelessWidget {
-  const AchievementsGrid({super.key});
+class ProfileAchievementsPage extends StatelessWidget {
+  const ProfileAchievementsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -36,40 +36,12 @@ class AchievementsGrid extends StatelessWidget {
         unlocked: false,
         accent: Colors.amber,
       ),
-      AchievementCard(
-        icon: Icons.wb_sunny_outlined,
-        title: 'الطائر المبكر',
-        subtitle: 'اقرأ قبل السادسة صباحاً 5 مرات',
-        unlocked: false,
-        accent: Colors.amber,
-      ),
-      AchievementCard(
-        icon: Icons.nightlight_round,
-        title: 'بومة الليل',
-        subtitle: 'اقرأ بعد منتصف الليل 10 مرات',
-        unlocked: true,
-        accent: Colors.amber,
-      ),
-      AchievementCard(
-        icon: Icons.share_outlined,
-        title: 'القارئ الاجتماعي',
-        subtitle: 'شارك 10 توصيات كتب',
-        unlocked: true,
-        accent: Colors.amber,
-      ),
-      AchievementCard(
-        icon: Icons.star_border_rounded,
-        title: 'الناقد',
-        subtitle: 'اكتب 25 مراجعة كتاب',
-        unlocked: false,
-        accent: Colors.amber,
-      ),
     ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionTitle(title: 'جميع الإنجازات'),
+        const SectionTitle(title: 'إنجازاتك'),
         const SizedBox(height: 12),
         GridView.builder(
           shrinkWrap: true,
