@@ -1,4 +1,16 @@
 ############################
+# Enums
+############################
+
+enum BookCategory {
+  FICTION
+  PERSONAL_GROWTH
+  EDUCATION
+  HISTORY
+  TECHNOLOGY
+}
+
+############################
 # 1. Reading Models
 ############################
 
@@ -12,6 +24,7 @@ type Read @model
   description: String
   thumbnailUrl: String!
   authorName: String!
+  category: BookCategory @index(name: "byCategory", queryField: "readsByCategory")
 
   # Associate each Read with its owner
   userId: ID! @index(name: "byUser")
