@@ -32,6 +32,7 @@ class Read extends amplify_core.Model {
   final String? _description;
   final String? _thumbnailUrl;
   final String? _authorName;
+  final BookCategory? _category;
   final User? _user;
   final List<Slide>? _slides;
   final amplify_core.TemporalDateTime? _createdAt;
@@ -93,6 +94,10 @@ class Read extends amplify_core.Model {
     }
   }
   
+  BookCategory? get category {
+    return _category;
+  }
+  
   User? get user {
     return _user;
   }
@@ -109,15 +114,16 @@ class Read extends amplify_core.Model {
     return _updatedAt;
   }
   
-  const Read._internal({required this.id, required title, description, required thumbnailUrl, required authorName, user, slides, createdAt, updatedAt}): _title = title, _description = description, _thumbnailUrl = thumbnailUrl, _authorName = authorName, _user = user, _slides = slides, _createdAt = createdAt, _updatedAt = updatedAt;
+  const Read._internal({required this.id, required title, description, required thumbnailUrl, required authorName, category, user, slides, createdAt, updatedAt}): _title = title, _description = description, _thumbnailUrl = thumbnailUrl, _authorName = authorName, _category = category, _user = user, _slides = slides, _createdAt = createdAt, _updatedAt = updatedAt;
   
-  factory Read({String? id, required String title, String? description, required String thumbnailUrl, required String authorName, User? user, List<Slide>? slides}) {
+  factory Read({String? id, required String title, String? description, required String thumbnailUrl, required String authorName, BookCategory? category, User? user, List<Slide>? slides}) {
     return Read._internal(
       id: id == null ? amplify_core.UUID.getUUID() : id,
       title: title,
       description: description,
       thumbnailUrl: thumbnailUrl,
       authorName: authorName,
+      category: category,
       user: user,
       slides: slides != null ? List<Slide>.unmodifiable(slides) : slides);
   }
@@ -135,6 +141,7 @@ class Read extends amplify_core.Model {
       _description == other._description &&
       _thumbnailUrl == other._thumbnailUrl &&
       _authorName == other._authorName &&
+      _category == other._category &&
       _user == other._user &&
       DeepCollectionEquality().equals(_slides, other._slides);
   }
@@ -152,6 +159,7 @@ class Read extends amplify_core.Model {
     buffer.write("description=" + "$_description" + ", ");
     buffer.write("thumbnailUrl=" + "$_thumbnailUrl" + ", ");
     buffer.write("authorName=" + "$_authorName" + ", ");
+    buffer.write("category=" + (_category != null ? amplify_core.enumToString(_category)! : "null") + ", ");
     buffer.write("user=" + (_user != null ? _user!.toString() : "null") + ", ");
     buffer.write("createdAt=" + (_createdAt != null ? _createdAt!.format() : "null") + ", ");
     buffer.write("updatedAt=" + (_updatedAt != null ? _updatedAt!.format() : "null"));
@@ -160,13 +168,14 @@ class Read extends amplify_core.Model {
     return buffer.toString();
   }
   
-  Read copyWith({String? title, String? description, String? thumbnailUrl, String? authorName, User? user, List<Slide>? slides}) {
+  Read copyWith({String? title, String? description, String? thumbnailUrl, String? authorName, BookCategory? category, User? user, List<Slide>? slides}) {
     return Read._internal(
       id: id,
       title: title ?? this.title,
       description: description ?? this.description,
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
       authorName: authorName ?? this.authorName,
+      category: category ?? this.category,
       user: user ?? this.user,
       slides: slides ?? this.slides);
   }
@@ -176,6 +185,7 @@ class Read extends amplify_core.Model {
     ModelFieldValue<String?>? description,
     ModelFieldValue<String>? thumbnailUrl,
     ModelFieldValue<String>? authorName,
+    ModelFieldValue<BookCategory?>? category,
     ModelFieldValue<User?>? user,
     ModelFieldValue<List<Slide>?>? slides
   }) {
@@ -185,6 +195,7 @@ class Read extends amplify_core.Model {
       description: description == null ? this.description : description.value,
       thumbnailUrl: thumbnailUrl == null ? this.thumbnailUrl : thumbnailUrl.value,
       authorName: authorName == null ? this.authorName : authorName.value,
+      category: category == null ? this.category : category.value,
       user: user == null ? this.user : user.value,
       slides: slides == null ? this.slides : slides.value
     );
@@ -196,6 +207,7 @@ class Read extends amplify_core.Model {
       _description = json['description'],
       _thumbnailUrl = json['thumbnailUrl'],
       _authorName = json['authorName'],
+      _category = amplify_core.enumFromString<BookCategory>(json['category'], BookCategory.values),
       _user = json['user'] != null
         ? json['user']['serializedData'] != null
           ? User.fromJson(new Map<String, dynamic>.from(json['user']['serializedData']))
@@ -218,7 +230,7 @@ class Read extends amplify_core.Model {
       _updatedAt = json['updatedAt'] != null ? amplify_core.TemporalDateTime.fromString(json['updatedAt']) : null;
   
   Map<String, dynamic> toJson() => {
-    'id': id, 'title': _title, 'description': _description, 'thumbnailUrl': _thumbnailUrl, 'authorName': _authorName, 'user': _user?.toJson(), 'slides': _slides?.map((Slide? e) => e?.toJson()).toList(), 'createdAt': _createdAt?.format(), 'updatedAt': _updatedAt?.format()
+    'id': id, 'title': _title, 'description': _description, 'thumbnailUrl': _thumbnailUrl, 'authorName': _authorName, 'category': amplify_core.enumToString(_category), 'user': _user?.toJson(), 'slides': _slides?.map((Slide? e) => e?.toJson()).toList(), 'createdAt': _createdAt?.format(), 'updatedAt': _updatedAt?.format()
   };
   
   Map<String, Object?> toMap() => {
@@ -227,6 +239,7 @@ class Read extends amplify_core.Model {
     'description': _description,
     'thumbnailUrl': _thumbnailUrl,
     'authorName': _authorName,
+    'category': _category,
     'user': _user,
     'slides': _slides,
     'createdAt': _createdAt,
@@ -239,6 +252,7 @@ class Read extends amplify_core.Model {
   static final DESCRIPTION = amplify_core.QueryField(fieldName: "description");
   static final THUMBNAILURL = amplify_core.QueryField(fieldName: "thumbnailUrl");
   static final AUTHORNAME = amplify_core.QueryField(fieldName: "authorName");
+  static final CATEGORY = amplify_core.QueryField(fieldName: "category");
   static final USER = amplify_core.QueryField(
     fieldName: "user",
     fieldType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.model, ofModelName: 'User'));
@@ -269,6 +283,7 @@ class Read extends amplify_core.Model {
     ];
     
     modelSchemaDefinition.indexes = [
+      amplify_core.ModelIndex(fields: const ["category"], name: "byCategory"),
       amplify_core.ModelIndex(fields: const ["userId"], name: "byUser")
     ];
     
@@ -296,6 +311,12 @@ class Read extends amplify_core.Model {
       key: Read.AUTHORNAME,
       isRequired: true,
       ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.string)
+    ));
+    
+    modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
+      key: Read.CATEGORY,
+      isRequired: false,
+      ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.enumeration)
     ));
     
     modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.belongsTo(

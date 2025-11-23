@@ -68,6 +68,51 @@ class ApiService {
     }
   }
 
+  /// Get books by category using the efficient 'readsByCategory' index
+  static Future<List<Read?>> getReadsByCategory(String category) async {
+    // This query matches the "readsByCategory" queryField defined schema.graphql
+    const graphQLDocument = '''
+      query GetReadsByCategory(\$category: String!) {
+        readsByCategory(category: \$category) {
+          items {
+            id
+            title
+            description
+            thumbnailUrl
+            authorName
+            category
+            userId
+            createdAt
+            updatedAt
+          }
+        }
+      }
+    ''';
+
+    try {
+      final request = GraphQLRequest<PaginatedResult<Read>>(
+        document: graphQLDocument,
+        modelType: const PaginatedModelType(Read.classType),
+        variables: <String, dynamic>{
+          'category': category,
+        },
+        decodePath: 'readsByCategory',
+      );
+
+      final response = await Amplify.API.query(request: request).response;
+      final paginatedResult = response.data;
+
+      if (paginatedResult == null) {
+        return [];
+      }
+
+      return paginatedResult.items;
+    } on ApiException catch (e) {
+      safePrint('Query by category failed: $e');
+      return [];
+    }
+  }
+
   // ------------------------
   // Slide Operations
   // ------------------------
