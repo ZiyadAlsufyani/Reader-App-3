@@ -36,7 +36,7 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
   String _formatTime(int seconds) {
     final hours = seconds ~/ 3600;
     final minutes = (seconds % 3600) ~/ 60;
-    
+
     if (hours > 0) {
       return '${hours}h ${minutes}m';
     } else if (minutes > 0) {
@@ -65,12 +65,12 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
           child: Text(
             'إحصائياتك في القراءة',
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              color: BookPalette.ink,
-              fontWeight: FontWeight.bold,
-            ),
+                  color: BookPalette.ink,
+                  fontWeight: FontWeight.bold,
+                ),
           ),
         ),
-        
+
         // Stats Grid
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -110,9 +110,9 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
             ],
           ),
         ),
-        
+
         const SizedBox(height: 20),
-        
+
         // Reading Streak
         if (loginDates.isNotEmpty) ...[
           Container(
@@ -128,15 +128,15 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.local_fire_department, 
-                         color: BookPalette.leather, size: 20),
+                    Icon(Icons.local_fire_department,
+                        color: BookPalette.leather, size: 20),
                     const SizedBox(width: 8),
                     Text(
                       'نشاطك الأخير',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: BookPalette.ink,
-                        fontWeight: FontWeight.bold,
-                      ),
+                            color: BookPalette.ink,
+                            fontWeight: FontWeight.bold,
+                          ),
                     ),
                   ],
                 ),
@@ -144,22 +144,23 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
                 Text(
                   'دخلت للتطبيق ${loginDates.length} مرة في آخر 30 يوم',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: BookPalette.ink.withOpacity(0.7),
-                  ),
+                        color: BookPalette.ink.withOpacity(0.7),
+                      ),
                 ),
                 const SizedBox(height: 8),
                 LinearProgressIndicator(
                   value: loginDates.length / 30,
                   backgroundColor: BookPalette.ink.withOpacity(0.1),
-                  valueColor: AlwaysStoppedAnimation<Color>(BookPalette.leather),
+                  valueColor:
+                      AlwaysStoppedAnimation<Color>(BookPalette.leather),
                 ),
               ],
             ),
           ),
         ],
-        
+
         const SizedBox(height: 20),
-        
+
         // Weekly report button
         Container(
           margin: const EdgeInsets.symmetric(horizontal: 16.0),

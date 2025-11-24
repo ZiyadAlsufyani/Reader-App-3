@@ -21,6 +21,7 @@ class AchievementCard extends StatelessWidget {
     // return a card with an icon, title, subtitle, and
     // different styles based on unlocked status
     return Card(
+      elevation: unlocked ? 4 : 1,
       // Card content
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),

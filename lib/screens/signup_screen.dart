@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../network/auth/signup_form.dart';
-import '../network/auth/auth_service.dart';
+import '../Network/auth/signup_form.dart';
+import '../Network/auth/auth_service.dart';
 import '../screens/main_screen.dart';
 import '../providers/user_provider.dart';
 import 'package:reader_app/core/palette.dart';

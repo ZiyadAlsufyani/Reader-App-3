@@ -47,7 +47,12 @@ class _SavedBooksScreenState extends State<SavedBooksScreen> {
             _imageCache[progress.bookId] = imageProvider;
           }
         } catch (e) {
-          print('حدث خطأ ${progress.bookId}: $e');
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                  content: Text('خطأ في تحميل الكتاب: ${progress.bookId}')),
+            );
+          }
         }
       }
     }

@@ -31,7 +31,6 @@ class LibraryProvider with ChangeNotifier {
           .where((p) => p != null && p.isFinished == true)
           .cast<UserBookProgress>()
           .toList();
-
     } catch (e) {
       safePrint('Error fetching library data: $e');
     } finally {
