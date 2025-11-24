@@ -28,6 +28,9 @@ class UserProvider extends ChangeNotifier {
       _user = userData;
 
       if (_user != null) {
+        // Check and update daily streak
+        await _checkAndUpdateStreak(_user!);
+
         await AnalyticsService().identifyUser(
           userId,
           email: _user!
@@ -40,6 +43,44 @@ class UserProvider extends ChangeNotifier {
     } finally {
       _isLoading = false;
       notifyListeners();
+    }
+  }
+
+  /// Checks if the user's daily streak needs to be updated based on lastActive date.
+  Future<void> _checkAndUpdateStreak(User user) async {
+    try {
+      final now = DateTime.now();
+      // Convert AWSDateTime to local DateTime for comparison
+      final lastActive = user.lastActive.getDateTimeInUtc().toLocal();
+
+      // Check if the last active date is today (ignore time)
+      final isSameDay = now.year == lastActive.year &&
+          now.month == lastActive.month &&
+          now.day == lastActive.day;
+
+      if (isSameDay) {
+        return; // Already active today, no streak update needed
+      }
+
+      // Check if the last active date was yesterday
+      final yesterday = now.subtract(const Duration(days: 1));
+      final isYesterday = yesterday.year == lastActive.year &&
+          yesterday.month == lastActive.month &&
+          yesterday.day == lastActive.day;
+
+      // Increment streak if consecutive day, otherwise reset to 1
+      final newStreak = isYesterday ? user.dailyStreak + 1 : 1;
+
+      // Update user with new streak and lastActive time
+      final updatedUser = user.copyWith(
+        dailyStreak: newStreak,
+        lastActive: TemporalDateTime(now),
+      );
+
+      await updateUserData(updatedUser);
+      safePrint('Daily streak updated to $newStreak');
+    } catch (e) {
+      safePrint('Error checking/updating streak: $e');
     }
   }
 
