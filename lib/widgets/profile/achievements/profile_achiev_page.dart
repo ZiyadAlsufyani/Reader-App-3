@@ -51,7 +51,7 @@ class ProfileAchievementsPage extends StatelessWidget {
             crossAxisCount: 2,
             mainAxisSpacing: 16,
             crossAxisSpacing: 16,
-            mainAxisExtent: 190,
+            mainAxisExtent: 230,
           ),
           itemBuilder: (context, i) => items[i],
         ),

@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:reader_app/Network/cache/cached_read.dart';
 import 'package:reader_app/Network/cache/read_repository.dart';
 import 'package:reader_app/widgets/mainwidget/book_section.dart';
-import 'package:reader_app/widgets/mainwidget/continue_reading_card.dart';
 import 'package:reader_app/widgets/mainwidget/home_header.dart';
-// import 'package:reader_app/services/screen_analytics_mixin.dart'; // No longer needed with FirebaseAnalyticsObserver
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});

@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 import 'package:flutter/widgets.dart';
-import 'package:flutter/material.dart' show BoxFit, SizedBox, Text;
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:lottie/lottie.dart';
 import 'package:reader_app/widgets/common/image_fetch_types.dart';
@@ -38,7 +37,7 @@ class S3Service {
   }
 
   /// Download bytes from S3 using the *exact* storage path string.
-  /// IMPORTANT: `key` should already include "public/..." or "protected/<id>/..." etc.
+  /// IMPORTANT: `key` should already include "public/..." or "protected/-id-/..." etc.
   Future<Uint8List> downloadBytes(
     String key, {
     SizeHint size = SizeHint.full, // ignored in full-only mode

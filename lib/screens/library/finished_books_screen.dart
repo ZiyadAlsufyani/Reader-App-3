@@ -47,7 +47,11 @@ class _FinishedBooksScreenState extends State<FinishedBooksScreen> {
             _imageCache[progress.bookId] = imageProvider;
           }
         } catch (e) {
-          print('حدث خطأ ${progress.bookId}: $e');
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('حدث خطأ ${progress.bookId}: $e')),
+            );
+          }
         }
       }
     }

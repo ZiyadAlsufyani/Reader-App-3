@@ -129,10 +129,11 @@ class SlideshowCaching {
     for (int i = start; i <= end; i++) {
       final url = slides[i];
       if (!_isImage(url)) continue;
-      if (i >= currentIndex)
+      if (i >= currentIndex) {
         ahead.add(url);
-      else
+      } else {
         behind.add(url);
+      }
     }
 
     _enqueueMany(ahead);

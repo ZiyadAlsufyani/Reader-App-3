@@ -9,7 +9,7 @@ class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
   @override
-  _OnboardingScreenState createState() => _OnboardingScreenState();
+  State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
@@ -71,9 +71,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               right: 0,
               child: Center(
                 child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    padding: EdgeInsets.symmetric(horizontal: 80, vertical: 20),
-                  ),
                   onPressed: () {
                     Navigator.pushReplacement(
                       context,
