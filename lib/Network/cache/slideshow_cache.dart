@@ -1,11 +1,11 @@
-// lib/services/Slidshow_Cashing.dart
 import 'dart:async';
 import 'dart:collection';
 import 'dart:io';
 import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:reader_app/widgets/common/image_fetch_types.dart';
+import 'package:reader_app/widgets/common/image_fetch_types.dart'; // provides SizeHint + ImageFetcher
 
 class _Lru<K, V> {
   final int max;
@@ -26,24 +26,59 @@ class _Lru<K, V> {
   bool containsKey(K k) => _m.containsKey(k);
 }
 
-// Tuning knobs (full-only mode)
-const int _kMemEntries = 48; // decoded image providers
+// ====== Tuning knobs ======
+const int _kMemEntries = 48; // decoded image providers (any size)
 const int _prefetchConcurrency = 3;
 const int _prefetchAhead = 4;
 const int _prefetchBehind = 3;
 
 // Retention
 const Duration _defaultMaxAge = Duration(days: 7);
-const int _defaultMaxBytes = 300 * 1024 * 1024; // 300MB
+const int _defaultMaxBytes = 300 * 1024 * 1024; // 300 MB
+
+// ====== Helper: map SizeHint -> target decode width (logical px) ======
+int? _targetWidth(SizeHint s) {
+  switch (s) {
+    case SizeHint.full:
+      return null; // keep original decode size
+    case SizeHint.medium:
+      return 600; // good for full-screen phones
+    default:
+      return 200; // thumb/other small variants
+  }
+}
+
+// Build a stable cache key that includes size variant
+String _keyFor(String url, SizeHint s) {
+  final w = _targetWidth(s);
+  return w == null ? url : '$url@w$w';
+}
+
+// Create an ImageProvider from bytes, optionally decoding to a smaller size
+ImageProvider _providerFor(Uint8List bytes, SizeHint s) {
+  final base = MemoryImage(bytes);
+  final w = _targetWidth(s);
+  return (w == null) ? base : ResizeImage(base, width: w);
+}
+
+// Queue ticket (url + size)
+class _Ticket {
+  final String url;
+  final SizeHint size;
+  _Ticket(this.url, this.size);
+
+  // unique key string for sets/queues
+  String get key => _keyFor(url, size);
+}
 
 class SlideshowCaching {
   final ImageFetcher fetcher;
   SlideshowCaching({required this.fetcher});
 
-  // One in-memory LRU of decoded images (full only)
+  // In-memory LRU of decoded providers (keyed by url@size)
   final _mem = _Lru<String, ImageProvider>(_kMemEntries);
 
-  // Dedup in-flight downloads (full only)
+  // Dedup in-flight downloads (per original URL)
   final _inFlight = <String, Future<Uint8List>>{};
 
   // Disk root
@@ -51,8 +86,8 @@ class SlideshowCaching {
   bool _ready = false;
 
   // Prefetch queue
-  final Set<String> _queued = <String>{};
-  final Queue<String> _queue = Queue<String>();
+  final Set<String> _queuedKeys = <String>{};
+  final Queue<_Ticket> _queue = Queue<_Ticket>();
   int _running = 0;
 
   // Retention policy
@@ -73,29 +108,34 @@ class SlideshowCaching {
     unawaited(_enforcePolicy());
   }
 
-  // Always returns FULL image provider. SizeHint param kept for API compatibility.
-  Future<ImageProvider> getImageProvider(String url,
-      [SizeHint _ignored = SizeHint.full]) async {
+  /// Get an ImageProvider for [url] at a given [size] (thumb/medium/full).
+  /// - Uses memory LRU -> disk file -> network fetch.
+  Future<ImageProvider> getImageProvider(
+    String url, [
+    SizeHint size = SizeHint.full,
+  ]) async {
     if (!_isImage(url)) {
       throw StateError('Requested ImageProvider for non-image url: $url');
     }
 
-    // If cache not ready yet → fetch now, return, and skip disk write.
+    final key = _keyFor(url, size);
+
+    // If cache not ready yet → fetch now (no disk), still size-aware.
     if (!_ready) {
       final bytes = await _getBytes(url);
-      return MemoryImage(bytes);
+      return _providerFor(bytes, size);
     }
 
     // 1) Memory
-    final memHit = _mem.get(url);
+    final memHit = _mem.get(key);
     if (memHit != null) return memHit;
 
-    // 2) Disk
-    final f = await _file(url);
+    // 2) Disk (variant per key)
+    final f = await _fileForKey(key);
     if (await f.exists()) {
       final b = await f.readAsBytes();
-      final p = MemoryImage(b);
-      _mem.put(url, p);
+      final p = _providerFor(b, size);
+      _mem.put(key, p);
       try {
         await f.setLastModified(DateTime.now());
       } catch (_) {}
@@ -104,20 +144,20 @@ class SlideshowCaching {
 
     // 3) Network
     final b = await _getBytes(url);
-    final p = MemoryImage(b);
-    _mem.put(url, p);
+    final p = _providerFor(b, size);
+    _mem.put(key, p);
     await f.writeAsBytes(b, flush: true); // write-through so revisits hit disk
     unawaited(_enforcePolicy());
     return p;
   }
 
-  /// Prefetch a window of FULL images.
+  /// Prefetch a window of images around the current index at the given [size].
   void prefetchAround({
     required List<String> slides,
     required int currentIndex,
     int imagesAhead = _prefetchAhead,
     int imagesBehind = _prefetchBehind,
-    SizeHint size = SizeHint.full, // ignored
+    SizeHint size = SizeHint.full,
   }) {
     if (!_ready || slides.isEmpty) return;
 
@@ -136,54 +176,56 @@ class SlideshowCaching {
       }
     }
 
-    _enqueueMany(ahead);
-    _enqueueMany(behind);
+    _enqueueMany(ahead, size);
+    _enqueueMany(behind, size);
 
-    // Prune old disk files far behind
+    // Prune disk files far behind
     final pruneBefore = currentIndex - (imagesBehind + 6);
     if (pruneBefore > 0) _pruneDisk(slides, pruneBefore);
   }
 
-  /// No-op in full-only mode (kept for API compatibility).
+  /// Kept for API compatibility (full-only legacy). No-op.
   Future<bool> ensureFull(String url) async => false;
 
   // ---- queue ----
 
-  void _enqueueMany(List<String> urls) {
+  void _enqueueMany(List<String> urls, SizeHint size) {
     for (final url in urls) {
-      _enqueue(url);
+      _enqueue(_Ticket(url, size));
     }
     _drain();
   }
 
-  void _enqueue(String url) async {
-    if (_mem.containsKey(url)) return;
+  Future<void> _enqueue(_Ticket t) async {
+    final key = t.key;
 
-    final f = await _file(url);
+    if (_mem.containsKey(key)) return;
+
+    final f = await _fileForKey(key);
     if (await f.exists()) return;
 
-    if (_queued.contains(url)) return;
-    _queued.add(url);
-    _queue.addLast(url);
+    if (_queuedKeys.contains(key)) return;
+    _queuedKeys.add(key);
+    _queue.addLast(t);
   }
 
   void _drain() {
     while (_running < _prefetchConcurrency && _queue.isNotEmpty) {
-      final url = _queue.removeFirst();
+      final ticket = _queue.removeFirst();
       _running++;
-      _runTicket(url).whenComplete(() {
+      _runTicket(ticket).whenComplete(() {
         _running--;
-        _queued.remove(url);
+        _queuedKeys.remove(ticket.key);
         if (_queue.isNotEmpty) scheduleMicrotask(_drain);
       });
     }
   }
 
-  Future<void> _runTicket(String url) async {
+  Future<void> _runTicket(_Ticket t) async {
     try {
-      final b = await _getBytes(url);
-      _mem.put(url, MemoryImage(b));
-      final f = await _file(url);
+      final b = await _getBytes(t.url);
+      _mem.put(t.key, _providerFor(b, t.size));
+      final f = await _fileForKey(t.key);
       await f.writeAsBytes(b, flush: false);
     } catch (_) {
       // ignore prefetch errors
@@ -192,6 +234,7 @@ class SlideshowCaching {
 
   // ---- helpers ----
 
+  // Dedup network fetches by original URL
   Future<Uint8List> _getBytes(String url) {
     final existing = _inFlight[url];
     if (existing != null) return existing;
@@ -211,20 +254,24 @@ class SlideshowCaching {
         lower.endsWith('.avif');
   }
 
-  Future<File> _file(String url) async {
-    // Full-only: single file per URL with suffix '.f'
-    return File('${_dir.path}/${_sanitize(url)}.f');
+  // Disk filename is keyed by (url + size) to keep variants independent
+  Future<File> _fileForKey(String key) async {
+    return File('${_dir.path}/${_sanitize(key)}.f');
   }
 
   Future<void> _pruneDisk(List<String> urls, int beforeExclusive) async {
     for (int i = 0; i < beforeExclusive && i < urls.length; i++) {
       final url = urls[i];
       if (!_isImage(url)) continue;
-      final f = await _file(url);
-      if (await f.exists()) {
-        try {
-          await f.delete();
-        } catch (_) {}
+
+      // Remove all known variants for that url (thumb/medium/full)
+      for (final s in SizeHint.values) {
+        final f = await _fileForKey(_keyFor(url, s));
+        if (await f.exists()) {
+          try {
+            await f.delete();
+          } catch (_) {}
+        }
       }
     }
   }
@@ -234,7 +281,7 @@ class SlideshowCaching {
       if (!await _dir.exists()) return;
       final now = DateTime.now();
 
-      // Collect files (Stream -> List)
+      // Collect files
       final entries = await _dir.list(recursive: false).toList();
       final files = entries.where((e) => e is File).cast<File>().toList();
 

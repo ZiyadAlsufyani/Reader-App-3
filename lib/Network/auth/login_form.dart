@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:reader_app/screens/forgot_password_screen.dart';
 import 'package:reader_app/screens/main_screen.dart';
 import 'package:reader_app/screens/signup_screen.dart';
+import 'package:reader_app/services/analytics_service.dart';
 import 'validators.dart';
 import 'package:reader_app/core/palette.dart';
 import 'auth_service.dart';
@@ -55,6 +56,7 @@ class _LoginFormState extends State<LoginForm> {
         // Check if the user is signed in
         if (result.isSignedIn && mounted) {
           // Load user data after successful sign in
+          await AnalyticsService().trackLogin('email_password');
           await Provider.of<UserProvider>(context, listen: false).loadUser();
 
           // Navigate to the main screen

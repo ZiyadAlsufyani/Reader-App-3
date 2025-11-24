@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
+import 'package:reader_app/services/analytics_service.dart';
 import '../models/User.dart';
 import '../Network/API/api_service.dart';
 import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
@@ -25,6 +26,15 @@ class UserProvider extends ChangeNotifier {
       // Fetch user data from AppSync
       final userData = await ApiService.getUserById(userId);
       _user = userData;
+
+      if (_user != null) {
+        await AnalyticsService().identifyUser(
+          userId,
+          email: _user!
+              .email, 
+          name: _user!.givenName,
+        );
+      }
     } catch (e) {
       safePrint('Error loading user data: $e');
     } finally {

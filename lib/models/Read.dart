@@ -31,6 +31,7 @@ class Read extends amplify_core.Model {
   final String? _description;
   final String? _thumbnailUrl;
   final String? _authorName;
+  final BookCategory? _category;
   final User? _user;
   final List<Slide>? _slides;
   final amplify_core.TemporalDateTime? _createdAt;
@@ -90,7 +91,11 @@ class Read extends amplify_core.Model {
           underlyingException: e.toString());
     }
   }
-
+  
+  BookCategory? get category {
+    return _category;
+  }
+  
   User? get user {
     return _user;
   }
@@ -106,42 +111,19 @@ class Read extends amplify_core.Model {
   amplify_core.TemporalDateTime? get updatedAt {
     return _updatedAt;
   }
-
-  const Read._internal(
-      {required this.id,
-      required title,
-      description,
-      required thumbnailUrl,
-      required authorName,
-      user,
-      slides,
-      createdAt,
-      updatedAt})
-      : _title = title,
-        _description = description,
-        _thumbnailUrl = thumbnailUrl,
-        _authorName = authorName,
-        _user = user,
-        _slides = slides,
-        _createdAt = createdAt,
-        _updatedAt = updatedAt;
-
-  factory Read(
-      {String? id,
-      required String title,
-      String? description,
-      required String thumbnailUrl,
-      required String authorName,
-      User? user,
-      List<Slide>? slides}) {
+  
+  const Read._internal({required this.id, required title, description, required thumbnailUrl, required authorName, category, user, slides, createdAt, updatedAt}): _title = title, _description = description, _thumbnailUrl = thumbnailUrl, _authorName = authorName, _category = category, _user = user, _slides = slides, _createdAt = createdAt, _updatedAt = updatedAt;
+  
+  factory Read({String? id, required String title, String? description, required String thumbnailUrl, required String authorName, BookCategory? category, User? user, List<Slide>? slides}) {
     return Read._internal(
-        id: id == null ? amplify_core.UUID.getUUID() : id,
-        title: title,
-        description: description,
-        thumbnailUrl: thumbnailUrl,
-        authorName: authorName,
-        user: user,
-        slides: slides != null ? List<Slide>.unmodifiable(slides) : slides);
+      id: id == null ? amplify_core.UUID.getUUID() : id,
+      title: title,
+      description: description,
+      thumbnailUrl: thumbnailUrl,
+      authorName: authorName,
+      category: category,
+      user: user,
+      slides: slides != null ? List<Slide>.unmodifiable(slides) : slides);
   }
 
   bool equals(Object other) {
@@ -152,13 +134,14 @@ class Read extends amplify_core.Model {
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
     return other is Read &&
-        id == other.id &&
-        _title == other._title &&
-        _description == other._description &&
-        _thumbnailUrl == other._thumbnailUrl &&
-        _authorName == other._authorName &&
-        _user == other._user &&
-        DeepCollectionEquality().equals(_slides, other._slides);
+      id == other.id &&
+      _title == other._title &&
+      _description == other._description &&
+      _thumbnailUrl == other._thumbnailUrl &&
+      _authorName == other._authorName &&
+      _category == other._category &&
+      _user == other._user &&
+      DeepCollectionEquality().equals(_slides, other._slides);
   }
 
   @override
@@ -174,109 +157,92 @@ class Read extends amplify_core.Model {
     buffer.write("description=" + "$_description" + ", ");
     buffer.write("thumbnailUrl=" + "$_thumbnailUrl" + ", ");
     buffer.write("authorName=" + "$_authorName" + ", ");
-    buffer.write("user=" + (_user != null ? _user.toString() : "null") + ", ");
-    buffer.write("createdAt=" +
-        (_createdAt != null ? _createdAt.format() : "null") +
-        ", ");
-    buffer.write(
-        "updatedAt=" + (_updatedAt != null ? _updatedAt.format() : "null"));
+    buffer.write("category=" + (_category != null ? amplify_core.enumToString(_category)! : "null") + ", ");
+    buffer.write("user=" + (_user != null ? _user!.toString() : "null") + ", ");
+    buffer.write("createdAt=" + (_createdAt != null ? _createdAt!.format() : "null") + ", ");
+    buffer.write("updatedAt=" + (_updatedAt != null ? _updatedAt!.format() : "null"));
     buffer.write("}");
 
     return buffer.toString();
   }
-
-  Read copyWith(
-      {String? title,
-      String? description,
-      String? thumbnailUrl,
-      String? authorName,
-      User? user,
-      List<Slide>? slides}) {
+  
+  Read copyWith({String? title, String? description, String? thumbnailUrl, String? authorName, BookCategory? category, User? user, List<Slide>? slides}) {
     return Read._internal(
-        id: id,
-        title: title ?? this.title,
-        description: description ?? this.description,
-        thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
-        authorName: authorName ?? this.authorName,
-        user: user ?? this.user,
-        slides: slides ?? this.slides);
+      id: id,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
+      authorName: authorName ?? this.authorName,
+      category: category ?? this.category,
+      user: user ?? this.user,
+      slides: slides ?? this.slides);
   }
-
-  Read copyWithModelFieldValues(
-      {ModelFieldValue<String>? title,
-      ModelFieldValue<String?>? description,
-      ModelFieldValue<String>? thumbnailUrl,
-      ModelFieldValue<String>? authorName,
-      ModelFieldValue<User?>? user,
-      ModelFieldValue<List<Slide>?>? slides}) {
+  
+  Read copyWithModelFieldValues({
+    ModelFieldValue<String>? title,
+    ModelFieldValue<String?>? description,
+    ModelFieldValue<String>? thumbnailUrl,
+    ModelFieldValue<String>? authorName,
+    ModelFieldValue<BookCategory?>? category,
+    ModelFieldValue<User?>? user,
+    ModelFieldValue<List<Slide>?>? slides
+  }) {
     return Read._internal(
-        id: id,
-        title: title == null ? this.title : title.value,
-        description: description == null ? this.description : description.value,
-        thumbnailUrl:
-            thumbnailUrl == null ? this.thumbnailUrl : thumbnailUrl.value,
-        authorName: authorName == null ? this.authorName : authorName.value,
-        user: user == null ? this.user : user.value,
-        slides: slides == null ? this.slides : slides.value);
+      id: id,
+      title: title == null ? this.title : title.value,
+      description: description == null ? this.description : description.value,
+      thumbnailUrl: thumbnailUrl == null ? this.thumbnailUrl : thumbnailUrl.value,
+      authorName: authorName == null ? this.authorName : authorName.value,
+      category: category == null ? this.category : category.value,
+      user: user == null ? this.user : user.value,
+      slides: slides == null ? this.slides : slides.value
+    );
   }
-
-  Read.fromJson(Map<String, dynamic> json)
-      : id = json['id'],
-        _title = json['title'],
-        _description = json['description'],
-        _thumbnailUrl = json['thumbnailUrl'],
-        _authorName = json['authorName'],
-        _user = json['user'] != null
-            ? json['user']['serializedData'] != null
-                ? User.fromJson(new Map<String, dynamic>.from(
-                    json['user']['serializedData']))
-                : User.fromJson(new Map<String, dynamic>.from(json['user']))
-            : null,
-        _slides = json['slides'] is Map
-            ? (json['slides']['items'] is List
-                ? (json['slides']['items'] as List)
-                    .where((e) => e != null)
-                    .map(
-                        (e) => Slide.fromJson(new Map<String, dynamic>.from(e)))
-                    .toList()
-                : null)
-            : (json['slides'] is List
-                ? (json['slides'] as List)
-                    .where((e) => e?['serializedData'] != null)
-                    .map((e) => Slide.fromJson(
-                        new Map<String, dynamic>.from(e?['serializedData'])))
-                    .toList()
-                : null),
-        _createdAt = json['createdAt'] != null
-            ? amplify_core.TemporalDateTime.fromString(json['createdAt'])
-            : null,
-        _updatedAt = json['updatedAt'] != null
-            ? amplify_core.TemporalDateTime.fromString(json['updatedAt'])
-            : null;
-
+  
+  Read.fromJson(Map<String, dynamic> json)  
+    : id = json['id'],
+      _title = json['title'],
+      _description = json['description'],
+      _thumbnailUrl = json['thumbnailUrl'],
+      _authorName = json['authorName'],
+      _category = amplify_core.enumFromString<BookCategory>(json['category'], BookCategory.values),
+      _user = json['user'] != null
+        ? json['user']['serializedData'] != null
+          ? User.fromJson(new Map<String, dynamic>.from(json['user']['serializedData']))
+          : User.fromJson(new Map<String, dynamic>.from(json['user']))
+        : null,
+      _slides = json['slides']  is Map
+        ? (json['slides']['items'] is List
+          ? (json['slides']['items'] as List)
+              .where((e) => e != null)
+              .map((e) => Slide.fromJson(new Map<String, dynamic>.from(e)))
+              .toList()
+          : null)
+        : (json['slides'] is List
+          ? (json['slides'] as List)
+              .where((e) => e?['serializedData'] != null)
+              .map((e) => Slide.fromJson(new Map<String, dynamic>.from(e?['serializedData'])))
+              .toList()
+          : null),
+      _createdAt = json['createdAt'] != null ? amplify_core.TemporalDateTime.fromString(json['createdAt']) : null,
+      _updatedAt = json['updatedAt'] != null ? amplify_core.TemporalDateTime.fromString(json['updatedAt']) : null;
+  
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': _title,
-        'description': _description,
-        'thumbnailUrl': _thumbnailUrl,
-        'authorName': _authorName,
-        'user': _user?.toJson(),
-        'slides': _slides?.map((Slide? e) => e?.toJson()).toList(),
-        'createdAt': _createdAt?.format(),
-        'updatedAt': _updatedAt?.format()
-      };
-
+    'id': id, 'title': _title, 'description': _description, 'thumbnailUrl': _thumbnailUrl, 'authorName': _authorName, 'category': amplify_core.enumToString(_category), 'user': _user?.toJson(), 'slides': _slides?.map((Slide? e) => e?.toJson()).toList(), 'createdAt': _createdAt?.format(), 'updatedAt': _updatedAt?.format()
+  };
+  
   Map<String, Object?> toMap() => {
-        'id': id,
-        'title': _title,
-        'description': _description,
-        'thumbnailUrl': _thumbnailUrl,
-        'authorName': _authorName,
-        'user': _user,
-        'slides': _slides,
-        'createdAt': _createdAt,
-        'updatedAt': _updatedAt
-      };
+    'id': id,
+    'title': _title,
+    'description': _description,
+    'thumbnailUrl': _thumbnailUrl,
+    'authorName': _authorName,
+    'category': _category,
+    'user': _user,
+    'slides': _slides,
+    'createdAt': _createdAt,
+    'updatedAt': _updatedAt
+  };
 
   static final amplify_core.QueryModelIdentifier<ReadModelIdentifier>
       MODEL_IDENTIFIER =
@@ -287,6 +253,7 @@ class Read extends amplify_core.Model {
   static final THUMBNAILURL =
       amplify_core.QueryField(fieldName: "thumbnailUrl");
   static final AUTHORNAME = amplify_core.QueryField(fieldName: "authorName");
+  static final CATEGORY = amplify_core.QueryField(fieldName: "category");
   static final USER = amplify_core.QueryField(
       fieldName: "user",
       fieldType: amplify_core.ModelFieldType(
@@ -320,6 +287,7 @@ class Read extends amplify_core.Model {
     ];
 
     modelSchemaDefinition.indexes = [
+      amplify_core.ModelIndex(fields: const ["category"], name: "byCategory"),
       amplify_core.ModelIndex(fields: const ["userId"], name: "byUser")
     ];
 
@@ -344,11 +312,17 @@ class Read extends amplify_core.Model {
             amplify_core.ModelFieldTypeEnum.string)));
 
     modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
-        key: Read.AUTHORNAME,
-        isRequired: true,
-        ofType: amplify_core.ModelFieldType(
-            amplify_core.ModelFieldTypeEnum.string)));
-
+      key: Read.AUTHORNAME,
+      isRequired: true,
+      ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.string)
+    ));
+    
+    modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
+      key: Read.CATEGORY,
+      isRequired: false,
+      ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.enumeration)
+    ));
+    
     modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.belongsTo(
         key: Read.USER,
         isRequired: false,
