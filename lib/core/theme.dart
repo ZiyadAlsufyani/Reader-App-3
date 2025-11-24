@@ -46,7 +46,7 @@ final ThemeData lightTheme = ThemeData(
     elevation: 0,
   ),
   // bottomAppBarTheme is used to design bottom navigation bar
-  bottomAppBarTheme: BottomAppBarThemeData(
+  bottomAppBarTheme: BottomAppBarTheme(
     color: light.bookBackgroundColor,
     elevation: 0,
     padding: EdgeInsets.zero,
@@ -139,12 +139,8 @@ final ThemeData lightTheme = ThemeData(
       borderRadius: BorderRadius.circular(4),
       linearMinHeight: 8,
       strokeWidth: 2),
-<<<<<<< HEAD
   // card theme
   cardTheme: CardTheme(
-=======
-  cardTheme: CardThemeData(
->>>>>>> 6f2fcfd59eb827a3a8333190f077f4f7abd77d46
     color: light.bookBackgroundColor,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(16),
@@ -202,7 +198,7 @@ final ThemeData darkTheme = ThemeData(
     elevation: 0,
   ),
   // bottomAppBarTheme is used to design bottom navigation bar
-  bottomAppBarTheme: BottomAppBarThemeData(
+  bottomAppBarTheme: BottomAppBarTheme(
     color: dark.bookBackgroundColor,
     elevation: 0,
     padding: EdgeInsets.zero,
@@ -295,12 +291,8 @@ final ThemeData darkTheme = ThemeData(
       borderRadius: BorderRadius.circular(4),
       linearMinHeight: 8,
       strokeWidth: 2),
-<<<<<<< HEAD
   // card theme
   cardTheme: CardTheme(
-=======
-  cardTheme: CardThemeData(
->>>>>>> 6f2fcfd59eb827a3a8333190f077f4f7abd77d46
     color: dark.bookBackgroundColor,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(16),
