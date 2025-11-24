@@ -777,13 +777,37 @@ class ApiService {
         UserModelIdentifier(id: userId),
       );
       final response = await Amplify.API.query(request: request).response;
-      return response.data;
+      final user = response.data;
+      if (user == null) {
+        safePrint('Errors: ${response.errors}');
+      }
+      return user;
     } on ApiException catch (e) {
       safePrint('Query failed: $e');
       return null;
     }
   }
 
+  /// Get a user profile by passing a User instance
+  static Future<User?> getUser(User queriedUser) async {
+    try {
+      final request = ModelQueries.get(
+        User.classType,
+        queriedUser.modelIdentifier,
+      );
+      final response = await Amplify.API.query(request: request).response;
+      final user = response.data;
+      if (user == null) {
+        safePrint('Errors: ${response.errors}');
+      }
+      return user;
+    } on ApiException catch (e) {
+      safePrint('Query failed: $e');
+      return null;
+    }
+  }
+
+  /// Create a new user profile
   static Future<User> createUser(User user) async {
     final request = ModelMutations.create(user);
     final response = await Amplify.API.mutate(request: request).response;
@@ -877,22 +901,23 @@ class ApiService {
       final existingProgress = await getProgressByUserAndBook(userId, bookId);
 
       if (existingProgress != null) {
-        // Update existing progress to mark as finished
         final updatedProgress = existingProgress.copyWith(
           lastSlideNumber: lastSlideNumber,
           isFinished: true,
-          updatedAt: TemporalDateTime.now(), // ADD THIS LINE
+          updatedAt: TemporalDateTime.now(),
         );
+
         final request = ModelMutations.update(updatedProgress);
         final response = await Amplify.API.mutate(request: request).response;
 
-        if (response.hasErrors) {
-          safePrint('Mark as finished failed: ${response.errors}');
-          return null;
+        // Check for achievements
+        if (response.data != null) {
+          await AchievementService.checkAndUnlockAchievements(userId);
         }
+
         return response.data;
       } else {
-        // Create new progress marked as finished
+        // Create new progress if it doesn't exist (unlikely for "finish", but possible)
         final newProgress = UserBookProgress(
           userId: userId,
           bookId: bookId,
@@ -907,6 +932,12 @@ class ApiService {
           safePrint('Create finished progress failed: ${response.errors}');
           return null;
         }
+        
+        // Check for achievements
+        if (response.data != null) {
+          await AchievementService.checkAndUnlockAchievements(userId);
+        }
+
         return response.data;
       }
     } on ApiException catch (e) {
@@ -953,39 +984,6 @@ class ApiService {
       }
     } on ApiException catch (e) {
       safePrint('Toggle book saved failed: $e');
-      return null;
-    }
-  }
-
-  /// Mark a book as finished
-  static Future<UserBookProgress?> markBookAsFinished(
-      String userId, String bookId, int lastSlideNumber) async {
-    try {
-      final existingProgress = await getProgressByUserAndBook(userId, bookId);
-
-      if (existingProgress != null) {
-        final updatedProgress = existingProgress.copyWith(
-          lastSlideNumber: lastSlideNumber,
-          isFinished: true,
-          updatedAt: TemporalDateTime.now(),
-        );
-        final request = ModelMutations.update(updatedProgress);
-        final response = await Amplify.API.mutate(request: request).response;
-        return response.data;
-      } else {
-        final newProgress = UserBookProgress(
-          userId: userId,
-          bookId: bookId,
-          lastSlideNumber: lastSlideNumber,
-          isFinished: true,
-          updatedAt: TemporalDateTime.now(),
-        );
-        final request = ModelMutations.create(newProgress);
-        final response = await Amplify.API.mutate(request: request).response;
-        return response.data;
-      }
-    } on ApiException catch (e) {
-      safePrint('Mark book as finished failed: $e');
       return null;
     }
   }

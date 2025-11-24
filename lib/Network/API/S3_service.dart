@@ -120,7 +120,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter/material.dart' show BoxFit, SizedBox, Text;
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:lottie/lottie.dart';
-import 'package:reader_app/widgets/common/ImageFetchTypes.dart';
+import 'package:reader_app/widgets/common/image_fetch_types.dart';
 
 /// Force all requests to use the original key (no _m variants).
 const bool kForceFullOnly = true;
