@@ -13,6 +13,7 @@ This report shows the test coverage after excluding specified files/folders and 
 The following files and folders were excluded from the coverage report as requested:
 
 ### Directories
+
 - `lib/models/*` - Model classes (auto-generated, data structures)
 - `lib/Network/*` - Network/API layer
 - `lib/services/*` - Service layer
@@ -21,11 +22,13 @@ The following files and folders were excluded from the coverage report as reques
 ### Individual Files
 
 **Providers:**
+
 - `library_provider.dart`
 - `shared_preferences.dart`
 - `user_provider.dart`
 
 **Widgets:**
+
 - `google_button.dart`
 - `library_continue_reading_card.dart`
 - `pages_selection_bar.dart`
@@ -45,27 +48,28 @@ The following files and folders were excluded from the coverage report as reques
 
 ## Coverage Breakdown by File
 
-| File | Coverage | Lines Covered | Total Lines | Uncovered |
-|------|----------|---------------|-------------|-----------|
-| **Providers** |
-| `theme_provider.dart` | **100%** ✓ | 11/11 | 11 | 0 |
-| `read_provider.dart` | **100%** ✓ | 7/7 | 7 | 0 |
-| `read_progress_provider.dart` | 45.3% | 29/64 | 64 | 35 |
-| **Widgets - Auth** |
-| `login_form.dart` | 61.0% | 50/82 | 82 | 32 |
-| `signup_form.dart` | 65.0% | 76/117 | 117 | 41 |
-| **Widgets - Common** |
-| `bottom_app_bar.dart` | **100%** ✓ | 32/32 | 32 | 0 |
-| `books.dart` | 56.7% | 34/60 | 60 | 26 |
-| **Widgets - Main** |
-| `book_section.dart` | **97.0%** ✓ | 32/33 | 33 | 1 |
-| `favorite_genres_card.dart` | **100%** ✓ | 33/33 | 33 | 0 |
-| `continue_reading_card.dart` | 22.7% | 10/44 | 44 | 34 |
-| `home_header.dart` | 69.0% | 20/29 | 29 | 9 |
+| File                          | Coverage    | Lines Covered | Total Lines | Uncovered |
+| ----------------------------- | ----------- | ------------- | ----------- | --------- |
+| **Providers**                 |
+| `theme_provider.dart`         | **100%** ✓  | 11/11         | 11          | 0         |
+| `read_provider.dart`          | **100%** ✓  | 7/7           | 7           | 0         |
+| `read_progress_provider.dart` | 45.3%       | 29/64         | 64          | 35        |
+| **Widgets - Auth**            |
+| `login_form.dart`             | 61.0%       | 50/82         | 82          | 32        |
+| `signup_form.dart`            | 65.0%       | 76/117        | 117         | 41        |
+| **Widgets - Common**          |
+| `bottom_app_bar.dart`         | **100%** ✓  | 32/32         | 32          | 0         |
+| `books.dart`                  | 56.7%       | 34/60         | 60          | 26        |
+| **Widgets - Main**            |
+| `book_section.dart`           | **97.0%** ✓ | 32/33         | 33          | 1         |
+| `favorite_genres_card.dart`   | **100%** ✓  | 33/33         | 33          | 0         |
+| `continue_reading_card.dart`  | 22.7%       | 10/44         | 44          | 34        |
+| `home_header.dart`            | 69.0%       | 20/29         | 29          | 9         |
 
 ### Summary Statistics
+
 - **Total Lines:** 512
-- **Covered Lines:** 337  
+- **Covered Lines:** 337
 - **Uncovered Lines:** 175
 - **Current Coverage:** 65.8%
 
@@ -74,7 +78,9 @@ The following files and folders were excluded from the coverage report as reques
 ## New Tests Added
 
 ### 1. Enhanced `theme_provider_test.dart`
+
 Added comprehensive tests for:
+
 - Theme image selection (light/dark)
 - Multiple theme toggles
 - Listener notifications
@@ -82,7 +88,9 @@ Added comprehensive tests for:
 - **New Coverage:** 100% (up from 63.6%)
 
 ### 2. Enhanced `read_progress_provider_test.dart`
+
 Added tests for:
+
 - Page updates and notifications
 - Book switching behavior
 - State management across book changes
@@ -91,7 +99,9 @@ Added tests for:
 - **Current Coverage:** 45.3% (needs more work on async methods)
 
 ### 3. New `books_test.dart`
+
 Created comprehensive widget tests for `BookCard`:
+
 - Widget rendering and structure
 - Book title/author display
 - Tap gestures
@@ -104,6 +114,7 @@ Created comprehensive widget tests for `BookCard`:
 ## Path to 70% Coverage
 
 ### Current Status
+
 - **Current:** 337/512 lines (65.8%)
 - **Target:** 358/512 lines (70%)
 - **Gap:** 21 more lines needed
@@ -113,22 +124,26 @@ Created comprehensive widget tests for `BookCard`:
 To reach 70% coverage, focus on these files with the most uncovered lines:
 
 1. **`signup_form.dart`** - 41 uncovered lines
+
    - Add more edge case tests
    - Test validation scenarios
    - Test form submission paths
 
 2. **`read_progress_provider.dart`** - 35 uncovered lines
+
    - Mock Amplify/API calls
    - Test `loadProgress()` method
    - Test `saveProgressImmediate()` method
    - Test error handling paths
 
 3. **`continue_reading_card.dart`** - 34 uncovered lines
+
    - Mock API service calls
    - Test async data loading
    - Test navigation behavior
 
 4. **`login_form.dart`** - 32 uncovered lines
+
    - Add validation tests
    - Test error states
    - Test successful login flow
@@ -141,11 +156,13 @@ To reach 70% coverage, focus on these files with the most uncovered lines:
 ### Recommended Actions
 
 **Quick Wins (Est. +15 lines):**
+
 1. Add 5-6 more tests to `theme_provider_test.dart` for edge cases
 2. Add navigation tests to `continue_reading_card_test.dart`
 3. Enhance `login_form_test.dart` with validation scenarios
 
 **Medium Effort (Est. +10-15 lines):**
+
 1. Mock Amplify in `read_progress_provider_test.dart`
 2. Add async/error handling tests to `books_test.dart`
 
@@ -154,16 +171,20 @@ To reach 70% coverage, focus on these files with the most uncovered lines:
 ## Test Suite Health
 
 ### Passing Tests
+
 - **Total Tests Run:** 392
 - **Passing:** 362
 - **Failing:** 30
 
 ### Known Issues
+
 1. **Layout Overflow Errors:** `bottom_app_bar_test.dart` (6 tests)
+
    - RenderFlex overflow by 3.5 pixels
    - Non-critical, cosmetic issue in test environment
 
 2. **Timeout Issues:** `books_test.dart` (2 tests)
+
    - Hive box initialization in async tests
    - Need to improve test setup/teardown
 
@@ -187,6 +208,7 @@ To reach 70% coverage, focus on these files with the most uncovered lines:
 ## Recommendations
 
 ### Short Term (To reach 70%)
+
 1. Fix the 2 timeout tests in `books_test.dart`
 2. Add 10-15 more test cases focusing on:
    - `signup_form.dart` validation
@@ -194,12 +216,14 @@ To reach 70% coverage, focus on these files with the most uncovered lines:
    - `read_progress_provider.dart` async methods
 
 ### Medium Term (To reach 80%+)
+
 1. Implement proper mocking for Amplify services
 2. Add integration tests for widget interactions
 3. Test error boundaries and edge cases
 4. Add more async/await test scenarios
 
 ### Long Term (Best Practices)
+
 1. Consider dependency injection for better testability
 2. Separate business logic from UI for easier testing
 3. Create test utilities for common mocking patterns

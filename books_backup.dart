@@ -250,7 +250,7 @@ class _BookCardState extends State<BookCard> {
     // When scrolling, it just moves the cached pixels instead of redrawing shadows/clips.
     return RepaintBoundary(
       child: Card(
-        elevation: 0, 
+        elevation: 0,
         color: Theme.of(context).colorScheme.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
@@ -286,10 +286,12 @@ class _BookCardState extends State<BookCard> {
                           fit: BoxFit.cover,
                           // 🚀 OPTIMIZATION 2: Reduce memory size slightly more
                           // 200px is closer to the actual 140px display size
-                          memCacheWidth: 200, 
-                          placeholder: (context, url) => Container(color: Colors.grey[100]),
+                          memCacheWidth: 200,
+                          placeholder: (context, url) =>
+                              Container(color: Colors.grey[100]),
                           errorWidget: (context, url, error) => const Center(
-                            child: Icon(Icons.image_not_supported, color: Colors.grey),
+                            child: Icon(Icons.image_not_supported,
+                                color: Colors.grey),
                           ),
                         );
                       }
@@ -307,9 +309,10 @@ class _BookCardState extends State<BookCard> {
                       children: [
                         Text(
                           widget.read.title,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
+                          style:
+                              Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                  ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
