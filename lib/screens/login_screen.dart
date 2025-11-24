@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:reader_app/services/analytics_service.dart';
 import '../network/auth/login_form.dart';
 import '../network/auth/auth_service.dart';
 import '../screens/main_screen.dart';
@@ -156,6 +157,7 @@ class LoginScreen extends StatelessWidget {
                         await socialSignIn();
                         if (context.mounted) {
                           // Load user data after successful Google sign-in
+                          await AnalyticsService().trackLogin('google');
                           await Provider.of<UserProvider>(context,
                                   listen: false)
                               .loadUser();
