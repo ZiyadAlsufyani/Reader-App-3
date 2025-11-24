@@ -4,6 +4,7 @@ import 'package:reader_app/providers/library_provider.dart';
 import 'package:reader_app/providers/user_provider.dart';
 import 'package:reader_app/screens/library/saved_books_screen.dart';
 import 'package:reader_app/screens/library/finished_books_screen.dart';
+import '../main.dart';
 import '../widgets/library/continue_reading_card.dart';
 
 class LibraryScreen extends StatefulWidget {
@@ -13,17 +14,40 @@ class LibraryScreen extends StatefulWidget {
   State<LibraryScreen> createState() => _LibraryScreenState();
 }
 
-class _LibraryScreenState extends State<LibraryScreen> {
+class _LibraryScreenState extends State<LibraryScreen> with RouteAware {
   @override
   void initState() {
     super.initState();
-    // Fetch data when the screen is first loaded
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final user = Provider.of<UserProvider>(context, listen: false).user;
-      if (user != null) {
-        Provider.of<LibraryProvider>(context, listen: false).fetchData(user.id);
-      }
+      _reloadLibrary();
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // subscribe to route events
+    routeObserver.subscribe(this, ModalRoute.of(context)! as PageRoute);
+  }
+
+  @override
+  void dispose() {
+    routeObserver.unsubscribe(this);
+    super.dispose();
+  }
+
+  /// Called when coming BACK from another screen
+  @override
+  void didPopNext() {
+    _reloadLibrary();
+  }
+
+  /// Helper function to fetch data
+  void _reloadLibrary() {
+    final user = context.read<UserProvider>().user;
+    if (user != null) {
+      context.read<LibraryProvider>().fetchData(user.id);
+    }
   }
 
   @override
@@ -86,7 +110,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     );
   }
 
-  // Inline widget for section tiles
+  // section widget
   Widget _librarySection(
     BuildContext context, {
     required IconData icon,

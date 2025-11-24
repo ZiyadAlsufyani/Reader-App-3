@@ -29,26 +29,29 @@ class _FinishedBooksScreenState extends State<FinishedBooksScreen> {
 
   Future<void> _loadBookDetails() async {
     setState(() => _isLoadingBooks = true);
-    
-    final libraryProvider = Provider.of<LibraryProvider>(context, listen: false);
+
+    final libraryProvider =
+        Provider.of<LibraryProvider>(context, listen: false);
     final finishedBooks = libraryProvider.finishedBooks;
-    
+
     for (final progress in finishedBooks) {
-      if (progress.bookId.isNotEmpty && !_booksCache.containsKey(progress.bookId)) {
+      if (progress.bookId.isNotEmpty &&
+          !_booksCache.containsKey(progress.bookId)) {
         try {
           final read = await ApiService.getReadById(progress.bookId);
           if (read != null) {
             _booksCache[progress.bookId] = read;
             // Load thumbnail image
-            final imageProvider = await S3Service().imageProvider(read.thumbnailUrl);
+            final imageProvider =
+                await S3Service().imageProvider(read.thumbnailUrl);
             _imageCache[progress.bookId] = imageProvider;
           }
         } catch (e) {
-          print('Error loading book ${progress.bookId}: $e');
+          print('حدث خطأ ${progress.bookId}: $e');
         }
       }
     }
-    
+
     if (mounted) {
       setState(() => _isLoadingBooks = false);
     }
@@ -57,7 +60,8 @@ class _FinishedBooksScreenState extends State<FinishedBooksScreen> {
   Future<void> _refreshData() async {
     final user = Provider.of<UserProvider>(context, listen: false).user;
     if (user != null) {
-      await Provider.of<LibraryProvider>(context, listen: false).fetchData(user.id);
+      await Provider.of<LibraryProvider>(context, listen: false)
+          .fetchData(user.id);
       await _loadBookDetails();
     }
   }
@@ -66,7 +70,7 @@ class _FinishedBooksScreenState extends State<FinishedBooksScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Finished Books'),
+        title: const Text('الكتب المكتملة'),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -81,21 +85,22 @@ class _FinishedBooksScreenState extends State<FinishedBooksScreen> {
           }
 
           final finishedBooks = libraryProvider.finishedBooks;
-          
+
           if (finishedBooks.isEmpty) {
             return const Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.check_circle_outline, size: 64, color: Colors.grey),
+                  Icon(Icons.check_circle_outline,
+                      size: 64, color: Colors.grey),
                   SizedBox(height: 16),
                   Text(
-                    'No finished books yet',
+                    'لاتوجد كتب مكتملة',
                     style: TextStyle(fontSize: 18, color: Colors.grey),
                   ),
                   SizedBox(height: 8),
                   Text(
-                    'Books you complete will appear here',
+                    'عند إكمال قراءة الكتب، ستظهر هنا',
                     style: TextStyle(color: Colors.grey),
                   ),
                 ],
@@ -110,7 +115,7 @@ class _FinishedBooksScreenState extends State<FinishedBooksScreen> {
               itemCount: finishedBooks.length,
               itemBuilder: (context, index) {
                 final progress = finishedBooks[index];
-                
+
                 final book = _booksCache[progress.bookId];
                 final imageProvider = _imageCache[progress.bookId];
 
@@ -135,7 +140,8 @@ class _FinishedBooksScreenState extends State<FinishedBooksScreen> {
       if (book == null) return;
 
       final slides = await ApiService.listSlidesByRead(progress.bookId);
-      final bookWithSlides = book.copyWith(slides: slides.whereType<Slide>().toList());
+      final bookWithSlides =
+          book.copyWith(slides: slides.whereType<Slide>().toList());
 
       if (mounted) {
         Navigator.push(
@@ -152,7 +158,7 @@ class _FinishedBooksScreenState extends State<FinishedBooksScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error opening book: $e')),
+          SnackBar(content: Text('حدث خطأ اثناء فتح الكتاب: $e')),
         );
       }
     }
@@ -174,9 +180,9 @@ class _FinishedBookCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final displayTitle = book?.title ?? 'Loading...';
+    final displayTitle = book?.title ?? 'كتاب غير معروف';
     final displayAuthor = book?.authorName ?? '';
-    
+
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -194,7 +200,8 @@ class _FinishedBookCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
                   image: imageProvider != null
-                      ? DecorationImage(image: imageProvider!, fit: BoxFit.cover)
+                      ? DecorationImage(
+                          image: imageProvider!, fit: BoxFit.cover)
                       : null,
                   color: Colors.grey.shade200,
                 ),
@@ -215,7 +222,7 @@ class _FinishedBookCard extends StatelessWidget {
                     if (displayAuthor.isNotEmpty) ...[
                       const SizedBox(height: 4),
                       Text(
-                        'by $displayAuthor',
+                        'من $displayAuthor',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
@@ -225,7 +232,7 @@ class _FinishedBookCard extends StatelessWidget {
                         Icon(Icons.check_circle, size: 16, color: Colors.green),
                         const SizedBox(width: 4),
                         Text(
-                          'Completed',
+                          'مكملة',
                           style: TextStyle(color: Colors.green, fontSize: 12),
                         ),
                       ],

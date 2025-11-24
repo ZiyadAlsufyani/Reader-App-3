@@ -18,12 +18,6 @@ class GoalProgressCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final progressColor = Theme.of(context).primaryColor;
     return Card(
-      color: Theme.of(context).cardColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: Theme.of(context).dividerColor, width: 1.2),
-      ),
-      elevation: 0,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(

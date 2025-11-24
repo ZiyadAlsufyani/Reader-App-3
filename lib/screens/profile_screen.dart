@@ -93,15 +93,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
       body: Column(
         children: [
           // Call the pages selection bar
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Center(
-              child: PagesSelectionBar(
-                selectedIndex: selectedTabIndex,
-                onTabSelected: (index) {
-                  setState(() => selectedTabIndex = index);
-                },
-              ),
+          Container(
+            padding: const EdgeInsets.only(top: 16, left: 24, right: 24),
+            child: PagesSelectionBar(
+              selectedIndex: selectedTabIndex,
+              onTabSelected: (index) {
+                setState(() => selectedTabIndex = index);
+              },
             ),
           ),
           // The content area that changes based on selected tab

@@ -4,7 +4,6 @@ import 'package:reader_app/models/Slide.dart';
 import 'package:reader_app/screens/book_content_screen.dart';
 import 'package:reader_app/Network/API/api_service.dart';
 import 'package:reader_app/widgets/slideshow/book_cover_header.dart';
-// import 'package:reader_app/services/screen_analytics_mixin.dart'; // No longer needed with FirebaseAnalyticsObserver
 import 'package:reader_app/services/book_analytics_mixin.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
@@ -18,7 +17,8 @@ class BookDetailsScreen extends StatefulWidget {
   State<BookDetailsScreen> createState() => _BookDetailsScreenState();
 }
 
-class _BookDetailsScreenState extends State<BookDetailsScreen> with BookAnalyticsMixin {
+class _BookDetailsScreenState extends State<BookDetailsScreen>
+    with BookAnalyticsMixin {
   List<Slide?> readSlides = [];
   bool _isLoading = false;
   bool _isCheckingProgress = false;
@@ -43,14 +43,16 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> with BookAnalytic
       final slides = await ApiService.listSlidesByRead(widget.read.id);
       readSlides = slides.whereType<Slide>().toList();
       final slideCount = readSlides.length;
-      
+
       // Get user's progress for this book
-      final cognitoPlugin = Amplify.Auth.getPlugin(AmplifyAuthCognito.pluginKey);
+      final cognitoPlugin =
+          Amplify.Auth.getPlugin(AmplifyAuthCognito.pluginKey);
       final currentUser = await cognitoPlugin.getCurrentUser();
       final userId = currentUser.userId;
-      
-      final progress = await ApiService.getProgressByUserAndBook(userId, widget.read.id);
-      
+
+      final progress =
+          await ApiService.getProgressByUserAndBook(userId, widget.read.id);
+
       setState(() {
         _totalPages = slideCount;
         _lastReadPage = progress?.lastSlideNumber;
@@ -71,28 +73,27 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> with BookAnalytic
     });
 
     try {
-      final cognitoPlugin = Amplify.Auth.getPlugin(AmplifyAuthCognito.pluginKey);
+      final cognitoPlugin =
+          Amplify.Auth.getPlugin(AmplifyAuthCognito.pluginKey);
       final currentUser = await cognitoPlugin.getCurrentUser();
       final userId = currentUser.userId;
-      
+
       final newSavedStatus = !_isSaved;
-      
+
       final result = await ApiService.toggleBookSaved(
-        userId, 
-        widget.read.id, 
-        newSavedStatus,
-        lastSlideNumber: _lastReadPage
-      );
-      
+          userId, widget.read.id, newSavedStatus,
+          lastSlideNumber: _lastReadPage);
+
       if (result != null) {
         setState(() {
           _isSaved = newSavedStatus;
           _isSaving = false;
         });
-        
+
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(newSavedStatus ? 'تم حفظ الكتاب' : 'تم إلغاء حفظ الكتاب'),
+            content:
+                Text(newSavedStatus ? 'تم حفظ الكتاب' : 'تم إلغاء حفظ الكتاب'),
             duration: const Duration(seconds: 2),
           ),
         );
@@ -137,10 +138,10 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> with BookAnalytic
       setState(() {
         _isLoading = false;
       });
-      
+
       // Track that user started reading this book
       startBookReading(widget.read.id, widget.read.title);
-      
+
       Navigator.push(
         context,
         MaterialPageRoute(
@@ -199,7 +200,8 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> with BookAnalytic
                               height: 20,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation<Color>(textColor),
+                                valueColor:
+                                    AlwaysStoppedAnimation<Color>(textColor),
                               ),
                             )
                           : Icon(
@@ -302,7 +304,9 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> with BookAnalytic
                 child: Column(
                   children: [
                     // Progress indicator if user has read this book before
-                    if (_lastReadPage != null && _totalPages != null && _totalPages! > 0)
+                    if (_lastReadPage != null &&
+                        _totalPages != null &&
+                        _totalPages! > 0)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: Column(
@@ -331,7 +335,8 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> with BookAnalytic
                             LinearProgressIndicator(
                               value: (_lastReadPage! + 1) / _totalPages!,
                               backgroundColor: Colors.grey[300],
-                              valueColor: AlwaysStoppedAnimation<Color>(accentColor),
+                              valueColor:
+                                  AlwaysStoppedAnimation<Color>(accentColor),
                               minHeight: 4,
                             ),
                           ],
@@ -345,7 +350,9 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> with BookAnalytic
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12)),
                       ),
-                      onPressed: (_isLoading || _isCheckingProgress) ? null : _getSlides,
+                      onPressed: (_isLoading || _isCheckingProgress)
+                          ? null
+                          : _getSlides,
                       child: _isLoading
                           ? const Row(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -373,13 +380,17 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> with BookAnalytic
                                     ),
                                     SizedBox(width: 8),
                                     Text('جاري فحص التقدم...',
-                                        style: TextStyle(color: Colors.white, fontSize: 16)),
+                                        style: TextStyle(
+                                            color: Colors.white, fontSize: 16)),
                                   ],
                                 )
                               : Text(
-                                  _lastReadPage != null ? 'متابعة القراءة' : 'ابدأ القراءة',
+                                  _lastReadPage != null
+                                      ? 'متابعة القراءة'
+                                      : 'ابدأ القراءة',
                                   style: const TextStyle(
-                                      fontSize: 18, fontWeight: FontWeight.bold),
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold),
                                 ),
                     ),
                   ],

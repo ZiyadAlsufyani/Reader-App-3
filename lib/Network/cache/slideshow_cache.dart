@@ -285,8 +285,8 @@ class _Lru<K, V> {
 // ====== Tuning knobs ======
 const int _kMemEntries         = 48; // decoded image providers (any size)
 const int _prefetchConcurrency = 3;
-const int _prefetchAhead       = 4;
-const int _prefetchBehind      = 3;
+const int _prefetchAhead = 4;
+const int _prefetchBehind = 3;
 
 // Retention
 const Duration _defaultMaxAge   = Duration(days: 7);
@@ -344,12 +344,12 @@ class SlideshowCaching {
   int _running = 0;
 
   // Retention policy
-  Duration _maxAge   = _defaultMaxAge;
-  int      _maxBytes = _defaultMaxBytes;
+  Duration _maxAge = _defaultMaxAge;
+  int _maxBytes = _defaultMaxBytes;
 
   void configure({Duration? maxAge, int? maxBytes}) {
-    if (maxAge  != null) _maxAge  = maxAge;
-    if (maxBytes!= null) _maxBytes= maxBytes;
+    if (maxAge != null) _maxAge = maxAge;
+    if (maxBytes != null) _maxBytes = maxBytes;
   }
 
   Future<void> init({required String bookId}) async {
@@ -413,14 +413,17 @@ class SlideshowCaching {
     if (!_ready || slides.isEmpty) return;
 
     final start = (currentIndex - imagesBehind).clamp(0, slides.length - 1);
-    final end   = (currentIndex + imagesAhead).clamp(0, slides.length - 1);
+    final end = (currentIndex + imagesAhead).clamp(0, slides.length - 1);
 
     final ahead = <String>[];
     final behind = <String>[];
     for (int i = start; i <= end; i++) {
       final url = slides[i];
       if (!_isImage(url)) continue;
-      if (i >= currentIndex) ahead.add(url); else behind.add(url);
+      if (i >= currentIndex)
+        ahead.add(url);
+      else
+        behind.add(url);
     }
 
     _enqueueMany(ahead, size);
@@ -485,8 +488,9 @@ class SlideshowCaching {
   Future<Uint8List> _getBytes(String url) {
     final existing = _inFlight[url];
     if (existing != null) return existing;
-    final fut = fetcher.fetchBytes(url, size: SizeHint.full)
-      .whenComplete(() => _inFlight.remove(url));
+    final fut = fetcher
+        .fetchBytes(url, size: SizeHint.full)
+        .whenComplete(() => _inFlight.remove(url));
     _inFlight[url] = fut;
     return fut;
   }
@@ -494,10 +498,10 @@ class SlideshowCaching {
   static bool _isImage(String url) {
     final lower = url.toLowerCase();
     return lower.endsWith('.jpg') ||
-           lower.endsWith('.jpeg') ||
-           lower.endsWith('.png') ||
-           lower.endsWith('.webp') ||
-           lower.endsWith('.avif');
+        lower.endsWith('.jpeg') ||
+        lower.endsWith('.png') ||
+        lower.endsWith('.webp') ||
+        lower.endsWith('.avif');
   }
 
   // Disk filename is keyed by (url + size) to keep variants independent
@@ -532,12 +536,15 @@ class SlideshowCaching {
         try {
           final stat = await f.stat();
           final age = now.difference(stat.modified);
-          if (age > _maxAge) { await f.delete(); }
+          if (age > _maxAge) {
+            await f.delete();
+          }
         } catch (_) {}
       }
 
       final freshEntries = await _dir.list(recursive: false).toList();
-      final freshFiles = freshEntries.where((e) => e is File).cast<File>().toList();
+      final freshFiles =
+          freshEntries.where((e) => e is File).cast<File>().toList();
 
       // 2) Size cap
       int totalBytes = 0;
@@ -556,10 +563,13 @@ class SlideshowCaching {
         var bytes = totalBytes;
         for (final e in byOldest) {
           if (bytes <= _maxBytes) break;
-          try { await e.key.delete(); } catch (_) {}
+          try {
+            await e.key.delete();
+          } catch (_) {}
           bytes -= e.value.size;
         }
       }
+    } catch (_) {/* best-effort */}
     } catch (_) {/* best-effort */}
   }
 

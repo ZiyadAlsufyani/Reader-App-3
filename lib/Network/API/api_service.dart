@@ -584,6 +584,7 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:amplify_api/amplify_api.dart';
 import 'package:reader_app/models/ModelProvider.dart';
+import 'package:reader_app/services/achievement_service.dart';
 
 class ApiService {
   // ------------------------
@@ -648,6 +649,51 @@ class ApiService {
     } on ApiException catch (e) {
       safePrint('Query failed: $e');
       return null;
+    }
+  }
+
+  /// Get books by category using the efficient 'readsByCategory' index
+  static Future<List<Read?>> getReadsByCategory(String category) async {
+    // This query matches the "readsByCategory" queryField defined schema.graphql
+    const graphQLDocument = '''
+      query GetReadsByCategory(\$category: String!) {
+        readsByCategory(category: \$category) {
+          items {
+            id
+            title
+            description
+            thumbnailUrl
+            authorName
+            category
+            userId
+            createdAt
+            updatedAt
+          }
+        }
+      }
+    ''';
+
+    try {
+      final request = GraphQLRequest<PaginatedResult<Read>>(
+        document: graphQLDocument,
+        modelType: const PaginatedModelType(Read.classType),
+        variables: <String, dynamic>{
+          'category': category,
+        },
+        decodePath: 'readsByCategory',
+      );
+
+      final response = await Amplify.API.query(request: request).response;
+      final paginatedResult = response.data;
+
+      if (paginatedResult == null) {
+        return [];
+      }
+
+      return paginatedResult.items;
+    } on ApiException catch (e) {
+      safePrint('Query by category failed: $e');
+      return [];
     }
   }
 
@@ -819,6 +865,52 @@ class ApiService {
       }
     } on ApiException catch (e) {
       safePrint('Save progress mutation failed: $e');
+      return null;
+    }
+  }
+
+  /// Mark a book as finished
+  static Future<UserBookProgress?> markBookAsFinished(
+      String userId, String bookId, int lastSlideNumber) async {
+    try {
+      // Get existing progress or create new one
+      final existingProgress = await getProgressByUserAndBook(userId, bookId);
+
+      if (existingProgress != null) {
+        // Update existing progress to mark as finished
+        final updatedProgress = existingProgress.copyWith(
+          lastSlideNumber: lastSlideNumber,
+          isFinished: true,
+          updatedAt: TemporalDateTime.now(), // ADD THIS LINE
+        );
+        final request = ModelMutations.update(updatedProgress);
+        final response = await Amplify.API.mutate(request: request).response;
+
+        if (response.hasErrors) {
+          safePrint('Mark as finished failed: ${response.errors}');
+          return null;
+        }
+        return response.data;
+      } else {
+        // Create new progress marked as finished
+        final newProgress = UserBookProgress(
+          userId: userId,
+          bookId: bookId,
+          lastSlideNumber: lastSlideNumber,
+          isFinished: true,
+          updatedAt: TemporalDateTime.now(),
+        );
+        final request = ModelMutations.create(newProgress);
+        final response = await Amplify.API.mutate(request: request).response;
+
+        if (response.hasErrors) {
+          safePrint('Create finished progress failed: ${response.errors}');
+          return null;
+        }
+        return response.data;
+      }
+    } on ApiException catch (e) {
+      safePrint('Mark book as finished failed: $e');
       return null;
     }
   }
