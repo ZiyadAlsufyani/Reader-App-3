@@ -1,6 +1,7 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import '../../models/ModelProvider.dart';
 import 'package:amplify_api/amplify_api.dart';
+import 'package:reader_app/services/achievement_service.dart';
 
 class ApiService {
   // ------------------------
@@ -361,22 +362,23 @@ class ApiService {
       final existingProgress = await getProgressByUserAndBook(userId, bookId);
 
       if (existingProgress != null) {
-        // Update existing progress to mark as finished
         final updatedProgress = existingProgress.copyWith(
           lastSlideNumber: lastSlideNumber,
           isFinished: true,
-          updatedAt: TemporalDateTime.now(), // ADD THIS LINE
+          updatedAt: TemporalDateTime.now(),
         );
+
         final request = ModelMutations.update(updatedProgress);
         final response = await Amplify.API.mutate(request: request).response;
 
-        if (response.hasErrors) {
-          safePrint('Mark as finished failed: ${response.errors}');
-          return null;
+        // Check for achievements
+        if (response.data != null) {
+          await AchievementService.checkAndUnlockAchievements(userId);
         }
+
         return response.data;
       } else {
-        // Create new progress marked as finished
+        // Create new progress if it doesn't exist (unlikely for "finish", but possible)
         final newProgress = UserBookProgress(
           userId: userId,
           bookId: bookId,
@@ -391,6 +393,12 @@ class ApiService {
           safePrint('Create finished progress failed: ${response.errors}');
           return null;
         }
+        
+        // Check for achievements
+        if (response.data != null) {
+          await AchievementService.checkAndUnlockAchievements(userId);
+        }
+
         return response.data;
       }
     } on ApiException catch (e) {
