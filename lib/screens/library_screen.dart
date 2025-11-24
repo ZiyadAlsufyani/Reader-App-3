@@ -48,7 +48,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                   const SizedBox(height: 12),
-                  const LibraryContinueReadingCard(),
+                  // const LibraryContinueReadingCard(),
                   const SizedBox(height: 24),
                   _librarySection(
                     context,
