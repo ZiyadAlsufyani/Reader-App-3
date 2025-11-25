@@ -76,6 +76,8 @@ type User @model
   email: String!
   givenName: String!
   dailyStreak: Int!
+  longestStreak: Int
+  totalReadingTime: Int # stored in seconds
   lastActive: AWSDateTime!
 
   reads:        [Read]             @hasMany(indexName: "byUser", fields: ["id"])
