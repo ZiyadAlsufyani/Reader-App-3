@@ -71,9 +71,14 @@ class UserProvider extends ChangeNotifier {
       // Increment streak if consecutive day, otherwise reset to 1
       final newStreak = isYesterday ? user.dailyStreak + 1 : 1;
 
+      // Calculate longest streak
+      final currentLongest = user.longestStreak ?? 0;
+      final newLongestStreak = newStreak > currentLongest ? newStreak : currentLongest;
+
       // Update user with new streak and lastActive time
       final updatedUser = user.copyWith(
         dailyStreak: newStreak,
+        longestStreak: newLongestStreak,
         lastActive: TemporalDateTime(now),
       );
 
@@ -81,6 +86,27 @@ class UserProvider extends ChangeNotifier {
       safePrint('Daily streak updated to $newStreak');
     } catch (e) {
       safePrint('Error checking/updating streak: $e');
+    }
+  }
+
+  Future<void> updateReadingTime(int seconds) async {
+    if (_user == null) return;
+
+    try {
+      final currentTotal = _user!.totalReadingTime ?? 0;
+      final newTotal = currentTotal + seconds;
+
+      // Optimistic update
+      final updatedUser = _user!.copyWith(
+        totalReadingTime: newTotal,
+      );
+      _user = updatedUser;
+      notifyListeners();
+
+      // Persist to backend
+      await ApiService.updateUser(updatedUser);
+    } catch (e) {
+      safePrint('Error updating reading time: $e');
     }
   }
 

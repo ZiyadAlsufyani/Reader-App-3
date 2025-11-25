@@ -1,6 +1,5 @@
 import 'package:reader_app/Network/API/api_service.dart';
 import 'package:reader_app/core/user_statistics.dart';
-import 'package:reader_app/services/analytics_service.dart';
 import 'package:reader_app/models/ModelProvider.dart';
 
 class StatisticsService {
@@ -19,6 +18,8 @@ class StatisticsService {
 
       // Get Streak from Cloud Data
       final currentStreak = user?.dailyStreak ?? 0;
+      final longestStreak = user?.longestStreak ?? 0;
+      final totalReadingTime = user?.totalReadingTime ?? 0;
 
       // Calculate total pages read and collect book IDs
       int totalPages = 0;
@@ -47,12 +48,12 @@ class StatisticsService {
 
       // 2. Fetch Local Data (Source of Truth for Time - for now)
       // Note: Ideally, reading time should also be synced to the Cloud User model.
-      final totalReadingTime = await AnalyticsService().getTotalReadingTime();
       
       return UserStatistics(
         totalBooksRead: finishedBooksCount,
         totalReadingTimeSeconds: totalReadingTime,
         currentStreak: currentStreak,
+        longestStreak: longestStreak,
         totalPagesRead: totalPages,
         totalCategoriesRead: categories.length,
       );
