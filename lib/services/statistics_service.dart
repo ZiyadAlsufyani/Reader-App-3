@@ -33,7 +33,7 @@ class StatisticsService {
       }
 
       // Calculate total categories
-      final Set<BookCategory> categories = {};
+      final Map<BookCategory, int> categoryCounts = {};
       
       // Fetch book details to get categories
       // Fetching individually in parallel
@@ -42,9 +42,25 @@ class StatisticsService {
       
       for (var book in books) {
         if (book != null && book.category != null) {
-          categories.add(book.category!);
+          categoryCounts[book.category!] = (categoryCounts[book.category!] ?? 0) + 1;
         }
       }
+
+      final totalBooksWithCategory = categoryCounts.values.fold(0, (sum, count) => sum + count);
+
+      final List<GenreStat> genreStats = categoryCounts.entries.map((entry) {
+        final category = entry.key;
+        final count = entry.value;
+        final percentage = totalBooksWithCategory > 0 ? count / totalBooksWithCategory : 0.0;
+        return GenreStat(
+            name: _getCategoryNameInArabic(category),
+            count: count,
+            percentage: percentage
+        );
+      }).toList();
+
+      // Sort descending
+      genreStats.sort((a, b) => b.count.compareTo(a.count));
 
       // 2. Fetch Local Data (Source of Truth for Time - for now)
       // Note: Ideally, reading time should also be synced to the Cloud User model.
@@ -55,12 +71,28 @@ class StatisticsService {
         currentStreak: currentStreak,
         longestStreak: longestStreak,
         totalPagesRead: totalPages,
-        totalCategoriesRead: categories.length,
+        totalCategoriesRead: categoryCounts.length,
+        genreStats: genreStats,
       );
     } catch (e) {
       print('Error fetching user statistics: $e');
       // Return empty stats on error to prevent UI crash
       return UserStatistics();
+    }
+  }
+
+  static String _getCategoryNameInArabic(BookCategory category) {
+    switch (category) {
+      case BookCategory.FICTION: return 'الأدب';
+      case BookCategory.PERSONAL_GROWTH: return 'تطوير الذات';
+      case BookCategory.EDUCATION: return 'التعليم';
+      case BookCategory.HISTORY: return 'التاريخ';
+      case BookCategory.TECHNOLOGY: return 'التقنية';
+      case BookCategory.SCIENCE: return 'العلوم';
+      case BookCategory.ART: return 'الفنون';
+      case BookCategory.BUSINESS: return 'الأعمال';
+      case BookCategory.BIOGRAPHY: return 'السيرة الذاتية';
+      case BookCategory.OTHER: return 'أخرى';
     }
   }
 }

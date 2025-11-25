@@ -5,6 +5,7 @@ class UserStatistics {
   final int longestStreak;
   final int totalPagesRead;
   final int totalCategoriesRead;
+  final List<GenreStat> genreStats;
 
   UserStatistics({
     this.totalBooksRead = 0,
@@ -13,6 +14,7 @@ class UserStatistics {
     this.longestStreak = 0,
     this.totalPagesRead = 0,
     this.totalCategoriesRead = 0,
+    this.genreStats = const [],
   });
 
   String get formattedReadingTime {
@@ -21,4 +23,16 @@ class UserStatistics {
     final minutes = duration.inMinutes.remainder(60);
     return '${hours}h ${minutes}m';
   }
+}
+
+class GenreStat {
+  final String name;
+  final int count;
+  final double percentage;
+
+  GenreStat({
+    required this.name,
+    required this.count,
+    required this.percentage,
+  });
 }

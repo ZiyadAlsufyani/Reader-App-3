@@ -9,7 +9,12 @@ class ProfileInfoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = context.watch<UserProvider>().user;
     final name = user?.givenName ?? 'مستخدم';
-    final createdDate = user!.createdAt;
+
+    String createdDate = '';
+    if (user?.createdAt != null) {
+      final DateTime date = user!.createdAt!.getDateTimeInUtc().toLocal();
+      createdDate = "${date.day}/${date.month}/${date.year}";
+    }
 
     return Center(
       child: SizedBox(

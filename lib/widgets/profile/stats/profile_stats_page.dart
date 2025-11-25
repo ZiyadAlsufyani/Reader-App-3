@@ -88,7 +88,7 @@ class ProfileStats extends StatelessWidget {
               itemBuilder: (context, index) => tiles[index],
             ),
             const SizedBox(height: 20),
-            FavoriteGenresCard(genres: defaultGenres()),
+            FavoriteGenresCard(genres: stats.genreStats),
           ],
         );
       },
