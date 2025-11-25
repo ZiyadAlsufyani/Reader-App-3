@@ -139,10 +139,11 @@ final ThemeData lightTheme = ThemeData(
       borderRadius: BorderRadius.circular(4),
       linearMinHeight: 8,
       strokeWidth: 2),
+  // card theme
   cardTheme: CardTheme(
     color: light.bookBackgroundColor,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(16),
     ),
     elevation: 4,
   ),
@@ -249,6 +250,7 @@ final ThemeData darkTheme = ThemeData(
   switchTheme: SwitchThemeData(
     thumbColor: WidgetStateProperty.all(dark.subtitleTextColor),
     trackColor: WidgetStateProperty.all(dark.primaryButtonColor),
+    trackOutlineColor: WidgetStateProperty.all(Colors.grey.shade300),
   ),
   // check box theme
   checkboxTheme: CheckboxThemeData(
@@ -289,6 +291,7 @@ final ThemeData darkTheme = ThemeData(
       borderRadius: BorderRadius.circular(4),
       linearMinHeight: 8,
       strokeWidth: 2),
+  // card theme
   cardTheme: CardTheme(
     color: dark.bookBackgroundColor,
     shape: RoundedRectangleBorder(

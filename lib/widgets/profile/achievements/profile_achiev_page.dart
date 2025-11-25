@@ -75,7 +75,7 @@ class _ProfileAchievementsPageState extends State<ProfileAchievementsPage> {
             crossAxisCount: 2,
             mainAxisSpacing: 16,
             crossAxisSpacing: 16,
-            mainAxisExtent: 190,
+            mainAxisExtent: 230,
           ),
           itemBuilder: (context, i) {
             final def = achievementDefinitions[i];

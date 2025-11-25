@@ -11,7 +11,7 @@ import 'package:reader_app/Network/auth/auth_service.dart';
 import 'package:reader_app/widgets/profile/profile_settings_page.dart';
 import 'package:reader_app/widgets/profile/achievements/profile_achiev_page.dart';
 import 'package:reader_app/widgets/profile/overview/profile_overview_page.dart';
-import 'package:reader_app/widgets/profile/stats/profile_stats.dart';
+import 'package:reader_app/widgets/profile/stats/profile_stats_page.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});

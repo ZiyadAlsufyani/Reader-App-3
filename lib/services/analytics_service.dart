@@ -1,6 +1,5 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 
@@ -11,11 +10,11 @@ class AnalyticsService {
 
   FirebaseAnalytics? _analytics;
   FirebaseAnalyticsObserver? _observer;
-  
+
   // Screen time tracking
   final Map<String, DateTime> _screenStartTimes = {};
   final Map<String, int> _screenVisitCounts = {};
-  
+
   // Book reading tracking
   final Map<String, DateTime> _bookStartTimes = {};
   final Map<String, int> _bookReadCounts = {};
@@ -28,10 +27,10 @@ class AnalyticsService {
       await Firebase.initializeApp();
       _analytics = FirebaseAnalytics.instance;
       _observer = FirebaseAnalyticsObserver(analytics: _analytics!);
-      
+
       // Enable analytics collection
       await _analytics!.setAnalyticsCollectionEnabled(true);
-      
+
       safePrint('Firebase Analytics initialized successfully');
     } catch (e) {
       safePrint('Error initializing Firebase Analytics: $e');
@@ -57,20 +56,21 @@ class AnalyticsService {
   }
 
   // Set user properties for Firebase Analytics
-  Future<void> identifyUser(String userId, {String? email, String? name}) async {
+  Future<void> identifyUser(String userId,
+      {String? email, String? name}) async {
     try {
       await setUserId(userId);
-      
+
       if (email != null) {
         await setUserProperty('email', email);
       }
-      
+
       if (name != null) {
         await setUserProperty('name', name);
       }
-      
+
       await setUserProperty('country', 'SA'); // Saudi Arabia
-      
+
       safePrint('Successfully identified user in Firebase Analytics');
     } catch (e) {
       safePrint('Error identifying user in Firebase Analytics: $e');
@@ -83,7 +83,7 @@ class AnalyticsService {
       final prefs = await SharedPreferences.getInstance();
       final today = DateTime.now().toIso8601String().split('T')[0];
       final lastLoginDate = prefs.getString('last_login_date');
-      
+
       if (lastLoginDate != today) {
         await _analytics?.logEvent(
           name: 'daily_login',
@@ -92,19 +92,19 @@ class AnalyticsService {
             'timestamp': DateTime.now().millisecondsSinceEpoch,
           },
         );
-        
+
         await prefs.setString('last_login_date', today);
-        
+
         // Increment total login days
         final totalLoginDays = prefs.getInt('total_login_days') ?? 0;
         await prefs.setInt('total_login_days', totalLoginDays + 1);
-        
+
         await _analytics?.setUserProperty(
-          name: 'total_login_days', 
+          name: 'total_login_days',
           value: (totalLoginDays + 1).toString(),
         );
       }
-      
+
       // Track login frequency
       await _trackLoginFrequency();
     } catch (e) {
@@ -117,25 +117,25 @@ class AnalyticsService {
       final prefs = await SharedPreferences.getInstance();
       final today = DateTime.now();
       final loginDates = prefs.getStringList('login_dates') ?? [];
-      
+
       // Add today's login
       final todayString = today.toIso8601String().split('T')[0];
       if (!loginDates.contains(todayString)) {
         loginDates.add(todayString);
-        
+
         // Keep only last 30 days
         final thirtyDaysAgo = today.subtract(const Duration(days: 30));
         loginDates.removeWhere((date) {
           final loginDate = DateTime.parse(date);
           return loginDate.isBefore(thirtyDaysAgo);
         });
-        
+
         await prefs.setStringList('login_dates', loginDates);
       }
-      
+
       // Calculate login frequency (days logged in last 30 days)
       final loginFrequency = loginDates.length;
-      
+
       await _analytics?.logEvent(
         name: 'login_frequency',
         parameters: {
@@ -143,9 +143,9 @@ class AnalyticsService {
           'timestamp': today.millisecondsSinceEpoch,
         },
       );
-      
+
       await _analytics?.setUserProperty(
-        name: 'login_frequency_30d', 
+        name: 'login_frequency_30d',
         value: loginFrequency.toString(),
       );
     } catch (e) {
@@ -159,7 +159,7 @@ class AnalyticsService {
       await _analytics?.logSignUp(
         signUpMethod: method, // 'google' or 'email_password'
       );
-      
+
       // Also log custom event for additional tracking
       await _analytics?.logEvent(
         name: 'user_signup_method',
@@ -178,7 +178,7 @@ class AnalyticsService {
       await _analytics?.logLogin(
         loginMethod: method, // 'google' or 'email_password'
       );
-      
+
       // Also log custom event for additional tracking
       await _analytics?.logEvent(
         name: 'user_login_method',
@@ -187,7 +187,7 @@ class AnalyticsService {
           'timestamp': DateTime.now().millisecondsSinceEpoch,
         },
       );
-      
+
       // Track daily login after successful login
       await trackDailyLogin();
     } catch (e) {
@@ -199,8 +199,9 @@ class AnalyticsService {
   Future<void> startScreenTimer(String screenName) async {
     try {
       _screenStartTimes[screenName] = DateTime.now();
-      _screenVisitCounts[screenName] = (_screenVisitCounts[screenName] ?? 0) + 1;
-      
+      _screenVisitCounts[screenName] =
+          (_screenVisitCounts[screenName] ?? 0) + 1;
+
       await _analytics?.logEvent(
         name: 'screen_view',
         parameters: {
@@ -220,7 +221,7 @@ class AnalyticsService {
       if (startTime != null) {
         final endTime = DateTime.now();
         final duration = endTime.difference(startTime).inSeconds;
-        
+
         await _analytics?.logEvent(
           name: 'screen_time',
           parameters: {
@@ -230,10 +231,10 @@ class AnalyticsService {
             'timestamp': endTime.millisecondsSinceEpoch,
           },
         );
-        
+
         // Update total screen time
         await _updateTotalScreenTime(screenName, duration);
-        
+
         _screenStartTimes.remove(screenName);
       }
     } catch (e) {
@@ -247,11 +248,11 @@ class AnalyticsService {
       final key = 'total_time_$screenName';
       final totalTime = prefs.getInt(key) ?? 0;
       final newTotalTime = totalTime + duration;
-      
+
       await prefs.setInt(key, newTotalTime);
-      
+
       await _analytics?.setUserProperty(
-        name: 'total_${screenName}_time', 
+        name: 'total_${screenName}_time',
         value: newTotalTime.toString(),
       );
     } catch (e) {
@@ -263,7 +264,7 @@ class AnalyticsService {
   Future<void> startBookReading(String bookId, String bookTitle) async {
     try {
       _bookStartTimes[bookId] = DateTime.now();
-      
+
       await _analytics?.logEvent(
         name: 'book_start_reading',
         parameters: {
@@ -283,10 +284,10 @@ class AnalyticsService {
       if (startTime != null) {
         final endTime = DateTime.now();
         final duration = endTime.difference(startTime).inSeconds;
-        
+
         // Increment book read count
         _bookReadCounts[bookId] = (_bookReadCounts[bookId] ?? 0) + 1;
-        
+
         await _analytics?.logEvent(
           name: 'book_reading_session',
           parameters: {
@@ -297,10 +298,10 @@ class AnalyticsService {
             'timestamp': endTime.millisecondsSinceEpoch,
           },
         );
-        
+
         // Update book statistics
         await _updateBookStatistics(bookId, bookTitle, duration);
-        
+
         _bookStartTimes.remove(bookId);
       }
     } catch (e) {
@@ -308,7 +309,8 @@ class AnalyticsService {
     }
   }
 
-  Future<void> trackBookCompleted(String bookId, String bookTitle, int totalReadingTime) async {
+  Future<void> trackBookCompleted(
+      String bookId, String bookTitle, int totalReadingTime) async {
     try {
       await _analytics?.logEvent(
         name: 'book_completed',
@@ -319,14 +321,14 @@ class AnalyticsService {
           'timestamp': DateTime.now().millisecondsSinceEpoch,
         },
       );
-      
+
       // Update user properties
       final prefs = await SharedPreferences.getInstance();
       final totalBooksRead = prefs.getInt('total_books_read') ?? 0;
       await prefs.setInt('total_books_read', totalBooksRead + 1);
-      
+
       await _analytics?.setUserProperty(
-        name: 'total_books_read', 
+        name: 'total_books_read',
         value: (totalBooksRead + 1).toString(),
       );
     } catch (e) {
@@ -334,30 +336,32 @@ class AnalyticsService {
     }
   }
 
-  Future<void> _updateBookStatistics(String bookId, String bookTitle, int sessionDuration) async {
+  Future<void> _updateBookStatistics(
+      String bookId, String bookTitle, int sessionDuration) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      
+
       // Update total reading time for this book
       final bookTimeKey = 'book_time_$bookId';
       final totalBookTime = prefs.getInt(bookTimeKey) ?? 0;
       final newTotalBookTime = totalBookTime + sessionDuration;
       await prefs.setInt(bookTimeKey, newTotalBookTime);
-      
+
       // Update read count for this book
       final bookCountKey = 'book_count_$bookId';
       final readCount = prefs.getInt(bookCountKey) ?? 0;
       await prefs.setInt(bookCountKey, readCount + 1);
-      
+
       // Update overall reading statistics
       final totalReadingTime = prefs.getInt('total_reading_time') ?? 0;
-      await prefs.setInt('total_reading_time', totalReadingTime + sessionDuration);
-      
+      await prefs.setInt(
+          'total_reading_time', totalReadingTime + sessionDuration);
+
       await _analytics?.setUserProperty(
-        name: 'total_reading_time', 
+        name: 'total_reading_time',
         value: (totalReadingTime + sessionDuration).toString(),
       );
-      
+
       // Log individual book statistics
       await _analytics?.logEvent(
         name: 'book_statistics_update',
@@ -375,7 +379,8 @@ class AnalyticsService {
   }
 
   // General Events
-  Future<void> trackCustomEvent(String eventName, Map<String, Object> parameters) async {
+  Future<void> trackCustomEvent(
+      String eventName, Map<String, Object> parameters) async {
     try {
       await _analytics?.logEvent(
         name: eventName,
@@ -393,7 +398,7 @@ class AnalyticsService {
       final totalReadingTime = prefs.getInt('total_reading_time') ?? 0;
       final totalBooksRead = prefs.getInt('total_books_read') ?? 0;
       final totalLoginDays = prefs.getInt('total_login_days') ?? 0;
-      
+
       await _analytics?.logEvent(
         name: 'weekly_report',
         parameters: {

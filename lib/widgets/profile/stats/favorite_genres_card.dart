@@ -77,6 +77,7 @@ class GenreData {
 
 // Helper factory to build default data easily
 List<GenreData> defaultGenres() => const [
+      // TODO: Replace dummy date with API categories data
       GenreData(name: 'الأدب', count: 45, progress: 0.95),
       GenreData(name: 'الغموض', count: 28, progress: 0.65),
       GenreData(name: 'الرومانسية', count: 21, progress: 0.55),

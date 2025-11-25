@@ -1,117 +1,206 @@
+
+// import 'dart:async';
+
+// import 'package:amplify_flutter/amplify_flutter.dart';
+// import 'package:amplify_storage_s3/amplify_storage_s3.dart';
+// import 'package:cached_network_image/cached_network_image.dart';
 // import 'package:flutter/material.dart';
+// import 'package:flutter/rendering.dart';
 // import 'package:provider/provider.dart';
+
 // import 'package:reader_app/models/Slide.dart';
 // import 'package:reader_app/providers/read_progress_provider.dart';
 // import 'package:reader_app/widgets/slideshow/book_content_page.dart';
 
 // class BookContentScreen extends StatefulWidget {
-//   const BookContentScreen(
-//       {super.key, required this.readSlides, required this.readTitle});
+//   const BookContentScreen({
+//     super.key,
+//     required this.readSlides,
+//     required this.readTitle,
+//     required this.bookId,
+//   });
 
 //   final List<Slide?> readSlides;
 //   final String readTitle;
+//   final String bookId;
+
 //   @override
 //   State<BookContentScreen> createState() => _BookContentScreenState();
 // }
 
 // class _BookContentScreenState extends State<BookContentScreen> {
-//   final PageController _pageController = PageController();
-//   // Future<List<Slide?>>? _futureSlides;
+//   late final PageController _pageController =
+//       PageController(viewportFraction: 0.98);
+
+//   final ValueNotifier<int> _currentIndex = ValueNotifier<int>(0);
+//   final ValueNotifier<bool> _settled = ValueNotifier<bool>(true);
+
+//   Timer? _prefetchDebounce;
+
+//   List<Slide?> get _slides => widget.readSlides;
 
 //   @override
 //   void initState() {
 //     super.initState();
-//     Future.microtask(() async {
-//       final progressProvider =
-//           Provider.of<ReadProgressProvider>(context, listen: false);
-//       progressProvider.setTotalPages(widget.readSlides.length);
-//       await progressProvider.loadProgress();
-//       _pageController.jumpToPage(progressProvider.currentPage);
+//     // Prefetch the first few images immediately
+//     WidgetsBinding.instance.addPostFrameCallback((_) {
+//       _precacheAround(context, 0);
 //     });
 //   }
-//   // Start by getting the read slides from API services
-//   // @override
-//   // void initState() {
-//   //   super.initState();
-//   //   _futureSlides = ApiService.listSlidesByRead(widget.readId);
-//   // }
 
-//   void _onPageChanged(int index) {
-//     final provider = Provider.of<ReadProgressProvider>(context, listen: false);
-//     provider.updatePage(index);
+//   @override
+//   void dispose() {
+//     _prefetchDebounce?.cancel();
+//     _pageController.dispose();
+//     _currentIndex.dispose();
+//     _settled.dispose();
+//     super.dispose();
+//   }
+
+//   void _onPageChanged(int i) {
+//     _currentIndex.value = i;
+//     context.read<ReadProgressProvider>().updatePage(i);
+
+//     _prefetchDebounce?.cancel();
+//     _prefetchDebounce = Timer(const Duration(milliseconds: 100), () {
+//       _precacheAround(context, i);
+//     });
+//   }
+
+//   /// [OPTIMIZED] Prefetch logic that resolves S3 keys to URLs
+//   Future<void> _precacheAround(BuildContext context, int index) async {
+//     if (!mounted) return;
+
+//     // Define which indexes to prefetch (Current + Next 2)
+//     final indexesToCache = [index, index + 1, index + 2];
+
+//     for (final i in indexesToCache) {
+//       if (i < 0 || i >= _slides.length) continue;
+
+//       final key = _slides[i]?.imageUrl ?? '';
+//       if (key.isEmpty) continue;
+
+//       // 1. Resolve S3 Key to Real URL
+//       String realUrl = key;
+//       if (!key.startsWith('http')) {
+//         try {
+//           final result = await Amplify.Storage.getUrl(
+//             path: StoragePath.fromString(key),
+//             options: const StorageGetUrlOptions(
+//               pluginOptions: S3GetUrlPluginOptions(
+//                 validateObjectExistence: false,
+//                 expiresIn: Duration(days: 1),
+//               ),
+//             ),
+//           ).result;
+//           realUrl = result.url.toString();
+//         } catch (e) {
+//           debugPrint('Prefetch error for index $i: $e');
+//           continue;
+//         }
+//       }
+
+//       // 2. Start downloading the image in background
+//       if (mounted && realUrl.isNotEmpty) {
+//         // ignore: use_build_context_synchronously
+//         precacheImage(
+//           CachedNetworkImageProvider(realUrl),
+//           context,
+//         );
+//       }
+//     }
+//   }
+
+//   Widget _buildAnimatedPage({
+//     required int i,
+//     required int currentIndex,
+//     required bool settled,
+//   }) {
+//     return AnimatedBuilder(
+//       animation: _pageController,
+//       builder: (context, child) {
+//         final double page = _pageController.hasClients
+//             ? (_pageController.page ?? _currentIndex.value.toDouble())
+//             : _currentIndex.value.toDouble();
+
+//         final double delta = (i - page).clamp(-1.0, 1.0);
+//         final double scale = 1.0 - (0.04 * delta.abs());
+//         final double fade = 1.0 - (0.15 * delta.abs());
+//         final double shiftX = 12.0 * delta;
+
+//         return Opacity(
+//           opacity: fade,
+//           child: Transform.translate(
+//             offset: Offset(shiftX, 0),
+//             child: Transform.scale(
+//               scale: scale,
+//               alignment: Alignment.center,
+//               child: child,
+//             ),
+//           ),
+//         );
+//       },
+//       child: BookContentPage(
+//         key: ValueKey(i),
+//         slide: _slides[i],
+//         isActive: settled && (i == currentIndex),
+//         index: i,
+//         totalPages: _slides.length,
+//       ),
+//     );
 //   }
 
 //   @override
 //   Widget build(BuildContext context) {
-//     final progressProvider = Provider.of<ReadProgressProvider>(context);
-
-//     return Directionality(
-//       textDirection: TextDirection.rtl,
-//       child: Scaffold(
-//         appBar: AppBar(
-//           title: Text(widget.readTitle),
-//           leading: IconButton(
-//             icon: const Icon(Icons.arrow_back),
-//             onPressed: () {
-//               Navigator.pop(context);
-//             },
-//           ),
+//     return Scaffold(
+//       appBar: AppBar(title: Text(widget.readTitle)),
+//       body: NotificationListener<ScrollNotification>(
+//         onNotification: (n) {
+//           if (n is ScrollStartNotification) _settled.value = false;
+//           if (n is ScrollEndNotification ||
+//               (n is UserScrollNotification &&
+//                   n.direction == ScrollDirection.idle)) {
+//             _settled.value = true;
+//           }
+//           return false;
+//         },
+//         child: ValueListenableBuilder<int>(
+//           valueListenable: _currentIndex,
+//           builder: (_, ci, __) {
+//             return ValueListenableBuilder<bool>(
+//               valueListenable: _settled,
+//               builder: (_, settled, __) {
+//                 return PageView.builder(
+//                   controller: _pageController,
+//                   physics: const PageScrollPhysics(),
+//                   itemCount: _slides.length,
+//                   onPageChanged: _onPageChanged,
+//                   allowImplicitScrolling: true, // Keep this true!
+//                   itemBuilder: (_, i) => _buildAnimatedPage(
+//                     i: i,
+//                     currentIndex: ci,
+//                     settled: settled,
+//                   ),
+//                 );
+//               },
+//             );
+//           },
 //         ),
-//         body: widget.readSlides.isEmpty
-//             ? const Center(child: Text('لا توجد شرائح لهذا الكتاب.'))
-//             : Column(
-//                 children: [
-//                   Expanded(
-//                     child: PageView.builder(
-//                       controller: _pageController,
-//                       itemCount: widget.readSlides.length,
-//                       onPageChanged: _onPageChanged,
-//                       itemBuilder: (context, index) {
-//                         final slide = widget.readSlides[index];
-//                         return slide == null
-//                             ? const Center(child: Text('شريحة غير متوفرة'))
-//                             : BookContentPage(slide: slide);
-//                       },
-//                     ),
-//                   ),
-//                   Padding(
-//                     padding: const EdgeInsets.all(16.0),
-//                     child: progressProvider.currentPage ==
-//                             progressProvider.totalPages - 1
-//                         ? ElevatedButton(
-//                             onPressed: () {
-//                               Navigator.pop(context);
-//                               progressProvider.loadProgress();
-//                             },
-//                             child: const Text('إنهاء'),
-//                           )
-//                         : LinearProgressIndicator(
-//                             value: progressProvider.totalPages > 1
-//                                 ? progressProvider.currentPage /
-//                                     (progressProvider.totalPages - 1)
-//                                 : 0.0,
-//                             minHeight: 10,
-//                             backgroundColor: Colors.grey[300],
-//                           ),
-//                   ),
-//                 ],
-//               ),
 //       ),
 //     );
 //   }
 // }
-// lib/screens/book_content_screen.dart
-// lib/screens/book_content_screen.dart
+import 'dart:async';
+import 'package:amplify_flutter/amplify_flutter.dart';
+import 'package:amplify_storage_s3/amplify_storage_s3.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:provider/provider.dart';
 
 import 'package:reader_app/models/Slide.dart';
 import 'package:reader_app/providers/read_progress_provider.dart';
-import 'package:reader_app/providers/user_provider.dart';
 import 'package:reader_app/widgets/slideshow/book_content_page.dart';
-import 'package:reader_app/Network/API/s3_service.dart';
-import 'package:reader_app/Network/API/api_service.dart';
-import 'package:reader_app/services/book_analytics_mixin.dart';
 
 class BookContentScreen extends StatefulWidget {
   const BookContentScreen({
@@ -124,158 +213,165 @@ class BookContentScreen extends StatefulWidget {
   final List<Slide?> readSlides;
   final String readTitle;
   final String bookId;
+
   @override
   State<BookContentScreen> createState() => _BookContentScreenState();
 }
 
-class _BookContentScreenState extends State<BookContentScreen>
-    with BookAnalyticsMixin {
-  final PageController _pageController = PageController();
+class _BookContentScreenState extends State<BookContentScreen> {
+  late final PageController _pageController =
+      PageController(viewportFraction: 0.98);
 
-  // how many NEXT pages to warm (content-only)
-  static const int _warmAhead = 2;
+  final ValueNotifier<int> _currentIndex = ValueNotifier<int>(0);
+  final ValueNotifier<bool> _settled = ValueNotifier<bool>(true);
+
+  Timer? _prefetchDebounce;
+
+  List<Slide?> get _slides => widget.readSlides;
 
   @override
   void initState() {
     super.initState();
-    // Screen tracking now handled automatically by FirebaseAnalyticsObserver
-
-    Future.microtask(() async {
-      final progress =
-          Provider.of<ReadProgressProvider>(context, listen: false);
-      progress.setCurrentBook(widget.bookId, widget.readTitle);
-      progress.setTotalPages(widget.readSlides.length);
-      await progress.loadProgress();
-      final start = progress.currentPage.clamp(0, widget.readSlides.length - 1);
-      _pageController.jumpToPage(start);
-      _warmNextImages(start); // warm as soon as screen opens
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _precacheAround(context, 0);
     });
-  }
-
-  void _onPageChanged(int index) {
-    final provider = Provider.of<ReadProgressProvider>(context, listen: false);
-    provider.updatePage(index);
-    _warmNextImages(index); // warm next pages’ content
-
-    // Track book navigation
-    trackBookNavigation(widget.bookId, widget.readTitle, 'page_turn',
-        pageNumber: index + 1,
-        progress: ((index + 1) / widget.readSlides.length * 100).round());
-  }
-
-  /// Download bytes for the next N images and precache (decode) them
-  /// so when the user swipes, content appears instantly.
-  void _warmNextImages(int current) {
-    if (!mounted || widget.readSlides.isEmpty) return;
-
-    final futures = <Future<void>>[];
-    for (int i = 1; i <= _warmAhead; i++) {
-      final idx = current + i;
-      if (idx >= widget.readSlides.length) break;
-
-      final slide = widget.readSlides[idx];
-      final url = slide?.imageUrl ?? '';
-      if (url.isEmpty) continue;
-
-      final s3Service = S3Service();
-      futures.add(
-        s3Service.downloadBytes(url).then((bytes) {
-          // Decode into Flutter image cache — no UI build required.
-          final provider = MemoryImage(bytes);
-          return precacheImage(provider, context);
-        }).catchError((_) {
-          // ignore warm-up failures
-        }),
-      );
-    }
-
-    // Run in background; don’t block UI:
-    // ignore: unawaited_futures
-    Future.wait(futures);
   }
 
   @override
   void dispose() {
-    // Save user's reading progress before disposing
-    final progressProvider = Provider.of<ReadProgressProvider>(context, listen: false);
-    progressProvider.saveProgress();
-    
-    // Track when user stops reading this book
-    endBookReading(widget.bookId, widget.readTitle);
+    _prefetchDebounce?.cancel();
+    _pageController.dispose();
+    _currentIndex.dispose();
+    _settled.dispose();
     super.dispose();
+  }
+
+  void _onPageChanged(int i) {
+    _currentIndex.value = i;
+    context.read<ReadProgressProvider>().updatePage(i);
+
+    _prefetchDebounce?.cancel();
+    _prefetchDebounce = Timer(const Duration(milliseconds: 100), () {
+      _precacheAround(context, i);
+    });
+  }
+
+  Future<void> _precacheAround(BuildContext context, int index) async {
+    if (!mounted) return;
+
+    final indexesToCache = [index, index + 1, index + 2];
+
+    for (final i in indexesToCache) {
+      if (i < 0 || i >= _slides.length) continue;
+
+      final key = _slides[i]?.imageUrl ?? '';
+      if (key.isEmpty) continue;
+
+      String realUrl = key;
+      if (!key.startsWith('http')) {
+        try {
+          final result = await Amplify.Storage.getUrl(
+            path: StoragePath.fromString(key),
+            options: const StorageGetUrlOptions(
+              pluginOptions: S3GetUrlPluginOptions(
+                // 🛑 FIX: Set this to TRUE to prevent caching XML errors
+                validateObjectExistence: true,
+                expiresIn: Duration(days: 1),
+              ),
+            ),
+          ).result;
+          realUrl = result.url.toString();
+        } catch (e) {
+          debugPrint('Prefetch error for index $i: $e');
+          continue;
+        }
+      }
+
+      if (mounted && realUrl.isNotEmpty) {
+        // ignore: use_build_context_synchronously
+        precacheImage(
+          CachedNetworkImageProvider(realUrl),
+          context,
+        );
+      }
+    }
+  }
+
+  Widget _buildAnimatedPage({
+    required int i,
+    required int currentIndex,
+    required bool settled,
+  }) {
+    return AnimatedBuilder(
+      animation: _pageController,
+      builder: (context, child) {
+        final double page = _pageController.hasClients
+            ? (_pageController.page ?? _currentIndex.value.toDouble())
+            : _currentIndex.value.toDouble();
+
+        final double delta = (i - page).clamp(-1.0, 1.0);
+        final double scale = 1.0 - (0.04 * delta.abs());
+        final double fade = 1.0 - (0.15 * delta.abs());
+        final double shiftX = 12.0 * delta;
+
+        return Opacity(
+          opacity: fade,
+          child: Transform.translate(
+            offset: Offset(shiftX, 0),
+            child: Transform.scale(
+              scale: scale,
+              alignment: Alignment.center,
+              child: child,
+            ),
+          ),
+        );
+      },
+      child: BookContentPage(
+        key: ValueKey(i),
+        slide: _slides[i],
+        isActive: settled && (i == currentIndex),
+        index: i,
+        totalPages: _slides.length,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final progressProvider = Provider.of<ReadProgressProvider>(context);
-
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(widget.readTitle),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: () {
-              Navigator.pop(context);
-            },
-          ),
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.readTitle)),
+      body: NotificationListener<ScrollNotification>(
+        onNotification: (n) {
+          if (n is ScrollStartNotification) _settled.value = false;
+          if (n is ScrollEndNotification ||
+              (n is UserScrollNotification &&
+                  n.direction == ScrollDirection.idle)) {
+            _settled.value = true;
+          }
+          return false;
+        },
+        child: ValueListenableBuilder<int>(
+          valueListenable: _currentIndex,
+          builder: (_, ci, __) {
+            return ValueListenableBuilder<bool>(
+              valueListenable: _settled,
+              builder: (_, settled, __) {
+                return PageView.builder(
+                  controller: _pageController,
+                  physics: const PageScrollPhysics(),
+                  itemCount: _slides.length,
+                  onPageChanged: _onPageChanged,
+                  allowImplicitScrolling: true,
+                  itemBuilder: (_, i) => _buildAnimatedPage(
+                    i: i,
+                    currentIndex: ci,
+                    settled: settled,
+                  ),
+                );
+              },
+            );
+          },
         ),
-        body: widget.readSlides.isEmpty
-            ? const Center(child: Text('لا توجد شرائح لهذا الكتاب.'))
-            : Column(
-                children: [
-                  Expanded(
-                    child: PageView.builder(
-                      controller: _pageController,
-                      itemCount: widget.readSlides.length,
-                      onPageChanged: _onPageChanged,
-                      // keeps neighbor render objects warm for smoother swipes
-                      allowImplicitScrolling: true,
-                      padEnds: false,
-                      itemBuilder: (context, index) {
-                        final slide = widget.readSlides[index];
-                        return slide == null
-                            ? const Center(child: Text('شريحة غير متوفرة'))
-                            : BookContentPage(slide: slide);
-                      },
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: progressProvider.currentPage ==
-                            progressProvider.totalPages - 1
-                        ? ElevatedButton(
-                            onPressed: () async {
-                              // Get the current user to mark book as finished
-                              final userProvider = Provider.of<UserProvider>(context, listen: false);
-                              final user = userProvider.user;
-                              
-                              if (user != null) {
-                                // Mark the book as finished in the database
-                                await ApiService.markBookAsFinished(
-                                  user.id, 
-                                  widget.bookId, 
-                                  progressProvider.currentPage
-                                );
-                              }
-                              
-                              Navigator.pop(context);
-                              progressProvider.loadProgress();
-                            },
-                            child: const Text('إنهاء'),
-                          )
-                        : LinearProgressIndicator(
-                            value: progressProvider.totalPages > 1
-                                ? progressProvider.currentPage /
-                                    (progressProvider.totalPages - 1)
-                                : 0.0,
-                            minHeight: 10,
-                            backgroundColor: Colors.grey[300],
-                          ),
-                  ),
-                ],
-              ),
       ),
     );
   }

@@ -6,7 +6,7 @@ import 'package:reader_app/services/statistics_service.dart';
 import 'package:reader_app/widgets/profile/section_title.dart';
 import 'package:reader_app/widgets/profile/stats/stat_tile.dart';
 import 'package:reader_app/widgets/profile/stats/favorite_genres_card.dart';
-// import 'package:reader_app/widgets/profile/analytics_dashboard.dart'; // Temporarily disabled
+// import 'package:reader_app/widgets/profile/analytics_dashboard.dart';
 
 class ProfileStats extends StatelessWidget {
   const ProfileStats({super.key});
