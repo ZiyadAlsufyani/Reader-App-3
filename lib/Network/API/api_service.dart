@@ -2,6 +2,7 @@ import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:amplify_api/amplify_api.dart';
 import 'package:reader_app/models/ModelProvider.dart';
 import 'package:reader_app/services/achievement_service.dart';
+import 'package:reader_app/services/statistics_service.dart';
 
 class ApiService {
   // ------------------------
@@ -330,7 +331,8 @@ class ApiService {
 
         // Check for achievements
         if (response.data != null) {
-          await AchievementService.checkAndUnlockAchievements(userId);
+          final stats = await StatisticsService.getUserStatistics(userId);
+          await AchievementService.checkAchievementsWithStats(userId, stats);
         }
 
         return response.data;
@@ -353,7 +355,8 @@ class ApiService {
         
         // Check for achievements
         if (response.data != null) {
-          await AchievementService.checkAndUnlockAchievements(userId);
+          final stats = await StatisticsService.getUserStatistics(userId);
+          await AchievementService.checkAchievementsWithStats(userId, stats);
         }
 
         return response.data;

@@ -16,6 +16,11 @@ class StatisticsService {
           .where((p) => p != null && p.isFinished == true)
           .length;
 
+      // Calculate saved books
+      final savedBooksCount = allProgress
+          .where((p) => p != null && p.isSaved == true)
+          .length;
+
       // Get Streak from Cloud Data
       final currentStreak = user?.dailyStreak ?? 0;
       final longestStreak = user?.longestStreak ?? 0;
@@ -72,6 +77,7 @@ class StatisticsService {
         longestStreak: longestStreak,
         totalPagesRead: totalPages,
         totalCategoriesRead: categoryCounts.length,
+        totalSavedBooks: savedBooksCount,
         genreStats: genreStats,
       );
     } catch (e) {

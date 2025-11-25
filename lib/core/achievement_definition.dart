@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:reader_app/core/constants.dart';
 
 class AchievementDefinition {
   final String id;
@@ -21,7 +22,7 @@ class AchievementDefinition {
 // Static definitions of all available achievements
 final List<AchievementDefinition> achievementDefinitions = [
   const AchievementDefinition(
-    id: 'fast_reader',
+    id: AchievementIds.fastReader,
     title: 'القارئ السريع',
     subtitle: 'اقرأ 5 كتب في شهر',
     icon: Icons.bolt_rounded,
@@ -29,7 +30,7 @@ final List<AchievementDefinition> achievementDefinitions = [
     requiredCount: 5,
   ),
   const AchievementDefinition(
-    id: 'first_book',
+    id: AchievementIds.firstBook,
     title: 'الكتاب الأول',
     subtitle: 'اقرأ كتابك الأول',
     icon: Icons.menu_book_rounded,
@@ -37,7 +38,7 @@ final List<AchievementDefinition> achievementDefinitions = [
     requiredCount: 1,
   ),
   const AchievementDefinition(
-    id: 'genre_explorer',
+    id: AchievementIds.genreExplorer,
     title: 'مستكشف الأنواع',
     subtitle: 'اقرأ كتب من 10 أنواع مختلفة',
     icon: Icons.explore_outlined,
@@ -45,11 +46,43 @@ final List<AchievementDefinition> achievementDefinitions = [
     requiredCount: 10,
   ),
   const AchievementDefinition(
-    id: 'bookworm',
+    id: AchievementIds.bookworm,
     title: 'دودة الكتب',
     subtitle: 'اقرأ 50 كتاب',
     icon: Icons.bug_report_outlined,
     accent: Colors.amber,
     requiredCount: 50,
+  ),
+  const AchievementDefinition(
+    id: AchievementIds.streakMaster,
+    title: 'التزام حديدي',
+    subtitle: 'حافظ على حماس القراءة لمدة 7 أيام متتالية',
+    icon: Icons.local_fire_department_rounded,
+    accent: Colors.redAccent,
+    requiredCount: 7,
+  ),
+  const AchievementDefinition(
+    id: AchievementIds.pageTurner,
+    title: 'مقّلب الصفحات',
+    subtitle: 'اقرأ 100 صفحة',
+    icon: Icons.layers_rounded,
+    accent: Colors.teal,
+    requiredCount: 100,
+  ),
+  const AchievementDefinition(
+    id: AchievementIds.timeKeeper,
+    title: 'سيد الوقت',
+    subtitle: 'اقضي 5 ساعات في القراءة',
+    icon: Icons.timer_rounded,
+    accent: Colors.indigoAccent,
+    requiredCount: 18000,
+  ),
+  const AchievementDefinition(
+    id: AchievementIds.collector,
+    title: 'جامع الكتب',
+    subtitle: 'احفظ 10 كتب في مكتبتك',
+    icon: Icons.bookmark_added_rounded,
+    accent: Colors.amber,
+    requiredCount: 10,
   ),
 ];

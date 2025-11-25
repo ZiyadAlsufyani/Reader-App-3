@@ -5,6 +5,7 @@ class UserStatistics {
   final int longestStreak;
   final int totalPagesRead;
   final int totalCategoriesRead;
+  final int totalSavedBooks;
   final List<GenreStat> genreStats;
 
   UserStatistics({
@@ -14,6 +15,7 @@ class UserStatistics {
     this.longestStreak = 0,
     this.totalPagesRead = 0,
     this.totalCategoriesRead = 0,
+    this.totalSavedBooks = 0,
     this.genreStats = const [],
   });
 
