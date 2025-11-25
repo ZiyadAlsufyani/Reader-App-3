@@ -200,6 +200,7 @@ import 'package:provider/provider.dart';
 
 import 'package:reader_app/models/Slide.dart';
 import 'package:reader_app/providers/read_progress_provider.dart';
+import 'package:reader_app/providers/user_provider.dart';
 import 'package:reader_app/widgets/slideshow/book_content_page.dart';
 
 class BookContentScreen extends StatefulWidget {
@@ -226,24 +227,49 @@ class _BookContentScreenState extends State<BookContentScreen> {
   final ValueNotifier<bool> _settled = ValueNotifier<bool>(true);
 
   Timer? _prefetchDebounce;
+  
+  // Tracking reading time
+  DateTime? _startTime;
+  UserProvider? _userProvider;
 
   List<Slide?> get _slides => widget.readSlides;
 
   @override
   void initState() {
     super.initState();
+    _startTime = DateTime.now();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _precacheAround(context, 0);
     });
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Capture the provider reference while context is valid so we can use it in dispose
+    _userProvider = Provider.of<UserProvider>(context, listen: false);
+  }
+
+  @override
   void dispose() {
+    _recordReadingSession();
     _prefetchDebounce?.cancel();
     _pageController.dispose();
     _currentIndex.dispose();
     _settled.dispose();
     super.dispose();
+  }
+
+  void _recordReadingSession() {
+    if (_startTime != null && _userProvider != null) {
+      final duration = DateTime.now().difference(_startTime!);
+      final seconds = duration.inSeconds;
+      // Only update if user read for at least a few seconds to avoid noise
+      if (seconds > 5) {
+        // Schedule the update to avoid "widget tree locked" error during dispose
+        Future.microtask(() => _userProvider!.updateReadingTime(seconds));
+      }
+    }
   }
 
   void _onPageChanged(int i) {

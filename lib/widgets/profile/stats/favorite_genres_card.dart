@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:reader_app/core/user_statistics.dart';
 
 class FavoriteGenresCard extends StatelessWidget {
-  final List<GenreData> genres;
+  final List<GenreStat> genres;
   const FavoriteGenresCard({super.key, required this.genres});
 
   @override
   Widget build(BuildContext context) {
+    if (genres.isEmpty) {
+      return const SizedBox.shrink();
+    }
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -27,7 +31,7 @@ class FavoriteGenresCard extends StatelessWidget {
 }
 
 class _GenreRow extends StatelessWidget {
-  final GenreData genre;
+  final GenreStat genre;
   const _GenreRow({required this.genre});
 
   @override
@@ -53,7 +57,7 @@ class _GenreRow extends StatelessWidget {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(10),
               child: LinearProgressIndicator(
-                value: genre.progress,
+                value: genre.percentage,
                 minHeight: 8,
                 color: color,
                 backgroundColor:
@@ -67,21 +71,4 @@ class _GenreRow extends StatelessWidget {
   }
 }
 
-class GenreData {
-  final String name;
-  final int count;
-  final double progress;
-  const GenreData(
-      {required this.name, required this.count, required this.progress});
-}
 
-// Helper factory to build default data easily
-List<GenreData> defaultGenres() => const [
-      // TODO: Replace dummy date with API categories data
-      GenreData(name: 'الأدب', count: 45, progress: 0.95),
-      GenreData(name: 'الغموض', count: 28, progress: 0.65),
-      GenreData(name: 'الرومانسية', count: 21, progress: 0.55),
-      GenreData(name: 'الخيال العلمي', count: 18, progress: 0.50),
-      GenreData(name: 'السيرة الذاتية', count: 14, progress: 0.42),
-      GenreData(name: 'أخرى', count: 16, progress: 0.35),
-    ];

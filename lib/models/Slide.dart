@@ -22,6 +22,7 @@
 import 'ModelProvider.dart';
 import 'package:amplify_core/amplify_core.dart' as amplify_core;
 
+
 /** This is an auto generated class representing the Slide type in your schema. */
 class Slide extends amplify_core.Model {
   static const classType = const _SlideModelType();
@@ -35,279 +36,242 @@ class Slide extends amplify_core.Model {
 
   @override
   getInstanceType() => classType;
-
-  @Deprecated(
-      '[getId] is being deprecated in favor of custom primary key feature. Use getter [modelIdentifier] to get model identifier.')
+  
+  @Deprecated('[getId] is being deprecated in favor of custom primary key feature. Use getter [modelIdentifier] to get model identifier.')
   @override
   String getId() => id;
-
+  
   SlideModelIdentifier get modelIdentifier {
-    return SlideModelIdentifier(id: id);
+      return SlideModelIdentifier(
+        id: id
+      );
   }
-
+  
   Read? get read {
     return _read;
   }
-
+  
   int get slideNumber {
     try {
       return _slideNumber!;
-    } catch (e) {
+    } catch(e) {
       throw amplify_core.AmplifyCodeGenModelException(
-          amplify_core.AmplifyExceptionMessages
-              .codeGenRequiredFieldForceCastExceptionMessage,
-          recoverySuggestion: amplify_core.AmplifyExceptionMessages
-              .codeGenRequiredFieldForceCastRecoverySuggestion,
-          underlyingException: e.toString());
+          amplify_core.AmplifyExceptionMessages.codeGenRequiredFieldForceCastExceptionMessage,
+          recoverySuggestion:
+            amplify_core.AmplifyExceptionMessages.codeGenRequiredFieldForceCastRecoverySuggestion,
+          underlyingException: e.toString()
+          );
     }
   }
-
+  
   String get text {
     try {
       return _text!;
-    } catch (e) {
+    } catch(e) {
       throw amplify_core.AmplifyCodeGenModelException(
-          amplify_core.AmplifyExceptionMessages
-              .codeGenRequiredFieldForceCastExceptionMessage,
-          recoverySuggestion: amplify_core.AmplifyExceptionMessages
-              .codeGenRequiredFieldForceCastRecoverySuggestion,
-          underlyingException: e.toString());
+          amplify_core.AmplifyExceptionMessages.codeGenRequiredFieldForceCastExceptionMessage,
+          recoverySuggestion:
+            amplify_core.AmplifyExceptionMessages.codeGenRequiredFieldForceCastRecoverySuggestion,
+          underlyingException: e.toString()
+          );
     }
   }
-
+  
   String? get imageUrl {
     return _imageUrl;
   }
-
+  
   amplify_core.TemporalDateTime? get createdAt {
     return _createdAt;
   }
-
+  
   amplify_core.TemporalDateTime? get updatedAt {
     return _updatedAt;
   }
-
-  const Slide._internal(
-      {required this.id,
-      read,
-      required slideNumber,
-      required text,
-      imageUrl,
-      createdAt,
-      updatedAt})
-      : _read = read,
-        _slideNumber = slideNumber,
-        _text = text,
-        _imageUrl = imageUrl,
-        _createdAt = createdAt,
-        _updatedAt = updatedAt;
-
-  factory Slide(
-      {String? id,
-      Read? read,
-      required int slideNumber,
-      required String text,
-      String? imageUrl}) {
+  
+  const Slide._internal({required this.id, read, required slideNumber, required text, imageUrl, createdAt, updatedAt}): _read = read, _slideNumber = slideNumber, _text = text, _imageUrl = imageUrl, _createdAt = createdAt, _updatedAt = updatedAt;
+  
+  factory Slide({String? id, Read? read, required int slideNumber, required String text, String? imageUrl}) {
     return Slide._internal(
-        id: id == null ? amplify_core.UUID.getUUID() : id,
-        read: read,
-        slideNumber: slideNumber,
-        text: text,
-        imageUrl: imageUrl);
+      id: id == null ? amplify_core.UUID.getUUID() : id,
+      read: read,
+      slideNumber: slideNumber,
+      text: text,
+      imageUrl: imageUrl);
   }
-
+  
   bool equals(Object other) {
     return this == other;
   }
-
+  
   @override
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
     return other is Slide &&
-        id == other.id &&
-        _read == other._read &&
-        _slideNumber == other._slideNumber &&
-        _text == other._text &&
-        _imageUrl == other._imageUrl;
+      id == other.id &&
+      _read == other._read &&
+      _slideNumber == other._slideNumber &&
+      _text == other._text &&
+      _imageUrl == other._imageUrl;
   }
-
+  
   @override
   int get hashCode => toString().hashCode;
-
+  
   @override
   String toString() {
     var buffer = new StringBuffer();
-
+    
     buffer.write("Slide {");
     buffer.write("id=" + "$id" + ", ");
-    buffer.write("read=" + (_read != null ? _read.toString() : "null") + ", ");
-    buffer.write("slideNumber=" +
-        (_slideNumber != null ? _slideNumber.toString() : "null") +
-        ", ");
+    buffer.write("read=" + (_read != null ? _read!.toString() : "null") + ", ");
+    buffer.write("slideNumber=" + (_slideNumber != null ? _slideNumber!.toString() : "null") + ", ");
     buffer.write("text=" + "$_text" + ", ");
     buffer.write("imageUrl=" + "$_imageUrl" + ", ");
-    buffer.write("createdAt=" +
-        (_createdAt != null ? _createdAt.format() : "null") +
-        ", ");
-    buffer.write(
-        "updatedAt=" + (_updatedAt != null ? _updatedAt.format() : "null"));
+    buffer.write("createdAt=" + (_createdAt != null ? _createdAt!.format() : "null") + ", ");
+    buffer.write("updatedAt=" + (_updatedAt != null ? _updatedAt!.format() : "null"));
     buffer.write("}");
-
+    
     return buffer.toString();
   }
-
-  Slide copyWith(
-      {Read? read, int? slideNumber, String? text, String? imageUrl}) {
+  
+  Slide copyWith({Read? read, int? slideNumber, String? text, String? imageUrl}) {
     return Slide._internal(
-        id: id,
-        read: read ?? this.read,
-        slideNumber: slideNumber ?? this.slideNumber,
-        text: text ?? this.text,
-        imageUrl: imageUrl ?? this.imageUrl);
+      id: id,
+      read: read ?? this.read,
+      slideNumber: slideNumber ?? this.slideNumber,
+      text: text ?? this.text,
+      imageUrl: imageUrl ?? this.imageUrl);
   }
-
-  Slide copyWithModelFieldValues(
-      {ModelFieldValue<Read?>? read,
-      ModelFieldValue<int>? slideNumber,
-      ModelFieldValue<String>? text,
-      ModelFieldValue<String?>? imageUrl}) {
+  
+  Slide copyWithModelFieldValues({
+    ModelFieldValue<Read?>? read,
+    ModelFieldValue<int>? slideNumber,
+    ModelFieldValue<String>? text,
+    ModelFieldValue<String?>? imageUrl
+  }) {
     return Slide._internal(
-        id: id,
-        read: read == null ? this.read : read.value,
-        slideNumber: slideNumber == null ? this.slideNumber : slideNumber.value,
-        text: text == null ? this.text : text.value,
-        imageUrl: imageUrl == null ? this.imageUrl : imageUrl.value);
+      id: id,
+      read: read == null ? this.read : read.value,
+      slideNumber: slideNumber == null ? this.slideNumber : slideNumber.value,
+      text: text == null ? this.text : text.value,
+      imageUrl: imageUrl == null ? this.imageUrl : imageUrl.value
+    );
   }
-
-  Slide.fromJson(Map<String, dynamic> json)
-      : id = json['id'],
-        _read = json['read'] != null
-            ? json['read']['serializedData'] != null
-                ? Read.fromJson(new Map<String, dynamic>.from(
-                    json['read']['serializedData']))
-                : Read.fromJson(new Map<String, dynamic>.from(json['read']))
-            : null,
-        _slideNumber = (json['slideNumber'] as num?)?.toInt(),
-        _text = json['text'],
-        _imageUrl = json['imageUrl'],
-        _createdAt = json['createdAt'] != null
-            ? amplify_core.TemporalDateTime.fromString(json['createdAt'])
-            : null,
-        _updatedAt = json['updatedAt'] != null
-            ? amplify_core.TemporalDateTime.fromString(json['updatedAt'])
-            : null;
-
+  
+  Slide.fromJson(Map<String, dynamic> json)  
+    : id = json['id'],
+      _read = json['read'] != null
+        ? json['read']['serializedData'] != null
+          ? Read.fromJson(new Map<String, dynamic>.from(json['read']['serializedData']))
+          : Read.fromJson(new Map<String, dynamic>.from(json['read']))
+        : null,
+      _slideNumber = (json['slideNumber'] as num?)?.toInt(),
+      _text = json['text'],
+      _imageUrl = json['imageUrl'],
+      _createdAt = json['createdAt'] != null ? amplify_core.TemporalDateTime.fromString(json['createdAt']) : null,
+      _updatedAt = json['updatedAt'] != null ? amplify_core.TemporalDateTime.fromString(json['updatedAt']) : null;
+  
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'read': _read?.toJson(),
-        'slideNumber': _slideNumber,
-        'text': _text,
-        'imageUrl': _imageUrl,
-        'createdAt': _createdAt?.format(),
-        'updatedAt': _updatedAt?.format()
-      };
-
+    'id': id, 'read': _read?.toJson(), 'slideNumber': _slideNumber, 'text': _text, 'imageUrl': _imageUrl, 'createdAt': _createdAt?.format(), 'updatedAt': _updatedAt?.format()
+  };
+  
   Map<String, Object?> toMap() => {
-        'id': id,
-        'read': _read,
-        'slideNumber': _slideNumber,
-        'text': _text,
-        'imageUrl': _imageUrl,
-        'createdAt': _createdAt,
-        'updatedAt': _updatedAt
-      };
+    'id': id,
+    'read': _read,
+    'slideNumber': _slideNumber,
+    'text': _text,
+    'imageUrl': _imageUrl,
+    'createdAt': _createdAt,
+    'updatedAt': _updatedAt
+  };
 
-  static final amplify_core.QueryModelIdentifier<SlideModelIdentifier>
-      MODEL_IDENTIFIER =
-      amplify_core.QueryModelIdentifier<SlideModelIdentifier>();
+  static final amplify_core.QueryModelIdentifier<SlideModelIdentifier> MODEL_IDENTIFIER = amplify_core.QueryModelIdentifier<SlideModelIdentifier>();
   static final ID = amplify_core.QueryField(fieldName: "id");
   static final READ = amplify_core.QueryField(
-      fieldName: "read",
-      fieldType: amplify_core.ModelFieldType(
-          amplify_core.ModelFieldTypeEnum.model,
-          ofModelName: 'Read'));
+    fieldName: "read",
+    fieldType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.model, ofModelName: 'Read'));
   static final SLIDENUMBER = amplify_core.QueryField(fieldName: "slideNumber");
   static final TEXT = amplify_core.QueryField(fieldName: "text");
   static final IMAGEURL = amplify_core.QueryField(fieldName: "imageUrl");
-  static var schema = amplify_core.Model.defineSchema(
-      define: (amplify_core.ModelSchemaDefinition modelSchemaDefinition) {
+  static var schema = amplify_core.Model.defineSchema(define: (amplify_core.ModelSchemaDefinition modelSchemaDefinition) {
     modelSchemaDefinition.name = "Slide";
     modelSchemaDefinition.pluralName = "Slides";
-
+    
     modelSchemaDefinition.authRules = [
       amplify_core.AuthRule(
-          authStrategy: amplify_core.AuthStrategy.PRIVATE,
-          operations: const [amplify_core.ModelOperation.READ]),
+        authStrategy: amplify_core.AuthStrategy.PRIVATE,
+        operations: const [
+          amplify_core.ModelOperation.READ
+        ]),
       amplify_core.AuthRule(
-          authStrategy: amplify_core.AuthStrategy.OWNER,
-          ownerField: "owner",
-          identityClaim: "cognito:username",
-          provider: amplify_core.AuthRuleProvider.USERPOOLS,
-          operations: const [
-            amplify_core.ModelOperation.CREATE,
-            amplify_core.ModelOperation.READ,
-            amplify_core.ModelOperation.UPDATE,
-            amplify_core.ModelOperation.DELETE
-          ])
+        authStrategy: amplify_core.AuthStrategy.OWNER,
+        ownerField: "owner",
+        identityClaim: "cognito:username",
+        provider: amplify_core.AuthRuleProvider.USERPOOLS,
+        operations: const [
+          amplify_core.ModelOperation.CREATE,
+          amplify_core.ModelOperation.READ,
+          amplify_core.ModelOperation.UPDATE,
+          amplify_core.ModelOperation.DELETE
+        ])
     ];
-
+    
     modelSchemaDefinition.indexes = [
-      amplify_core.ModelIndex(
-          fields: const ["readId", "slideNumber"], name: "byRead")
+      amplify_core.ModelIndex(fields: const ["readId", "slideNumber"], name: "byRead")
     ];
-
+    
     modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.id());
-
+    
     modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.belongsTo(
-        key: Slide.READ,
-        isRequired: false,
-        targetNames: ['readId'],
-        ofModelName: 'Read'));
-
+      key: Slide.READ,
+      isRequired: false,
+      targetNames: ['readId'],
+      ofModelName: 'Read'
+    ));
+    
     modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
-        key: Slide.SLIDENUMBER,
-        isRequired: true,
-        ofType:
-            amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.int)));
-
+      key: Slide.SLIDENUMBER,
+      isRequired: true,
+      ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.int)
+    ));
+    
     modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
-        key: Slide.TEXT,
-        isRequired: true,
-        ofType: amplify_core.ModelFieldType(
-            amplify_core.ModelFieldTypeEnum.string)));
-
+      key: Slide.TEXT,
+      isRequired: true,
+      ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.string)
+    ));
+    
     modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
-        key: Slide.IMAGEURL,
-        isRequired: false,
-        ofType: amplify_core.ModelFieldType(
-            amplify_core.ModelFieldTypeEnum.string)));
-
-    modelSchemaDefinition.addField(
-        amplify_core.ModelFieldDefinition.nonQueryField(
-            fieldName: 'createdAt',
-            isRequired: false,
-            isReadOnly: true,
-            ofType: amplify_core.ModelFieldType(
-                amplify_core.ModelFieldTypeEnum.dateTime)));
-
-    modelSchemaDefinition.addField(
-        amplify_core.ModelFieldDefinition.nonQueryField(
-            fieldName: 'updatedAt',
-            isRequired: false,
-            isReadOnly: true,
-            ofType: amplify_core.ModelFieldType(
-                amplify_core.ModelFieldTypeEnum.dateTime)));
+      key: Slide.IMAGEURL,
+      isRequired: false,
+      ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.string)
+    ));
+    
+    modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.nonQueryField(
+      fieldName: 'createdAt',
+      isRequired: false,
+      isReadOnly: true,
+      ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.dateTime)
+    ));
+    
+    modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.nonQueryField(
+      fieldName: 'updatedAt',
+      isRequired: false,
+      isReadOnly: true,
+      ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.dateTime)
+    ));
   });
 }
 
 class _SlideModelType extends amplify_core.ModelType<Slide> {
   const _SlideModelType();
-
+  
   @override
   Slide fromJson(Map<String, dynamic> jsonData) {
     return Slide.fromJson(jsonData);
   }
-
+  
   @override
   String modelName() {
     return 'Slide';
@@ -322,32 +286,37 @@ class SlideModelIdentifier implements amplify_core.ModelIdentifier<Slide> {
   final String id;
 
   /** Create an instance of SlideModelIdentifier using [id] the primary key. */
-  const SlideModelIdentifier({required this.id});
-
+  const SlideModelIdentifier({
+    required this.id});
+  
   @override
-  Map<String, dynamic> serializeAsMap() => (<String, dynamic>{'id': id});
-
+  Map<String, dynamic> serializeAsMap() => (<String, dynamic>{
+    'id': id
+  });
+  
   @override
   List<Map<String, dynamic>> serializeAsList() => serializeAsMap()
-      .entries
-      .map((entry) => (<String, dynamic>{entry.key: entry.value}))
-      .toList();
-
+    .entries
+    .map((entry) => (<String, dynamic>{ entry.key: entry.value }))
+    .toList();
+  
   @override
   String serializeAsString() => serializeAsMap().values.join('#');
-
+  
   @override
   String toString() => 'SlideModelIdentifier(id: $id)';
-
+  
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-
-    return other is SlideModelIdentifier && id == other.id;
+    
+    return other is SlideModelIdentifier &&
+      id == other.id;
   }
-
+  
   @override
-  int get hashCode => id.hashCode;
+  int get hashCode =>
+    id.hashCode;
 }

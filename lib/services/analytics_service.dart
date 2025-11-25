@@ -429,4 +429,13 @@ class AnalyticsService {
       return {};
     }
   }
+
+  Future<int> getTotalReadingTime() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getInt('total_reading_time') ?? 0;
+    } catch (e) {
+      return 0;
+    }
+  }
 }

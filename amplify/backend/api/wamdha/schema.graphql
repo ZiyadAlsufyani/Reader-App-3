@@ -1,6 +1,17 @@
 ############################
 # Enums
 ############################
+enum ReadStatus {
+  PUBLISHED
+  DRAFT
+  IN_REVIEW
+  PRIVATE
+  ARCHIVED
+  SUMMARY_PENDING
+  SUMMARY_FAILED
+  REJECTED
+  EMPTY
+}
 
 enum BookCategory {
   FICTION
@@ -8,6 +19,11 @@ enum BookCategory {
   EDUCATION
   HISTORY
   TECHNOLOGY
+  SCIENCE
+  ART
+  BUSINESS
+  BIOGRAPHY
+  OTHER
 }
 
 ############################
@@ -24,6 +40,7 @@ type Read @model
   description: String
   thumbnailUrl: String!
   authorName: String!
+  status: ReadStatus @index(name: "byStatus", queryField: "readsByStatus")
   category: BookCategory @index(name: "byCategory", queryField: "readsByCategory")
 
   # Associate each Read with its owner
@@ -59,6 +76,8 @@ type User @model
   email: String!
   givenName: String!
   dailyStreak: Int!
+  longestStreak: Int
+  totalReadingTime: Int # stored in seconds
   lastActive: AWSDateTime!
 
   reads:        [Read]             @hasMany(indexName: "byUser", fields: ["id"])
