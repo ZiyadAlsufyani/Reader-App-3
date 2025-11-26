@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:reader_app/Network/API/api_service.dart';
-import 'package:reader_app/core/achievement_definition.dart';
+import 'package:reader_app/models/achievement_definition.dart';
 import 'package:reader_app/providers/user_provider.dart';
 import 'package:reader_app/widgets/profile/achievements/achievement_card.dart';
 import 'package:reader_app/widgets/profile/section_title.dart';
@@ -10,7 +10,8 @@ class ProfileAchievementsPage extends StatefulWidget {
   const ProfileAchievementsPage({super.key});
 
   @override
-  State<ProfileAchievementsPage> createState() => _ProfileAchievementsPageState();
+  State<ProfileAchievementsPage> createState() =>
+      _ProfileAchievementsPageState();
 }
 
 class _ProfileAchievementsPageState extends State<ProfileAchievementsPage> {

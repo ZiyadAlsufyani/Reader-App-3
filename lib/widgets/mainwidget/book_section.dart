@@ -53,7 +53,7 @@ class BookSection extends StatelessWidget {
                 return ListView.builder(
                   scrollDirection: Axis.horizontal,
                   // Number of Reads to display (limit to 5 for preview)
-                  itemCount: 5,
+                  itemCount: bookList.length > 5 ? 5 : bookList.length,
                   itemBuilder: (context, index) {
                     final cachedRead = bookList[index];
                     // Convert CachedRead to Read before passing to BookCard

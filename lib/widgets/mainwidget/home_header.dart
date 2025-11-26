@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:reader_app/models/User.dart';
-import 'package:reader_app/providers/theme_provider.dart';
 import 'package:reader_app/providers/user_provider.dart';
 
 class HomeHeader extends StatelessWidget {
@@ -11,7 +10,7 @@ class HomeHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     // Fetch user data and theme image from their Providers
     User? user = Provider.of<UserProvider>(context).user;
-    String themeImage = Provider.of<ThemeProvider>(context).themeImage;
+    // String themeImage = Provider.of<ThemeProvider>(context).themeImage;
     // fetch the user's given name and daily streak, with default values if null
     String? name = user?.givenName ?? 'زائر';
     int? dailyStreak = user?.dailyStreak;
@@ -44,10 +43,10 @@ class HomeHeader extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             // Background image
-            Image.asset(
-              themeImage,
-              fit: BoxFit.cover,
-            ),
+            // Image.asset(
+            //   themeImage,
+            //   fit: BoxFit.cover,
+            // ),
             // Foreground content
             Padding(
               padding: const EdgeInsets.only(top: 28, right: 20),

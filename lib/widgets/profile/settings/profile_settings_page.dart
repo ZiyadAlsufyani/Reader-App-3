@@ -1,11 +1,53 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:reader_app/Network/auth/auth_service.dart';
+import 'package:reader_app/providers/font_size_provider.dart';
+import 'package:reader_app/providers/shared_preferences.dart';
 import 'package:reader_app/providers/theme_provider.dart';
+import 'package:reader_app/providers/user_provider.dart';
+import 'package:reader_app/screens/login_screen.dart';
 
-class ProfileSettingsPage extends StatelessWidget {
-  final VoidCallback onLogout;
+class ProfileSettingsPage extends StatefulWidget {
+  const ProfileSettingsPage({super.key});
 
-  const ProfileSettingsPage({super.key, required this.onLogout});
+  @override
+  State<ProfileSettingsPage> createState() => _ProfileSettingsPageState();
+}
+
+class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
+  // current font size state
+  double? currentFontSize;
+  // load current font size on init
+  @override
+  void initState() {
+    super.initState();
+
+    SharedPref.getFontSize().then((value) {
+      setState(() {
+        currentFontSize = value;
+      });
+    });
+  }
+
+  // Method to handle user logout
+  Future<void> _logout() async {
+    try {
+      await signOutCurrentUser();
+      if (mounted) {
+        Provider.of<UserProvider>(context, listen: false).clearUser();
+        await Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => const LoginScreen()),
+          (Route<dynamic> route) => false,
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('حدث خطأ أثناء تسجيل الخروج')),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +73,7 @@ class ProfileSettingsPage extends StatelessWidget {
             label: 'تفضيلات القراءة',
             subItems: [
               _themeModeToggle(context),
-              _subItem(context, Icons.format_size, 'حجم الخط'),
+              _fontSizeDropItem(context, 'حجم الخط', currentFontSize),
             ],
           ),
           // expanding privacy section
@@ -59,7 +101,7 @@ class ProfileSettingsPage extends StatelessWidget {
             icon: Icons.logout,
             label: 'تسجيل الخروج',
             labelColor: Colors.red,
-            onTap: onLogout,
+            onTap: _logout,
             addBorder: false, // last item no border
           ),
         ],
@@ -168,7 +210,7 @@ class ProfileSettingsPage extends StatelessWidget {
       title: Text(isDarkMode ? 'الوضع الليلي' : 'الوضع النهاري',
           style: Theme.of(context).textTheme.bodyMedium),
       trailing: Transform.scale(
-        scale: 1.1,
+        scale: 1,
         child: Switch(
           value: isDarkMode,
           onChanged: (value) => themeProvider.toggleTheme(value),
@@ -184,5 +226,31 @@ class ProfileSettingsPage extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Widget _fontSizeDropItem(
+    BuildContext context,
+    String label,
+    double? selectedValue,
+  ) {
+    return ListTile(
+        leading: Icon(
+          Icons.format_size,
+          color: Theme.of(context).textTheme.bodyMedium?.color, // subitem color
+          size: 18, // Increased icon size
+        ),
+        title: Text("حجم الخط", style: Theme.of(context).textTheme.bodyMedium),
+        trailing: DropdownMenu(
+            dropdownMenuEntries: const [
+              DropdownMenuEntry<double>(value: 0.8, label: 'صغير'),
+              DropdownMenuEntry<double>(value: 1, label: 'متوسط'),
+              DropdownMenuEntry<double>(value: 1.2, label: 'كبير'),
+            ],
+            initialSelection: selectedValue,
+            onSelected: (double? value) {
+              if (value != null) {
+                context.read<FontSizeProvider>().setFontSize(value);
+              }
+            }));
   }
 }

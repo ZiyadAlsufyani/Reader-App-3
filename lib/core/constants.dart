@@ -29,14 +29,3 @@ class DarkConstants {
   Color subtitleTextColor = const Color(0xFF9CA3AF);
   Color sideTextColor = const Color(0xFF999999);
 }
-
-class AchievementIds {
-  static const String fastReader = 'fast_reader';
-  static const String firstBook = 'first_book';
-  static const String genreExplorer = 'genre_explorer';
-  static const String bookworm = 'bookworm';
-  static const String streakMaster = 'streak_master';
-  static const String pageTurner = 'page_turner';
-  static const String timeKeeper = 'time_keeper';
-  static const String collector = 'collector';
-}

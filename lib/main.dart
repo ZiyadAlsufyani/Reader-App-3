@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:reader_app/core/theme.dart';
+import 'package:reader_app/providers/font_size_provider.dart';
 import 'package:reader_app/providers/read_progress_provider.dart';
 import 'package:reader_app/providers/read_provider.dart';
 import 'package:reader_app/providers/shared_preferences.dart';
@@ -46,6 +47,8 @@ void main() async {
         ChangeNotifierProvider(create: (_) => ReadProgressProvider()),
         ChangeNotifierProvider(create: (_) => themeProvider),
         ChangeNotifierProvider(create: (_) => LibraryProvider()),
+        ChangeNotifierProvider(
+            create: (_) => FontSizeProvider()..loadFontSize()),
       ],
       child: const MyApp(),
     ),
@@ -128,14 +131,16 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
+    // font size called from provider
+    final fontSize = Provider.of<FontSizeProvider>(context).fontSize;
     return MaterialApp(
       // app title in Arabic
       title: 'ومضة - مقروءات مصورة ومركزة',
       debugShowCheckedModeBanner: false,
       // Listen to theme changes
       themeMode: context.watch<ThemeProvider>().themeMode,
-      theme: lightTheme,
-      darkTheme: darkTheme,
+      theme: buildLightTheme(fontSize),
+      darkTheme: buildDarkTheme(fontSize),
       // Add Firebase Analytics Observer for automatic screen tracking
       navigatorObservers: [
         if (AnalyticsService().observer != null) AnalyticsService().observer!,

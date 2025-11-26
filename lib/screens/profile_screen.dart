@@ -1,14 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:reader_app/providers/user_provider.dart';
-import 'package:reader_app/screens/login_screen.dart';
 import 'package:reader_app/widgets/profile/pages_selection_bar.dart';
 import 'package:reader_app/widgets/profile/section_title.dart';
-import 'package:reader_app/Network/auth/auth_service.dart';
-// import 'package:reader_app/services/screen_analytics_mixin.dart'; // No longer needed with FirebaseAnalyticsObserver
 
 // import the existing subpages
-import 'package:reader_app/widgets/profile/profile_settings_page.dart';
+import 'package:reader_app/widgets/profile/settings/profile_settings_page.dart';
 import 'package:reader_app/widgets/profile/achievements/profile_achiev_page.dart';
 import 'package:reader_app/widgets/profile/overview/profile_overview_page.dart';
 import 'package:reader_app/widgets/profile/stats/profile_stats_page.dart';
@@ -26,26 +21,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   // Screen tracking now handled automatically by FirebaseAnalyticsObserver
 
-  // Method to handle user logout
-  Future<void> _logout() async {
-    try {
-      await signOutCurrentUser();
-      if (mounted) {
-        Provider.of<UserProvider>(context, listen: false).clearUser();
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (_) => const LoginScreen()),
-          (route) => false,
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('حدث خطأ أثناء تسجيل الخروج')),
-        );
-      }
-    }
-  }
-
   // Method to build the content area based on selected tab
   Widget _buildContent() {
     switch (selectedTabIndex) {
@@ -61,7 +36,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           children: [
             const SectionTitle(title: 'الإعدادات'),
             const SizedBox(height: 12),
-            ProfileSettingsPage(onLogout: _logout),
+            ProfileSettingsPage(),
           ],
         );
       default:

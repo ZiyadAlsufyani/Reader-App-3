@@ -166,17 +166,9 @@ class _BookDetailsScreenState extends State<BookDetailsScreen>
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final textColor = isDark ? Colors.white : Colors.black;
-    final secondaryTextColor = isDark ? Colors.white70 : Colors.black54;
-    final bgColor = isDark ? const Color(0xFF181A20) : const Color(0xFFF8F9FB);
-    final accentColor = const Color(0xFF3867FF);
-
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: bgColor,
         body: SafeArea(
           child: Column(
             children: [
@@ -188,7 +180,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen>
                   children: [
                     // Back button
                     IconButton(
-                      icon: Icon(Icons.arrow_forward_ios, color: textColor),
+                      icon: Icon(Icons.arrow_back_ios),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                     const Spacer(),
@@ -198,26 +190,25 @@ class _BookDetailsScreenState extends State<BookDetailsScreen>
                           ? SizedBox(
                               width: 20,
                               height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                valueColor:
-                                    AlwaysStoppedAnimation<Color>(textColor),
-                              ),
+                              child: CircularProgressIndicator(),
                             )
                           : Icon(
                               _isSaved ? Icons.bookmark : Icons.bookmark_border,
-                              color: _isSaved ? Colors.blue : textColor,
+                              color: _isSaved
+                                  ? Colors.blue
+                                  : Theme.of(context).iconTheme.color,
                             ),
                       onPressed: _isSaving ? null : _toggleSaveBook,
                     ),
                     // Heart
-                    IconButton(
-                      icon: Icon(Icons.favorite_border, color: textColor),
-                      onPressed: () {},
-                    ),
+                    // IconButton(
+                    //   icon: Icon(Icons.favorite_border, color: textColor),
+                    //   onPressed: () {},
+                    // ),
                     // 3 dots (vertical)
                     IconButton(
-                      icon: Icon(Icons.more_vert, color: textColor),
+                      icon: Icon(Icons.more_vert,
+                          color: Theme.of(context).iconTheme.color),
                       onPressed: () {},
                     ),
                   ],
@@ -231,11 +222,11 @@ class _BookDetailsScreenState extends State<BookDetailsScreen>
                       author: widget.read.authorName,
                       title: widget.read.title,
                       imageUrl: widget.read.thumbnailUrl,
-                      rating: 4.5,
-                      ratingCount: 1248,
-                      genre: 'خيال',
-                      year: '2020',
-                      pageCount: '288',
+                      // rating: 4.5,
+                      // ratingCount: 1248,
+                      // genre: widget.read.category as String,
+                      // year: '2020',
+                      // pageCount: widget.read.slides?.length as String,
                     ),
                     const SizedBox(height: 24),
                     // Description
@@ -245,56 +236,57 @@ class _BookDetailsScreenState extends State<BookDetailsScreen>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text('الوصف',
-                              style: TextStyle(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.bold,
-                                  color: textColor)),
+                              style: Theme.of(context).textTheme.titleMedium),
                           const SizedBox(height: 8),
                           Text(
                             (widget.read.description != null &&
                                     widget.read.description!.trim().isNotEmpty)
                                 ? widget.read.description!
                                 : 'لا يوجد وصف لهذا الكتاب',
-                            style: TextStyle(
-                                fontSize: 16, color: secondaryTextColor),
+                            style: Theme.of(context).textTheme.bodyMedium,
                           ),
                         ],
                       ),
                     ),
                     const SizedBox(height: 24),
+
+                    ///
+                    /// NOTE: Disabled reviews for now
+                    ///
+
                     // Reader reviews (static for now)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Text('تقييمات القراء',
-                          style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                              color: textColor)),
-                    ),
-                    const SizedBox(height: 12),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Column(
-                        children: [
-                          _ReviewCard(
-                            name: 'أسامة النهاري',
-                            rating: 5,
-                            review:
-                                'رائع تماماً! هذا الكتاب غير منظوري عن خيارات الحياة.',
-                            timeAgo: 'منذ يومين',
-                          ),
-                          const SizedBox(height: 12),
-                          _ReviewCard(
-                            name: 'مشعل الفيفي',
-                            rating: 4,
-                            review:
-                                'قراءة مثيرة للتفكير تبقى معك طويلاً بعد الانتهاء.',
-                            timeAgo: 'منذ أسبوع',
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 24),
+                    // Padding(
+                    //   padding: const EdgeInsets.symmetric(horizontal: 16),
+                    //   child: Text('تقييمات القراء',
+                    //       style: TextStyle(
+                    //           fontSize: 20,
+                    //           fontWeight: FontWeight.bold,
+                    //           color: textColor)),
+                    // ),
+                    // const SizedBox(height: 12),
+                    // Padding(
+                    //   padding: const EdgeInsets.symmetric(horizontal: 16),
+                    //   child: Column(
+                    //     children: [
+                    //       _ReviewCard(
+                    //         name: 'أسامة النهاري',
+                    //         rating: 5,
+                    //         review:
+                    //             'رائع تماماً! هذا الكتاب غير منظوري عن خيارات الحياة.',
+                    //         timeAgo: 'منذ يومين',
+                    //       ),
+                    //       const SizedBox(height: 12),
+                    //       _ReviewCard(
+                    //         name: 'مشعل الفيفي',
+                    //         rating: 4,
+                    //         review:
+                    //             'قراءة مثيرة للتفكير تبقى معك طويلاً بعد الانتهاء.',
+                    //         timeAgo: 'منذ أسبوع',
+                    //       ),
+                    //     ],
+                    //   ),
+                    // ),
+                    // const SizedBox(height: 24),
                   ],
                 ),
               ),
@@ -316,40 +308,26 @@ class _BookDetailsScreenState extends State<BookDetailsScreen>
                               children: [
                                 Text(
                                   'التقدم: ${((_lastReadPage! + 1) / _totalPages! * 100).round()}%',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: secondaryTextColor,
-                                    fontWeight: FontWeight.w500,
-                                  ),
+                                  style: Theme.of(context).textTheme.bodySmall,
                                 ),
                                 Text(
                                   'صفحة ${_lastReadPage! + 1} من $_totalPages',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: secondaryTextColor,
-                                  ),
+                                  style: Theme.of(context).textTheme.bodySmall,
                                 ),
                               ],
                             ),
                             const SizedBox(height: 6),
                             LinearProgressIndicator(
                               value: (_lastReadPage! + 1) / _totalPages!,
-                              backgroundColor: Colors.grey[300],
-                              valueColor:
-                                  AlwaysStoppedAnimation<Color>(accentColor),
-                              minHeight: 4,
+                              // backgroundColor: Colors.grey[300],
+                              // valueColor:
+                              //     AlwaysStoppedAnimation<Color>(accentColor),
+                              // minHeight: 4,
                             ),
                           ],
                         ),
                       ),
                     ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: const Size(double.infinity, 50),
-                        backgroundColor: accentColor,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
-                      ),
                       onPressed: (_isLoading || _isCheckingProgress)
                           ? null
                           : _getSlides,
@@ -361,7 +339,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen>
                                   width: 24,
                                   height: 24,
                                   child: CircularProgressIndicator(
-                                      color: Colors.white, strokeWidth: 2),
+                                      color: Colors.white),
                                 ),
                                 SizedBox(width: 12),
                                 Text('جاري تجهيز الكتاب...',
@@ -376,7 +354,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen>
                                       width: 18,
                                       height: 18,
                                       child: CircularProgressIndicator(
-                                          color: Colors.white, strokeWidth: 2),
+                                          color: Colors.white),
                                     ),
                                     SizedBox(width: 8),
                                     Text('جاري فحص التقدم...',
@@ -404,80 +382,84 @@ class _BookDetailsScreenState extends State<BookDetailsScreen>
   }
 }
 
+///
+/// disabled review card for now
+///
+
 // Top-level widget for review card
-class _ReviewCard extends StatelessWidget {
-  final String name;
-  final int rating;
-  final String review;
-  final String timeAgo;
+// class _ReviewCard extends StatelessWidget {
+//   final String name;
+//   final int rating;
+//   final String review;
+//   final String timeAgo;
 
-  const _ReviewCard({
-    required this.name,
-    required this.rating,
-    required this.review,
-    required this.timeAgo,
-  });
+//   const _ReviewCard({
+//     required this.name,
+//     required this.rating,
+//     required this.review,
+//     required this.timeAgo,
+//   });
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final cardColor = isDark ? const Color(0xFF22242A) : Colors.white;
-    final textColor = isDark ? Colors.white : Colors.black;
-    final secondaryTextColor = isDark ? Colors.white70 : Colors.black54;
+//   @override
+//   Widget build(BuildContext context) {
+//     final theme = Theme.of(context);
+//     final isDark = theme.brightness == Brightness.dark;
+//     final cardColor = isDark ? const Color(0xFF22242A) : Colors.white;
+//     final textColor = isDark ? Colors.white : Colors.black;
+//     final secondaryTextColor = isDark ? Colors.white70 : Colors.black54;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: cardColor,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          if (!isDark)
-            const BoxShadow(
-              color: Colors.black12,
-              blurRadius: 8,
-              offset: Offset(0, 2),
-            ),
-        ],
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Row(
-                children: List.generate(
-                  5,
-                  (i) => Icon(
-                    Icons.star,
-                    color: i < rating ? Colors.amber : Colors.grey[300],
-                    size: 20,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            name,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-              color: textColor,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            review,
-            style: TextStyle(fontSize: 15, color: secondaryTextColor),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            timeAgo,
-            style: TextStyle(fontSize: 13, color: secondaryTextColor),
-          ),
-        ],
-      ),
-    );
-  }
-}
+//     return Container(
+//       decoration: BoxDecoration(
+//         color: cardColor,
+//         borderRadius: BorderRadius.circular(16),
+//         boxShadow: [
+//           if (!isDark)
+//             const BoxShadow(
+//               color: Colors.black12,
+//               blurRadius: 8,
+//               offset: Offset(0, 2),
+//             ),
+//         ],
+//       ),
+//       padding: const EdgeInsets.all(16),
+//       child: Column(
+//         crossAxisAlignment: CrossAxisAlignment.start,
+//         children: [
+//           Row(
+//             children: [
+//               Row(
+//                 children: List.generate(
+//                   5,
+//                   (i) => Icon(
+//                     Icons.star,
+//                     color: i < rating ? Colors.amber : Colors.grey[300],
+//                     size: 20,
+//                   ),
+//                 ),
+//               ),
+//             ],
+//           ),
+//           const SizedBox(height: 8),
+//           Text(
+//             name,
+//             style: TextStyle(
+//               fontWeight: FontWeight.bold,
+//               fontSize: 16,
+//               color: textColor,
+//             ),
+//           ),
+//           const SizedBox(height: 4),
+//           Text(
+//             review,
+//             style: TextStyle(fontSize: 15, color: secondaryTextColor),
+//           ),
+//           const SizedBox(height: 8),
+//           Text(
+//             timeAgo,
+//             style: TextStyle(fontSize: 13, color: secondaryTextColor),
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+// }

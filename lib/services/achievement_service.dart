@@ -1,14 +1,14 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:reader_app/Network/API/api_service.dart';
-import 'package:reader_app/core/achievement_definition.dart';
-import 'package:reader_app/core/constants.dart';
+import 'package:reader_app/models/achievement_definition.dart';
 import 'package:reader_app/core/user_statistics.dart';
 import 'package:reader_app/models/ModelProvider.dart';
 
 class AchievementService {
   /// Checks user progress and unlocks achievements if criteria are met.
   /// This should be called whenever a book is marked as finished.
-  static Future<void> checkAchievementsWithStats(String userId, UserStatistics stats) async {
+  static Future<void> checkAchievementsWithStats(
+      String userId, UserStatistics stats) async {
     try {
       // 1. Fetch already unlocked achievements
       final existingAchievements =
@@ -31,13 +31,17 @@ class AchievementService {
         } else if (def.id == AchievementIds.bookworm) {
           if (stats.totalBooksRead >= def.requiredCount) shouldUnlock = true;
         } else if (def.id == AchievementIds.genreExplorer) {
-          if (stats.totalCategoriesRead >= def.requiredCount) shouldUnlock = true;
+          if (stats.totalCategoriesRead >= def.requiredCount) {
+            shouldUnlock = true;
+          }
         } else if (def.id == AchievementIds.streakMaster) {
           if (stats.currentStreak >= def.requiredCount) shouldUnlock = true;
         } else if (def.id == AchievementIds.pageTurner) {
           if (stats.totalPagesRead >= def.requiredCount) shouldUnlock = true;
         } else if (def.id == AchievementIds.timeKeeper) {
-          if (stats.totalReadingTimeSeconds >= def.requiredCount) shouldUnlock = true;
+          if (stats.totalReadingTimeSeconds >= def.requiredCount) {
+            shouldUnlock = true;
+          }
         } else if (def.id == AchievementIds.collector) {
           if (stats.totalSavedBooks >= def.requiredCount) shouldUnlock = true;
         }
@@ -67,10 +71,10 @@ class AchievementService {
         description: def.title, // Storing title as description or vice versa
         unlockedAt: TemporalDateTime.now(),
       );
-      
+
       await ApiService.createAchievement(achievement);
       safePrint('Unlocked achievement: ${def.title}');
-      
+
       // Optional: Trigger a local notification or UI feedback here if needed
       // But usually UI updates reactively.
     } catch (e) {

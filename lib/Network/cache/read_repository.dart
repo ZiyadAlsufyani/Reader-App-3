@@ -1,52 +1,51 @@
-// cache/read_repository.dart
-import 'package:hive/hive.dart';
 import 'package:reader_app/Network/API/api_service.dart';
-import 'cached_read.dart';
+import 'package:reader_app/Network/cache/cached_read.dart';
 
 class ReadRepository {
-  final Box _box = Hive.box('readsBox');
+  static final ReadRepository _instance = ReadRepository._internal();
+  factory ReadRepository() => _instance;
 
-  // when limit is null, fetch all, otherwise only fetch (limit) reads
+  ReadRepository._internal();
+
+  // -------------------------
+  // 1. OLD FUNCTION: getReads
+  // -------------------------
   Future<List<CachedRead>> getReads(int? limit) async {
-    final cachedReads = _box.values
-        .map((e) => CachedRead.fromJson(Map<String, dynamic>.from(e)))
-        .toList();
+    try {
+      final reads = await ApiService.listReads(limit: limit);
 
-    // Return cached immediately (fast)
-    if (cachedReads.isNotEmpty) {
-      _refreshFromAWS(cachedReads, limit); // async background refresh
-      return cachedReads;
+      if (reads.isEmpty) {
+        return [];
+      }
+
+      return reads
+          .where((r) => r != null)
+          .map((r) => CachedRead.fromRead(r!))
+          .toList();
+    } catch (e) {
+      print("Error loading reads: $e");
+      return [];
     }
-
-    // No cache → fetch fresh
-    return await _refreshFromAWS([], limit);
   }
 
-  Future<List<CachedRead>> _refreshFromAWS(
-      List<CachedRead> cachedReads, int? limit) async {
-    // returns List<Read> from AWS with limit if provided
-    final remoteReads = await ApiService.listReads(limit: limit);
+  // ------------------------------------
+  // 2. NEW FUNCTION: getReadsByCategory
+  // ------------------------------------
+  Future<List<CachedRead>> getReadsByCategory(String category) async {
+    try {
+      final reads = await ApiService.getReadsByCategory(category);
 
-    for (var r in remoteReads) {
-      final cached = CachedRead(
-        id: r!.id,
-        title: r.title,
-        description: r.description ?? '',
-        thumbnailUrl: r.thumbnailUrl,
-        authorName: r.authorName,
-      );
-
-      // only add/update if not present or changed
-      if (!_box.containsKey(r.id) ||
-          cached !=
-              CachedRead.fromJson(Map<String, dynamic>.from(_box.get(r.id)))) {
-        _box.put(r.id, cached.toJson());
+      if (reads.isEmpty) {
+        return [];
       }
-    }
 
-    // return the latest list
-    return _box.values
-        .map((e) => CachedRead.fromJson(Map<String, dynamic>.from(e)))
-        .toList();
+      return reads
+          .where((r) => r != null)
+          .map((r) => CachedRead.fromRead(r!))
+          .toList();
+    } catch (e) {
+      print("Error loading category reads: $e");
+      return [];
+    }
   }
 }

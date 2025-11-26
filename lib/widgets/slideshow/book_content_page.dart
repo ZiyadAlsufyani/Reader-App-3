@@ -21,7 +21,9 @@ class BookContentPage extends StatefulWidget {
 }
 
 class _BookContentPageState extends State<BookContentPage>
-    with AutomaticKeepAliveClientMixin<BookContentPage>, TickerProviderStateMixin {
+    with
+        AutomaticKeepAliveClientMixin<BookContentPage>,
+        TickerProviderStateMixin {
   @override
   bool get wantKeepAlive => true;
 
@@ -119,7 +121,7 @@ class _BookContentPageState extends State<BookContentPage>
   Widget build(BuildContext context) {
     super.build(context);
     final cs = Theme.of(context).colorScheme;
-    final text = widget.slide?.text?.trim() ?? '';
+    final text = widget.slide?.text.trim() ?? '';
 
     return Stack(
       children: [
@@ -166,7 +168,8 @@ class _BookContentPageState extends State<BookContentPage>
               ),
               child: Text(
                 '${widget.index + 1} / ${widget.totalPages}',
-                style: TextStyle(color: cs.onSurface.withOpacity(0.7), fontSize: 12),
+                style: TextStyle(
+                    color: cs.onSurface.withOpacity(0.7), fontSize: 12),
               ),
             ),
           ),
@@ -221,9 +224,11 @@ class _BookContentPageState extends State<BookContentPage>
                               if (_media != null)
                                 RepaintBoundary(
                                   child: TickerMode(
-                                    enabled: widget.isActive, // pause off-screen
+                                    enabled:
+                                        widget.isActive, // pause off-screen
                                     child: KeyedSubtree(
-                                      key: _mediaKey,         // rotate to restart animation
+                                      key:
+                                          _mediaKey, // rotate to restart animation
                                       child: FittedBox(
                                         fit: BoxFit.contain,
                                         alignment: Alignment.center,
@@ -238,7 +243,8 @@ class _BookContentPageState extends State<BookContentPage>
                                 FutureBuilder<Widget>(
                                   future: _mediaFuture,
                                   builder: (context, snapshot) {
-                                    if (snapshot.connectionState != ConnectionState.done) {
+                                    if (snapshot.connectionState !=
+                                        ConnectionState.done) {
                                       return const Center(
                                         child: Padding(
                                           padding: EdgeInsets.all(16.0),
@@ -246,15 +252,19 @@ class _BookContentPageState extends State<BookContentPage>
                                         ),
                                       );
                                     }
-                                    if (!snapshot.hasData || snapshot.data == null) {
-                                      return const Center(child: Text('تعذر تحميل الصورة'));
+                                    if (!snapshot.hasData ||
+                                        snapshot.data == null) {
+                                      return const Center(
+                                          child: Text('تعذر تحميل الصورة'));
                                     }
-                                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                                    WidgetsBinding.instance
+                                        .addPostFrameCallback((_) {
                                       if (!mounted) return;
                                       setState(() {
                                         _media = snapshot.data!;
                                         // ensure first show starts fresh
-                                        _mediaKey = ValueKey<int>(++_mediaEpoch);
+                                        _mediaKey =
+                                            ValueKey<int>(++_mediaEpoch);
                                       });
                                     });
                                     return const SizedBox.shrink();
@@ -268,10 +278,10 @@ class _BookContentPageState extends State<BookContentPage>
                   ),
                 ),
               ),
-
               if (text.isNotEmpty)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
                   decoration: BoxDecoration(
                     color: cs.surface,
                     borderRadius: BorderRadius.circular(20),
@@ -297,7 +307,6 @@ class _BookContentPageState extends State<BookContentPage>
                   ),
                 ),
               const SizedBox(height: 60),
-
               _SwipeHintRow(),
             ],
           ),
@@ -317,9 +326,11 @@ class _SwipeHintRow extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.swipe_right, color: cs.onSurface.withOpacity(0.4), size: 18),
+            Icon(Icons.swipe_right,
+                color: cs.onSurface.withOpacity(0.4), size: 18),
             const SizedBox(width: 12),
-            Icon(Icons.swipe_left, color: cs.onSurface.withOpacity(0.4), size: 18),
+            Icon(Icons.swipe_left,
+                color: cs.onSurface.withOpacity(0.4), size: 18),
           ],
         ),
       ],

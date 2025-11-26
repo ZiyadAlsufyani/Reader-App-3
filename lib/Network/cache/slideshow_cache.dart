@@ -42,9 +42,7 @@ int? _targetWidth(SizeHint s) {
     case SizeHint.full:
       return null; // keep original decode size
     case SizeHint.medium:
-      return 600; // good for full-screen phones
-    default:
-      return 200; // thumb/other small variants
+      return 600; // thumb/other small variants
   }
 }
 
