@@ -77,6 +77,24 @@
       "service": "Lambda"
     }
   },
+  "parameters": {
+    "AMPLIFY_function_wamdhaa95a6f1a_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "wamdhaa95a6f1a"
+        }
+      ]
+    },
+    "AMPLIFY_function_wamdhaa95a6f1a_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "wamdhaa95a6f1a"
+        }
+      ]
+    }
+  },
   "storage": {
     "wamdhaStorage": {
       "dependsOn": [],

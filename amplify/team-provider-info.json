@@ -67,13 +67,17 @@
         "wamdha7c758018": {}
       },
       "api": {
-        "wamdha": {}
+        "wamdha": {},
+        "testApi": {}
       },
       "storage": {
         "wamdhaStorage": {}
       },
       "function": {
-        "wamdhaa95a6f1a": {}
+        "wamdhaa95a6f1a": {
+          "deploymentBucketName": "amplify-wamdha-experiment-d3561-deployment",
+          "s3Key": "amplify-builds/wamdhaa95a6f1a-5579497a4b54724b5152-build.zip"
+        }
       }
     }
   }
