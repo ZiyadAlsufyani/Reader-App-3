@@ -20,6 +20,7 @@ import 'models/ModelProvider.dart';
 import 'amplifyconfiguration.dart';
 import 'services/analytics_service.dart';
 import 'package:reader_app/providers/library_provider.dart';
+import 'package:reader_app/screens/lambda_test_screen.dart';
 
 final RouteObserver<ModalRoute<void>> routeObserver =
     RouteObserver<ModalRoute<void>>();
@@ -152,7 +153,7 @@ class _MyAppState extends State<MyApp> {
       home: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _isSignedIn
-              ? const MainScreen()
+              ? const LambdaTestScreen()
               : FutureBuilder<bool>(
                   future: _onboardingCompleted,
                   builder: (context, snapshot) {
