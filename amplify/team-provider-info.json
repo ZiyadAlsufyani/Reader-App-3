@@ -49,5 +49,32 @@
         "wamdhaStorage": {}
       }
     }
+  },
+  "experiment": {
+    "awscloudformation": {
+      "AuthRoleName": "amplify-wamdha-experiment-d3561-authRole",
+      "UnauthRoleArn": "arn:aws:iam::180141513784:role/amplify-wamdha-experiment-d3561-unauthRole",
+      "AuthRoleArn": "arn:aws:iam::180141513784:role/amplify-wamdha-experiment-d3561-authRole",
+      "Region": "me-south-1",
+      "DeploymentBucketName": "amplify-wamdha-experiment-d3561-deployment",
+      "UnauthRoleName": "amplify-wamdha-experiment-d3561-unauthRole",
+      "StackName": "amplify-wamdha-experiment-d3561",
+      "StackId": "arn:aws:cloudformation:me-south-1:180141513784:stack/amplify-wamdha-experiment-d3561/7bec2b80-d3b2-11f0-b972-0a61f90d956d",
+      "AmplifyAppId": "d3qncqtpuwmoc1"
+    },
+    "categories": {
+      "auth": {
+        "wamdha7c758018": {}
+      },
+      "api": {
+        "wamdha": {}
+      },
+      "storage": {
+        "wamdhaStorage": {}
+      },
+      "function": {
+        "wamdhaa95a6f1a": {}
+      }
+    }
   }
 }
