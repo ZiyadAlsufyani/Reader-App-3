@@ -37,6 +37,7 @@ class User extends amplify_core.Model {
   final List<UserBookProgress>? _progress;
   final List<Achievement>? _achievements;
   final List<Badge>? _badges;
+  final List<BookCategory>? _followedCategories;
   final amplify_core.TemporalDateTime? _createdAt;
   final amplify_core.TemporalDateTime? _updatedAt;
 
@@ -128,6 +129,10 @@ class User extends amplify_core.Model {
     return _badges;
   }
 
+  List<BookCategory>? get followedCategories {
+    return _followedCategories;
+  }
+
   amplify_core.TemporalDateTime? get createdAt {
     return _createdAt;
   }
@@ -148,6 +153,7 @@ class User extends amplify_core.Model {
       progress,
       achievements,
       badges,
+      followedCategories,
       createdAt,
       updatedAt})
       : _email = email,
@@ -160,6 +166,7 @@ class User extends amplify_core.Model {
         _progress = progress,
         _achievements = achievements,
         _badges = badges,
+        _followedCategories = followedCategories,
         _createdAt = createdAt,
         _updatedAt = updatedAt;
 
@@ -174,7 +181,8 @@ class User extends amplify_core.Model {
       List<Read>? reads,
       List<UserBookProgress>? progress,
       List<Achievement>? achievements,
-      List<Badge>? badges}) {
+      List<Badge>? badges,
+      List<BookCategory>? followedCategories}) {
     return User._internal(
         id: id == null ? amplify_core.UUID.getUUID() : id,
         email: email,
@@ -190,7 +198,10 @@ class User extends amplify_core.Model {
         achievements: achievements != null
             ? List<Achievement>.unmodifiable(achievements)
             : achievements,
-        badges: badges != null ? List<Badge>.unmodifiable(badges) : badges);
+        badges: badges != null ? List<Badge>.unmodifiable(badges) : badges,
+        followedCategories: followedCategories != null
+            ? List<BookCategory>.unmodifiable(followedCategories)
+            : followedCategories);
   }
 
   bool equals(Object other) {
@@ -211,7 +222,9 @@ class User extends amplify_core.Model {
         DeepCollectionEquality().equals(_reads, other._reads) &&
         DeepCollectionEquality().equals(_progress, other._progress) &&
         DeepCollectionEquality().equals(_achievements, other._achievements) &&
-        DeepCollectionEquality().equals(_badges, other._badges);
+        DeepCollectionEquality().equals(_badges, other._badges) &&
+        DeepCollectionEquality()
+            .equals(_followedCategories, other._followedCategories);
   }
 
   @override
@@ -226,22 +239,29 @@ class User extends amplify_core.Model {
     buffer.write("email=" + "$_email" + ", ");
     buffer.write("givenName=" + "$_givenName" + ", ");
     buffer.write("dailyStreak=" +
-        (_dailyStreak != null ? _dailyStreak.toString() : "null") +
+        (_dailyStreak != null ? _dailyStreak!.toString() : "null") +
         ", ");
     buffer.write("longestStreak=" +
-        (_longestStreak != null ? _longestStreak.toString() : "null") +
+        (_longestStreak != null ? _longestStreak!.toString() : "null") +
         ", ");
     buffer.write("totalReadingTime=" +
-        (_totalReadingTime != null ? _totalReadingTime.toString() : "null") +
+        (_totalReadingTime != null ? _totalReadingTime!.toString() : "null") +
         ", ");
     buffer.write("lastActive=" +
-        (_lastActive != null ? _lastActive.format() : "null") +
+        (_lastActive != null ? _lastActive!.format() : "null") +
+        ", ");
+    buffer.write("followedCategories=" +
+        (_followedCategories != null
+            ? _followedCategories!
+                .map((e) => amplify_core.enumToString(e))
+                .toString()
+            : "null") +
         ", ");
     buffer.write("createdAt=" +
-        (_createdAt != null ? _createdAt.format() : "null") +
+        (_createdAt != null ? _createdAt!.format() : "null") +
         ", ");
     buffer.write(
-        "updatedAt=" + (_updatedAt != null ? _updatedAt.format() : "null"));
+        "updatedAt=" + (_updatedAt != null ? _updatedAt!.format() : "null"));
     buffer.write("}");
 
     return buffer.toString();
@@ -257,7 +277,8 @@ class User extends amplify_core.Model {
       List<Read>? reads,
       List<UserBookProgress>? progress,
       List<Achievement>? achievements,
-      List<Badge>? badges}) {
+      List<Badge>? badges,
+      List<BookCategory>? followedCategories}) {
     return User._internal(
         id: id,
         email: email ?? this.email,
@@ -269,7 +290,8 @@ class User extends amplify_core.Model {
         reads: reads ?? this.reads,
         progress: progress ?? this.progress,
         achievements: achievements ?? this.achievements,
-        badges: badges ?? this.badges);
+        badges: badges ?? this.badges,
+        followedCategories: followedCategories ?? this.followedCategories);
   }
 
   User copyWithModelFieldValues(
@@ -282,7 +304,8 @@ class User extends amplify_core.Model {
       ModelFieldValue<List<Read>?>? reads,
       ModelFieldValue<List<UserBookProgress>?>? progress,
       ModelFieldValue<List<Achievement>?>? achievements,
-      ModelFieldValue<List<Badge>?>? badges}) {
+      ModelFieldValue<List<Badge>?>? badges,
+      ModelFieldValue<List<BookCategory>?>? followedCategories}) {
     return User._internal(
         id: id,
         email: email == null ? this.email : email.value,
@@ -298,7 +321,10 @@ class User extends amplify_core.Model {
         progress: progress == null ? this.progress : progress.value,
         achievements:
             achievements == null ? this.achievements : achievements.value,
-        badges: badges == null ? this.badges : badges.value);
+        badges: badges == null ? this.badges : badges.value,
+        followedCategories: followedCategories == null
+            ? this.followedCategories
+            : followedCategories.value);
   }
 
   User.fromJson(Map<String, dynamic> json)
@@ -370,6 +396,12 @@ class User extends amplify_core.Model {
                         new Map<String, dynamic>.from(e?['serializedData'])))
                     .toList()
                 : null),
+        _followedCategories = json['followedCategories'] is List
+            ? (json['followedCategories'] as List)
+                .map((e) => amplify_core.enumFromString<BookCategory>(
+                    e, BookCategory.values)!)
+                .toList()
+            : null,
         _createdAt = json['createdAt'] != null
             ? amplify_core.TemporalDateTime.fromString(json['createdAt'])
             : null,
@@ -391,6 +423,9 @@ class User extends amplify_core.Model {
         'achievements':
             _achievements?.map((Achievement? e) => e?.toJson()).toList(),
         'badges': _badges?.map((Badge? e) => e?.toJson()).toList(),
+        'followedCategories': _followedCategories
+            ?.map((e) => amplify_core.enumToString(e))
+            .toList(),
         'createdAt': _createdAt?.format(),
         'updatedAt': _updatedAt?.format()
       };
@@ -407,6 +442,7 @@ class User extends amplify_core.Model {
         'progress': _progress,
         'achievements': _achievements,
         'badges': _badges,
+        'followedCategories': _followedCategories,
         'createdAt': _createdAt,
         'updatedAt': _updatedAt
       };
@@ -443,6 +479,8 @@ class User extends amplify_core.Model {
       fieldType: amplify_core.ModelFieldType(
           amplify_core.ModelFieldTypeEnum.model,
           ofModelName: 'Badge'));
+  static final FOLLOWEDCATEGORIES =
+      amplify_core.QueryField(fieldName: "followedCategories");
   static var schema = amplify_core.Model.defineSchema(
       define: (amplify_core.ModelSchemaDefinition modelSchemaDefinition) {
     modelSchemaDefinition.name = "User";
@@ -523,6 +561,14 @@ class User extends amplify_core.Model {
         isRequired: false,
         ofModelName: 'Badge',
         associatedKey: Badge.USER));
+
+    modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
+        key: User.FOLLOWEDCATEGORIES,
+        isRequired: false,
+        isArray: true,
+        ofType: amplify_core.ModelFieldType(
+            amplify_core.ModelFieldTypeEnum.collection,
+            ofModelName: amplify_core.ModelFieldTypeEnum.enumeration.name)));
 
     modelSchemaDefinition.addField(
         amplify_core.ModelFieldDefinition.nonQueryField(

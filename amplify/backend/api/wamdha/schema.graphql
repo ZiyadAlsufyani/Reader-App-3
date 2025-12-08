@@ -30,18 +30,22 @@ enum BookCategory {
 # 1. Reading Models
 ############################
 
-type Read @model
-  @auth(rules: [
-    { allow: private, operations: [read] },
-    { allow: owner, operations: [create, read, update, delete] }
-  ]) {
+type Read
+  @model
+  @auth(
+    rules: [
+      { allow: private, operations: [read] }
+      { allow: owner, operations: [create, read, update, delete] }
+    ]
+  ) {
   id: ID!
   title: String!
   description: String
   thumbnailUrl: String!
   authorName: String!
   status: ReadStatus @index(name: "byStatus", queryField: "readsByStatus")
-  category: BookCategory @index(name: "byCategory", queryField: "readsByCategory")
+  category: BookCategory
+    @index(name: "byCategory", queryField: "readsByCategory")
 
   # Associate each Read with its owner
   userId: ID! @index(name: "byUser")
@@ -50,28 +54,38 @@ type Read @model
   slides: [Slide] @hasMany(indexName: "byRead", fields: ["id"])
 }
 
-type Slide @model
-  @auth(rules: [
-    { allow: private, operations: [read] },
-    { allow: owner, operations: [create, read, update, delete] }
-  ]) {
+type Slide
+  @model
+  @auth(
+    rules: [
+      { allow: private, operations: [read] }
+      { allow: owner, operations: [create, read, update, delete] }
+    ]
+  ) {
   id: ID!
   readId: ID! @index(name: "byRead", sortKeyFields: ["slideNumber"])
   read: Read @belongsTo(fields: ["readId"])
 
   slideNumber: Int!
   text: String!
-  imageUrl: String        # S3 key for this slide’s image
+  imageUrl: String # S3 key for this slide’s image
 }
 
 ############################
 # 2. User Profile & Activity
 ############################
 
-type User @model
-  @auth(rules: [
-    { allow: owner, ownerField: "id", operations: [create, read, update, delete] }
-  ]) {
+type User
+  @model
+  @auth(
+    rules: [
+      {
+        allow: owner
+        ownerField: "id"
+        operations: [create, read, update, delete]
+      }
+    ]
+  ) {
   id: ID!
   email: String!
   givenName: String!
@@ -80,19 +94,31 @@ type User @model
   totalReadingTime: Int # stored in seconds
   lastActive: AWSDateTime!
 
-  reads:        [Read]             @hasMany(indexName: "byUser", fields: ["id"])
-  progress:     [UserBookProgress] @hasMany(indexName: "byUser", fields: ["id"])
-  achievements: [Achievement]      @hasMany(indexName: "byUser", fields: ["id"])
-  badges:       [Badge]            @hasMany(indexName: "byUser", fields: ["id"])
+  reads: [Read] @hasMany(indexName: "byUser", fields: ["id"])
+  progress: [UserBookProgress] @hasMany(indexName: "byUser", fields: ["id"])
+  achievements: [Achievement] @hasMany(indexName: "byUser", fields: ["id"])
+  badges: [Badge] @hasMany(indexName: "byUser", fields: ["id"])
+  followedCategories: [BookCategory]
 }
 
-type UserBookProgress @model
-  @auth(rules: [
-    { allow: owner, ownerField: "userId", operations: [create, read, update, delete] }
-  ]) {
+type UserBookProgress
+  @model
+  @auth(
+    rules: [
+      {
+        allow: owner
+        ownerField: "userId"
+        operations: [create, read, update, delete]
+      }
+    ]
+  ) {
   userId: ID!
     @primaryKey(sortKeyFields: ["bookId"])
-    @index(name: "byUser", queryField: "listUserBookProgressByUser", sortKeyFields: ["updatedAt"])
+    @index(
+      name: "byUser"
+      queryField: "listUserBookProgressByUser"
+      sortKeyFields: ["updatedAt"]
+    )
   bookId: ID!
   user: User @belongsTo(fields: ["userId"])
   lastSlideNumber: Int!
@@ -101,10 +127,17 @@ type UserBookProgress @model
   isFinished: Boolean
 }
 
-type Achievement @model
-  @auth(rules: [
-    { allow: owner, ownerField: "userId", operations: [create, read, update, delete] }
-  ]) {
+type Achievement
+  @model
+  @auth(
+    rules: [
+      {
+        allow: owner
+        ownerField: "userId"
+        operations: [create, read, update, delete]
+      }
+    ]
+  ) {
   id: ID!
   userId: ID! @index(name: "byUser")
   user: User @belongsTo(fields: ["userId"])
@@ -114,15 +147,22 @@ type Achievement @model
   unlockedAt: AWSDateTime!
 }
 
-type Badge @model
-  @auth(rules: [
-    { allow: owner, ownerField: "userId", operations: [create, read, update, delete] }
-  ]) {
+type Badge
+  @model
+  @auth(
+    rules: [
+      {
+        allow: owner
+        ownerField: "userId"
+        operations: [create, read, update, delete]
+      }
+    ]
+  ) {
   id: ID!
   userId: ID! @index(name: "byUser")
   user: User @belongsTo(fields: ["userId"])
 
   name: String!
-  iconUrl: String        # S3 key for badge icon
+  iconUrl: String # S3 key for badge icon
   earnedAt: AWSDateTime!
 }
