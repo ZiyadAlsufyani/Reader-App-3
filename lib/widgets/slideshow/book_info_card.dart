@@ -14,7 +14,7 @@ class BookDescriptionCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.primary,
           borderRadius: BorderRadius.circular(16),
-          boxShadow: const [
+          boxShadow: [
             BoxShadow(
               color: Theme.of(context).shadowColor.withOpacity(0.2),
               blurRadius: 2,

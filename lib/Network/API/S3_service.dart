@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'package:flutter/foundation.dart'; // for compute
 import 'package:amplify_storage_s3/amplify_storage_s3.dart';
 import 'package:flutter/widgets.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
@@ -56,13 +57,19 @@ class S3Service {
         ),
       ).result;
 
-      final bytes = Uint8List.fromList(res.bytes);
+      // OFF-MAIN-THREAD: Move heavy byte copying to an Isolate
+      final bytes = await compute(_u8ListFromList, res.bytes);
       _putMem(key, bytes);
       return bytes;
     } catch (e) {
       safePrint('[S3] download failed for "$mapped": $e');
       rethrow;
     }
+  }
+
+  // Pure function for compute
+  static Uint8List _u8ListFromList(List<int> input) {
+    return Uint8List.fromList(input);
   }
 
   // --- 1. Method for Library Screens (Fixes your Build Error) ---
@@ -98,7 +105,7 @@ class S3Service {
             data,
             fit: BoxFit.contain,
             repeat: false,
-            // Optimization: Sync with Flutter frame rate
+            // Optimization: Sync with Flutter frame rate to avoid stutter
             frameRate: FrameRate.composition,
           ),
         );

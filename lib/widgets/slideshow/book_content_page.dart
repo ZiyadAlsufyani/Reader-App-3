@@ -128,6 +128,7 @@ class _BookContentPageState extends State<BookContentPage>
         // Background gradient (own layer to avoid repaints)
         Positioned.fill(
           child: RepaintBoundary(
+            // OPTIMIZATION: Isolate gradient painting
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
