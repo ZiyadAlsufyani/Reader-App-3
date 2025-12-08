@@ -373,6 +373,11 @@ class AnalyticsService {
           'timestamp': DateTime.now().millisecondsSinceEpoch,
         },
       );
+      // Update daily reading time
+      final today = DateTime.now().toIso8601String().split('T')[0];
+      final dailyKey = 'daily_reading_$today';
+      final dailyTime = prefs.getInt(dailyKey) ?? 0;
+      await prefs.setInt(dailyKey, dailyTime + sessionDuration);
     } catch (e) {
       safePrint('Error updating book statistics: $e');
     }
@@ -434,6 +439,16 @@ class AnalyticsService {
     try {
       final prefs = await SharedPreferences.getInstance();
       return prefs.getInt('total_reading_time') ?? 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  Future<int> getDailyReadingTime() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final today = DateTime.now().toIso8601String().split('T')[0];
+      return prefs.getInt('daily_reading_$today') ?? 0;
     } catch (e) {
       return 0;
     }
