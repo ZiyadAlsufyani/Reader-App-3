@@ -57,6 +57,7 @@ class HomeHeader extends StatelessWidget {
                   Text(
                     'أهلاً بعودتك يا $name,',
                     style: Theme.of(context).textTheme.headlineLarge,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 20),
                   Text(

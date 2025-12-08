@@ -95,6 +95,7 @@ ThemeData buildLightTheme(double scale) {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Colors.grey.shade50,
+      hintStyle: TextStyle(color: Colors.grey.shade600, fontSize: 15 * scale),
       labelStyle: TextStyle(color: Colors.grey.shade600, fontSize: 15 * scale),
       floatingLabelStyle: TextStyle(color: light.subtitleTextColor),
       contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
@@ -231,6 +232,7 @@ ThemeData buildDarkTheme(double scale) {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: dark.bookBackgroundColor,
+      hintStyle: TextStyle(color: dark.sideTextColor, fontSize: 15 * scale),
       labelStyle:
           TextStyle(color: dark.subtitleTextColor, fontSize: 15 * scale),
       floatingLabelStyle: TextStyle(color: dark.subtitleTextColor),

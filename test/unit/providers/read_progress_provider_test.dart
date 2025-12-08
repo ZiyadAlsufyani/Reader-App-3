@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reader_app/providers/read_progress_provider.dart';
-import 'package:amplify_core/amplify_core.dart';
+// import 'package:amplify_core/amplify_core.dart';
 
 /// Unit tests for ReadProgressProvider
 /// Tests progress tracking, caching, and state management
@@ -108,7 +108,7 @@ void main() {
       provider.setCurrentBook('book1', 'Test Book');
       provider.setTotalPages(10);
       expect(notificationCount, 2);
-      
+
       provider.updatePage(3);
       expect(provider.currentPage, 3);
       expect(notificationCount, 3);
@@ -128,9 +128,9 @@ void main() {
       provider.setCurrentBook('book1', 'First Book');
       provider.setTotalPages(10);
       provider.updatePage(5);
-      
+
       expect(provider.currentPage, 5);
-      
+
       // Switch to different book
       provider.setCurrentBook('book2', 'Second Book');
       expect(provider.currentPage, 0); // Should reset to 0
@@ -140,9 +140,9 @@ void main() {
       provider.setCurrentBook('book1', 'First Book');
       provider.setTotalPages(10);
       provider.updatePage(5);
-      
+
       expect(provider.currentPage, 5);
-      
+
       // Set same book again with different title
       provider.setCurrentBook('book1', 'First Book Updated');
       expect(provider.currentPage, 5); // Should NOT reset
@@ -163,7 +163,7 @@ void main() {
     test('should identify completed books correctly', () {
       provider.setTotalPages(5);
       expect(provider.isCompleted, false);
-      
+
       provider.updatePage(4); // Last page (0-indexed)
       expect(provider.isCompleted, true);
     });
@@ -240,7 +240,7 @@ void main() {
     test('should maintain state consistency', () {
       provider.totalPages = 50;
       final initialProgress = provider.progressPercentage;
-      
+
       // Progress should be consistent
       expect(provider.progressPercentage, initialProgress);
     });
@@ -264,7 +264,7 @@ void main() {
 
     test('should calculate progress for different page counts', () {
       final testCases = [1, 5, 10, 20, 50, 100];
-      
+
       for (final pageCount in testCases) {
         provider.totalPages = pageCount;
         expect(provider.progressPercentage, greaterThanOrEqualTo(0.0));
@@ -282,7 +282,7 @@ void main() {
   group('ReadProgressProvider Memory Management', () {
     test('should handle rapid state changes without memory leaks', () {
       final provider = ReadProgressProvider();
-      
+
       for (int i = 0; i < 1000; i++) {
         provider.totalPages = i + 1;
       }
@@ -301,7 +301,7 @@ void main() {
 
       provider.addListener(listener);
       provider.removeListener(listener);
-      
+
       // After removing, listener shouldn't be called
       provider.totalPages = 10;
       expect(count, 0);
@@ -311,7 +311,7 @@ void main() {
 
     test('should not allow operations after dispose', () {
       final provider = ReadProgressProvider();
-      
+
       provider.dispose();
       // Calling dispose again should throw an error (Flutter's expected behavior)
       expect(() => provider.dispose(), throwsFlutterError);
@@ -321,31 +321,31 @@ void main() {
   group('ReadProgressProvider Integration Scenarios', () {
     test('should handle typical reading session', () {
       final provider = ReadProgressProvider();
-      
+
       // Start a book with 20 pages
       provider.totalPages = 20;
       expect(provider.currentPage, 0);
       expect(provider.isCompleted, false);
-      
+
       provider.dispose();
     });
 
     test('should handle book with single page', () {
       final provider = ReadProgressProvider();
-      
+
       provider.totalPages = 1;
       expect(provider.progressPercentage, greaterThan(0.0));
-      
+
       provider.dispose();
     });
 
     test('should handle very long book', () {
       final provider = ReadProgressProvider();
-      
+
       provider.totalPages = 500;
       expect(provider.progressPercentage, lessThanOrEqualTo(1.0));
       expect(provider.isCompleted, false);
-      
+
       provider.dispose();
     });
   });

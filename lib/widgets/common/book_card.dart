@@ -1,5 +1,4 @@
 import 'dart:typed_data';
-
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
@@ -84,7 +83,7 @@ class _BookCardState extends State<BookCard> {
       },
       child: SizedBox(
         width: 140,
-        height: 260,
+        height: 240,
         child: Card(
           margin: const EdgeInsets.only(right: 4, left: 4, bottom: 6),
           clipBehavior: Clip.antiAlias, // makes borderRadius clip children

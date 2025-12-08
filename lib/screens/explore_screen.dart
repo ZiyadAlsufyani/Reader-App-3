@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
-// import 'package:reader_app/services/screen_analytics_mixin.dart'; // No longer needed with FirebaseAnalyticsObserver
+import 'package:reader_app/Network/cache/cached_read.dart';
+import 'package:reader_app/Network/cache/read_repository.dart';
+import 'package:reader_app/models/Read.dart';
+import 'package:reader_app/widgets/common/book_card.dart';
+import 'package:reader_app/Network/API/api_service.dart';
+import 'package:reader_app/widgets/mainwidget/book_section.dart';
 
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
@@ -9,20 +14,355 @@ class ExploreScreen extends StatefulWidget {
 }
 
 class _ExploreScreenState extends State<ExploreScreen> {
+  final TextEditingController searchController = TextEditingController();
+  bool isSearchExpanded = false;
+  bool isSearching = false;
+
+  final ReadRepository repository = ReadRepository();
+  String selectedCategory = "";
+
+  Future<List<CachedRead>>? categoryFuture;
+  Future<List<Read>>? searchFuture;
+
+  // Default book sections
+  late final Future<List<CachedRead>> personalGrowth;
+  late final Future<List<CachedRead>> fiction;
+  late final Future<List<CachedRead>> art;
+  late final Future<List<CachedRead>> biography;
+  late final Future<List<CachedRead>> science;
+  late final Future<List<CachedRead>> technology;
+  late final Future<List<CachedRead>> business;
+  late final Future<List<CachedRead>> other;
+  late final Future<List<CachedRead>> education;
+  late final Future<List<CachedRead>> history;
+
   @override
   void initState() {
     super.initState();
-    // Screen tracking now handled automatically by FirebaseAnalyticsObserver
+
+    // Load all categories for default mode
+    fiction = repository.getReadsByCategory("FICTION");
+    art = repository.getReadsByCategory("ART");
+    biography = repository.getReadsByCategory("BIOGRAPHY");
+    education = repository.getReadsByCategory("EDUCATION");
+    science = repository.getReadsByCategory("SCIENCE");
+    personalGrowth = repository.getReadsByCategory("PERSONAL_GROWTH");
+    technology = repository.getReadsByCategory("TECHNOLOGY");
+    business = repository.getReadsByCategory("BUSINESS");
+    other = repository.getReadsByCategory("OTHER");
+    history = repository.getReadsByCategory("HISTORY");
   }
 
+  // ------------------------------------------------
+  //  CATEGORY SELECTION
+  // ------------------------------------------------
+  void selectCategory(String category) {
+    setState(() {
+      selectedCategory = category;
+      isSearching = false;
+
+      categoryFuture = repository.getReadsByCategory(category);
+    });
+  }
+
+  // ------------------------------------------------
+  //  SEARCH TRIGGER
+  // ------------------------------------------------
+  void triggerSearch(String query) {
+    if (query.trim().isEmpty) {
+      setState(() => isSearching = false);
+      return;
+    }
+
+    setState(() {
+      isSearching = true;
+      selectedCategory = "";
+
+      // searchFuture = ApiService.searchReads(query); // TODO replace with correct name
+    });
+  }
+
+  // ------------------------------------------------
+  //  UI BUILD
+  // ------------------------------------------------
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: Text(
-          'Explore Page',
-          style: Theme.of(context).textTheme.headlineMedium,
+    return SafeArea(
+      child: SingleChildScrollView(
+        child: Column(
+          children: [
+            const SizedBox(height: 8),
+
+            //------------------------------------------------------------------
+            // SEARCH BAR AREA (BIGGER BUTTON)
+            //------------------------------------------------------------------
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                width: isSearchExpanded
+                    ? MediaQuery.of(context).size.width * 0.92
+                    : 60,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).cardColor,
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 6,
+                      spreadRadius: 2,
+                    )
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    IconButton(
+                      iconSize: 28,
+                      icon: const Icon(Icons.search),
+                      onPressed: () {
+                        setState(() {
+                          isSearchExpanded = !isSearchExpanded;
+                        });
+                      },
+                    ),
+
+                    // expanded search field
+                    if (isSearchExpanded)
+                      Expanded(
+                        child: TextField(
+                          controller: searchController,
+                          textAlign: TextAlign.right,
+                          decoration: const InputDecoration(
+                            hintText: "ابحث عن كتاب...",
+                            border: InputBorder.none,
+                          ),
+                          onChanged: (value) => triggerSearch(value),
+                        ),
+                      ),
+
+                    // Clear button
+                    if (isSearchExpanded && searchController.text.isNotEmpty)
+                      IconButton(
+                        icon: const Icon(Icons.close),
+                        onPressed: () {
+                          searchController.clear();
+                          triggerSearch("");
+                        },
+                      ),
+                  ],
+                ),
+              ),
+            ),
+
+            //------------------------------------------------------------------
+            // CATEGORY BUTTON ROW
+            //------------------------------------------------------------------
+            SizedBox(
+              height: 50,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                children: [
+                  _categoryButton("FICTION", "خيال"),
+                  _categoryButton("ART", "فن"),
+                  _categoryButton("BIOGRAPHY", "سيرة"),
+                  _categoryButton("EDUCATION", "تعليم"),
+                  _categoryButton("SCIENCE", "علوم"),
+                  _categoryButton("TECHNOLOGY", "تقنية"),
+                  _categoryButton("BUSINESS", "أعمال"),
+                  _categoryButton("PERSONAL_GROWTH", "تطوير الذات"),
+                  _categoryButton("HISTORY", "تاريخ"),
+                  _categoryButton("OTHER", "أخرى"),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            //------------------------------------------------------------------
+            // RESULT AREA (DEFAULT / SEARCH / CATEGORY)
+            //------------------------------------------------------------------
+            if (isSearching)
+              _buildSearchResults(searchFuture)
+            else if (selectedCategory.isNotEmpty)
+              _buildBookSectionResults(categoryFuture)
+            else
+              _buildDefaultSections(),
+
+            const SizedBox(height: 20),
+          ],
         ),
+      ),
+    );
+  }
+
+  // ------------------------------------------------
+  // CATEGORY BUTTON BUILDER
+  // ------------------------------------------------
+  Widget _categoryButton(String key, String label) {
+    return GestureDetector(
+      onTap: () {
+        if (selectedCategory == key) {
+          // User tapped the same category → deselect
+          setState(() {
+            selectedCategory = "";
+            categoryFuture = null;
+          });
+        } else {
+          selectCategory(key);
+        }
+      },
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          color: selectedCategory == key
+              ? Theme.of(context).colorScheme.primary
+              : Theme.of(context).cardColor,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.grey.shade300),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 14,
+            color: selectedCategory == key
+                ? Colors.white
+                : Theme.of(context).textTheme.bodyMedium!.color,
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ------------------------------------------------
+  // RESULT FOR CATEGORY
+  // ------------------------------------------------
+  Widget _buildCategoryResults(Future<List<Read?>>? future) {
+    if (future == null) return const SizedBox();
+
+    return FutureBuilder<List<Read?>>(
+      future: future,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(
+              child: Padding(
+            padding: EdgeInsets.all(20),
+            child: CircularProgressIndicator(),
+          ));
+        }
+
+        final data = snapshot.data ?? [];
+        if (data.isEmpty) {
+          return const Padding(
+            padding: EdgeInsets.all(16),
+            child: Text("لا توجد كتب في هذه الفئة"),
+          );
+        }
+
+        return _gridOfBooks(data.whereType<Read>().toList());
+      },
+    );
+  }
+
+  Widget _buildBookSectionResults(Future<List<CachedRead>>? future) {
+    if (future == null) return const SizedBox();
+
+    return FutureBuilder<List<CachedRead>>(
+      future: future,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(
+              child: Padding(
+            padding: EdgeInsets.all(20),
+            child: CircularProgressIndicator(),
+          ));
+        }
+
+        final data = snapshot.data ?? [];
+        if (data.isEmpty) {
+          return const Padding(
+            padding: EdgeInsets.all(16),
+            child: Text("لا توجد كتب في هذه الفئة"),
+          );
+        }
+
+        return _gridOfBooks(data.whereType<Read>().toList());
+      },
+    );
+  }
+
+  // ------------------------------------------------
+  // SEARCH RESULTS
+  // ------------------------------------------------
+  Widget _buildSearchResults(Future<List<Read>>? future) {
+    if (future == null) return const SizedBox();
+
+    return FutureBuilder<List<Read>>(
+      future: future,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(
+            child: Padding(
+              padding: EdgeInsets.all(20),
+              child: CircularProgressIndicator(),
+            ),
+          );
+        }
+
+        final data = snapshot.data ?? [];
+        if (data.isEmpty) {
+          return const Padding(
+            padding: EdgeInsets.all(16),
+            child: Text("لا توجد نتائج للبحث"),
+          );
+        }
+
+        return _gridOfBooks(data);
+      },
+    );
+  }
+
+  // ------------------------------------------------
+  // DEFAULT MODE → BOOK SECTIONS
+  // ------------------------------------------------
+  Widget _buildDefaultSections() {
+    return Column(
+      children: [
+        BookSection(category: "تطوير الذات", booksFuture: personalGrowth),
+        BookSection(category: "الخيال", booksFuture: fiction),
+        BookSection(category: "الفن", booksFuture: art),
+        BookSection(category: "السيرة الذاتية", booksFuture: biography),
+        BookSection(category: "العلوم", booksFuture: science),
+        BookSection(category: "التكنولوجيا", booksFuture: technology),
+        BookSection(category: "الأعمال", booksFuture: business),
+        BookSection(category: "التعليم", booksFuture: education),
+        BookSection(category: "التاريخ", booksFuture: history),
+        BookSection(category: "أخرى", booksFuture: other),
+      ],
+    );
+  }
+
+  // ------------------------------------------------
+  // BOOK GRID (final Widget used for search/category)
+  // ------------------------------------------------
+  Widget _gridOfBooks(List<Read> books) {
+    return Padding(
+      padding: const EdgeInsets.all(8),
+      child: GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: books.length,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          childAspectRatio: 140 / 240,
+          crossAxisSpacing: 8,
+          mainAxisSpacing: 8,
+        ),
+        itemBuilder: (context, index) {
+          return BookCard(read: books[index]);
+        },
       ),
     );
   }

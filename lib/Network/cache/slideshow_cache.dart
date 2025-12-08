@@ -281,7 +281,7 @@ class SlideshowCaching {
 
       // Collect files
       final entries = await _dir.list(recursive: false).toList();
-      final files = entries.where((e) => e is File).cast<File>().toList();
+      final files = entries.whereType<File>().cast<File>().toList();
 
       // 1) TTL
       for (final f in files) {
@@ -295,8 +295,7 @@ class SlideshowCaching {
       }
 
       final freshEntries = await _dir.list(recursive: false).toList();
-      final freshFiles =
-          freshEntries.where((e) => e is File).cast<File>().toList();
+      final freshFiles = freshEntries.whereType<File>().cast<File>().toList();
 
       // 2) Size cap
       int totalBytes = 0;

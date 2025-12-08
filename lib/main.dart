@@ -145,7 +145,7 @@ class _MyAppState extends State<MyApp> {
       navigatorObservers: [
         if (AnalyticsService().observer != null) AnalyticsService().observer!,
 
-        // 🔵 ADDED — enables didPush/didPop tracking
+        // ADDED — enables didPush/didPop tracking
         routeObserver,
       ],
       // Show loading indicator while checking auth status

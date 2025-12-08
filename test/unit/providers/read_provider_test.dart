@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reader_app/providers/read_provider.dart';
 import 'package:reader_app/models/Read.dart';
-import 'package:amplify_core/amplify_core.dart';
+// import 'package:amplify_core/amplify_core.dart';
 
 void main() {
   group('ReadProvider', () {
@@ -131,7 +131,7 @@ void main() {
       provider.clearRead();
       provider.clearRead();
       provider.clearRead();
-      
+
       expect(provider.read, null);
     });
 

@@ -49,7 +49,7 @@ void main() {
     test('should handle multiple calls to clearUser', () {
       provider.clearUser();
       provider.clearUser();
-      
+
       expect(provider.user, isNull);
     });
 

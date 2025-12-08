@@ -154,20 +154,26 @@ class LoginScreen extends StatelessWidget {
                     borderRadius: 12,
                     onTap: () async {
                       try {
+                        // Capture the provider before any await to avoid using BuildContext across async gaps.
+                        final userProvider =
+                            Provider.of<UserProvider>(context, listen: false);
+
                         await socialSignIn();
-                        if (context.mounted) {
-                          // Load user data after successful Google sign-in
-                          await AnalyticsService().trackLogin('google');
-                          await Provider.of<UserProvider>(context,
-                                  listen: false)
-                              .loadUser();
-                          // Navigate to MainScreen
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) => const MainScreen()),
-                          );
-                        }
+
+                        if (!context.mounted) return;
+
+                        // Load analytics and user data
+                        await AnalyticsService().trackLogin('google');
+                        await userProvider.loadUser();
+
+                        if (!context.mounted) return;
+
+                        // Navigate to MainScreen
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) => const MainScreen()),
+                        );
                       } catch (e) {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(

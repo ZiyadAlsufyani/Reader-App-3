@@ -48,20 +48,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       // App bar with title
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(48),
-        child: AppBar(
-          elevation: 0,
-          centerTitle: true,
-          shape: Border(
-            bottom: BorderSide(
-              color: Theme.of(context).dividerColor,
-              width: .5,
-            ),
-          ),
-          title: const Text(
-            'ومضة',
-          ),
+      appBar: AppBar(
+        centerTitle: true,
+        // shape: Border(
+        //   bottom: BorderSide(
+        //     color: Theme.of(context).dividerColor,
+        //     width: .5,
+        //   ),
+        // ),
+        title: const Text(
+          'ومضة',
         ),
       ),
       // Content area with selection bar and dynamic content
