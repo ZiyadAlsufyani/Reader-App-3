@@ -2,19 +2,30 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:reader_app/providers/user_provider.dart';
 
-class ProfileInfoCard extends StatelessWidget {
+class ProfileInfoCard extends StatefulWidget {
   const ProfileInfoCard({super.key});
+
+  @override
+  State<ProfileInfoCard> createState() => _ProfileInfoCardState();
+}
+
+class _ProfileInfoCardState extends State<ProfileInfoCard> {
+  String createdDate = '';
+
+  @override
+  void initState() {
+    super.initState();
+    final user = context.read<UserProvider>().user;
+    if (user?.createdAt != null) {
+      final DateTime date = user!.createdAt!.getDateTimeInUtc().toLocal();
+      createdDate = "${date.day}/${date.month}/${date.year}";
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final user = context.watch<UserProvider>().user;
     final name = user?.givenName ?? 'مستخدم';
-
-    String createdDate = '';
-    if (user?.createdAt != null) {
-      final DateTime date = user!.createdAt!.getDateTimeInUtc().toLocal();
-      createdDate = "${date.day}/${date.month}/${date.year}";
-    }
 
     return Center(
       child: SizedBox(
