@@ -56,6 +56,13 @@
       "service": "Cognito"
     }
   },
+  "function": {
+    "svgToLottie": {
+      "build": true,
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    }
+  },
   "storage": {
     "wamdhaStorage": {
       "dependsOn": [],

@@ -20,6 +20,9 @@
       },
       "storage": {
         "wamdhaStorage": {}
+      },
+      "function": {
+        "svgToLottie": {}
       }
     }
   },
