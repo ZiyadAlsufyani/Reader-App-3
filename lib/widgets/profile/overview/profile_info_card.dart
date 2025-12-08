@@ -10,15 +10,20 @@ class ProfileInfoCard extends StatefulWidget {
 }
 
 class _ProfileInfoCardState extends State<ProfileInfoCard> {
-  String createdDate = '';
+  late String _createdDate;
 
   @override
   void initState() {
     super.initState();
+    // Access the UserProvider to get the initial user data.
+    // context.read is used here because initState is called before the first build,
+    // and we only need to read the value once.
     final user = context.read<UserProvider>().user;
     if (user?.createdAt != null) {
       final DateTime date = user!.createdAt!.getDateTimeInUtc().toLocal();
-      createdDate = "${date.day}/${date.month}/${date.year}";
+      _createdDate = "${date.day}/${date.month}/${date.year}";
+    } else {
+      _createdDate = 'تاريخ غير معروف'; // Default value if createdAt is null
     }
   }
 
@@ -52,7 +57,7 @@ class _ProfileInfoCardState extends State<ProfileInfoCard> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'قارئ مميز منذ $createdDate',
+                  'قارئ مميز منذ $_createdDate',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 //// THERE ARE NO USERSTATICS IN DATABASE SCHEMA YET

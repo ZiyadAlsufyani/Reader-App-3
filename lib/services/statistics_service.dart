@@ -1,6 +1,8 @@
 import 'package:reader_app/Network/API/api_service.dart';
 import 'package:reader_app/core/user_statistics.dart';
 import 'package:reader_app/models/ModelProvider.dart';
+import 'package:reader_app/services/analytics_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class StatisticsService {
   /// Fetches aggregated statistics for the given user.
@@ -10,16 +12,14 @@ class StatisticsService {
       // 1. Fetch Cloud Data (Source of Truth for Books & Streak)
       final user = await ApiService.getUserById(userId);
       final allProgress = await ApiService.listProgressByUser(userId);
-      
+
       // Calculate finished books from Cloud Data
-      final finishedBooksCount = allProgress
-          .where((p) => p != null && p.isFinished == true)
-          .length;
+      final finishedBooksCount =
+          allProgress.where((p) => p != null && p.isFinished == true).length;
 
       // Calculate saved books
-      final savedBooksCount = allProgress
-          .where((p) => p != null && p.isSaved == true)
-          .length;
+      final savedBooksCount =
+          allProgress.where((p) => p != null && p.isSaved == true).length;
 
       // Get Streak from Cloud Data
       final currentStreak = user?.dailyStreak ?? 0;
@@ -29,39 +29,41 @@ class StatisticsService {
       // Calculate total pages read and collect book IDs
       int totalPages = 0;
       final Set<String> bookIds = {};
-      
+
       for (var progress in allProgress) {
         if (progress != null) {
-           totalPages += progress.lastSlideNumber;
-           bookIds.add(progress.bookId);
+          totalPages += progress.lastSlideNumber;
+          bookIds.add(progress.bookId);
         }
       }
 
       // Calculate total categories
       final Map<BookCategory, int> categoryCounts = {};
-      
+
       // Fetch book details to get categories
       // Fetching individually in parallel
       final futures = bookIds.map((id) => ApiService.getReadById(id));
       final books = await Future.wait(futures);
-      
+
       for (var book in books) {
         if (book != null && book.category != null) {
-          categoryCounts[book.category!] = (categoryCounts[book.category!] ?? 0) + 1;
+          categoryCounts[book.category!] =
+              (categoryCounts[book.category!] ?? 0) + 1;
         }
       }
 
-      final totalBooksWithCategory = categoryCounts.values.fold(0, (sum, count) => sum + count);
+      final totalBooksWithCategory =
+          categoryCounts.values.fold(0, (sum, count) => sum + count);
 
       final List<GenreStat> genreStats = categoryCounts.entries.map((entry) {
         final category = entry.key;
         final count = entry.value;
-        final percentage = totalBooksWithCategory > 0 ? count / totalBooksWithCategory : 0.0;
+        final percentage =
+            totalBooksWithCategory > 0 ? count / totalBooksWithCategory : 0.0;
         return GenreStat(
             name: _getCategoryNameInArabic(category),
             count: count,
-            percentage: percentage
-        );
+            percentage: percentage);
       }).toList();
 
       // Sort descending
@@ -69,7 +71,7 @@ class StatisticsService {
 
       // 2. Fetch Local Data (Source of Truth for Time - for now)
       // Note: Ideally, reading time should also be synced to the Cloud User model.
-      
+
       return UserStatistics(
         totalBooksRead: finishedBooksCount,
         totalReadingTimeSeconds: totalReadingTime,
@@ -89,16 +91,47 @@ class StatisticsService {
 
   static String _getCategoryNameInArabic(BookCategory category) {
     switch (category) {
-      case BookCategory.FICTION: return 'الأدب';
-      case BookCategory.PERSONAL_GROWTH: return 'تطوير الذات';
-      case BookCategory.EDUCATION: return 'التعليم';
-      case BookCategory.HISTORY: return 'التاريخ';
-      case BookCategory.TECHNOLOGY: return 'التقنية';
-      case BookCategory.SCIENCE: return 'العلوم';
-      case BookCategory.ART: return 'الفنون';
-      case BookCategory.BUSINESS: return 'الأعمال';
-      case BookCategory.BIOGRAPHY: return 'السيرة الذاتية';
-      case BookCategory.OTHER: return 'أخرى';
+      case BookCategory.FICTION:
+        return 'الأدب';
+      case BookCategory.PERSONAL_GROWTH:
+        return 'تطوير الذات';
+      case BookCategory.EDUCATION:
+        return 'التعليم';
+      case BookCategory.HISTORY:
+        return 'التاريخ';
+      case BookCategory.TECHNOLOGY:
+        return 'التقنية';
+      case BookCategory.SCIENCE:
+        return 'العلوم';
+      case BookCategory.ART:
+        return 'الفنون';
+      case BookCategory.BUSINESS:
+        return 'الأعمال';
+      case BookCategory.BIOGRAPHY:
+        return 'السيرة الذاتية';
+      case BookCategory.OTHER:
+        return 'أخرى';
     }
+  }
+
+  // --- Local Goal Management (SharedPreferences) ---
+
+  static const String _keyReadingGoal = 'reading_goal_minutes';
+
+  /// Returns the user's daily reading goal in minutes. Default is 5.
+  static Future<int> getReadingGoal() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getInt(_keyReadingGoal) ?? 5;
+  }
+
+  /// Saves the user's daily reading goal in minutes.
+  static Future<void> saveReadingGoal(int minutes) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_keyReadingGoal, minutes);
+  }
+
+  /// Returns the daily reading time in seconds from AnalyticsService
+  static Future<int> getDailyReadingTime() async {
+    return await AnalyticsService().getDailyReadingTime();
   }
 }
