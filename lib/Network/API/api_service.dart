@@ -161,8 +161,8 @@ class ApiService {
         return const [];
       }
 
-      slides.sort(
-          (a, b) => (a?.slideNumber ?? 0).compareTo(b?.slideNumber ?? 0));
+      slides
+          .sort((a, b) => (a?.slideNumber ?? 0).compareTo(b?.slideNumber ?? 0));
 
       return slides;
     } on ApiException catch (e) {
@@ -237,6 +237,90 @@ class ApiService {
     final request = ModelMutations.update(user);
     final response = await Amplify.API.mutate(request: request).response;
     return response.data!;
+  }
+
+  // ------------------------
+  // User Category Operations
+  // ------------------------
+
+  static Future<User?> followCategory(
+      String userId, BookCategory category) async {
+    try {
+      final user = await getUserById(userId);
+      if (user == null) {
+        safePrint('User not found');
+        return null;
+      }
+
+      final currentCategories = user.followedCategories?.toList() ?? [];
+      if (!currentCategories.contains(category)) {
+        currentCategories.add(category);
+
+        final updatedUser = user.copyWith(
+          followedCategories: currentCategories,
+        );
+
+        return await updateUser(updatedUser);
+      }
+      return user;
+    } catch (e) {
+      safePrint('Error following category: $e');
+      return null;
+    }
+  }
+
+  static Future<User?> unfollowCategory(
+      String userId, BookCategory category) async {
+    try {
+      final user = await getUserById(userId);
+      if (user == null) {
+        safePrint('User not found');
+        return null;
+      }
+
+      final currentCategories = user.followedCategories?.toList() ?? [];
+      if (currentCategories.contains(category)) {
+        currentCategories.remove(category);
+
+        final updatedUser = user.copyWith(
+          followedCategories: currentCategories,
+        );
+
+        return await updateUser(updatedUser);
+      }
+      return user;
+    } catch (e) {
+      safePrint('Error unfollowing category: $e');
+      return null;
+    }
+  }
+
+  static Future<List<Read?>> getReadsFromFollowedCategories(
+      String userId) async {
+    try {
+      final user = await getUserById(userId);
+      if (user == null ||
+          user.followedCategories == null ||
+          user.followedCategories!.isEmpty) {
+        return [];
+      }
+
+      final List<Read?> allReads = [];
+
+      // Fetch reads for each followed category
+      final futures = user.followedCategories!
+          .map((category) => getReadsByCategory(category.name));
+      final results = await Future.wait(futures);
+
+      for (var list in results) {
+        allReads.addAll(list);
+      }
+
+      return allReads;
+    } catch (e) {
+      safePrint('Error fetching reads from followed categories: $e');
+      return [];
+    }
   }
 
   // ------------------------
@@ -352,7 +436,7 @@ class ApiService {
           safePrint('Create finished progress failed: ${response.errors}');
           return null;
         }
-        
+
         // Check for achievements
         if (response.data != null) {
           final stats = await StatisticsService.getUserStatistics(userId);
@@ -475,8 +559,7 @@ class ApiService {
   }) async {
     final userIdField = QueryField(fieldName: "userId");
     final basePredicate = userIdField.eq(userId);
-    final predicate =
-        where != null ? basePredicate.and(where) : basePredicate;
+    final predicate = where != null ? basePredicate.and(where) : basePredicate;
     try {
       final request = ModelQueries.list(
         Achievement.classType,
@@ -510,8 +593,7 @@ class ApiService {
   }) async {
     final userIdField = QueryField(fieldName: "userId");
     final basePredicate = userIdField.eq(userId);
-    final predicate =
-        where != null ? basePredicate.and(where) : basePredicate;
+    final predicate = where != null ? basePredicate.and(where) : basePredicate;
     try {
       final request = ModelQueries.list(
         Badge.classType,
