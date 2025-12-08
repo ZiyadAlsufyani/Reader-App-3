@@ -195,7 +195,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen>
                           : Icon(
                               _isSaved ? Icons.bookmark : Icons.bookmark_border,
                               color: _isSaved
-                                  ? Colors.blue
+                                  ? Theme.of(context).primaryColor
                                   : Theme.of(context).iconTheme.color,
                             ),
                       onPressed: _isSaving ? null : _toggleSaveBook,

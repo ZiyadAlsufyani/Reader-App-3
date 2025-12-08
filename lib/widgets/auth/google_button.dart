@@ -38,7 +38,7 @@ class _GoogleButtonState extends State<GoogleButton> {
         borderRadius: BorderRadius.circular(widget.borderRadius),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Theme.of(context).shadowColor.withOpacity(0.1),
             blurRadius: blur,
             offset: const Offset(0, 4),
           ),

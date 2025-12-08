@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:reader_app/services/analytics_service.dart';
-import 'package:reader_app/core/palette.dart';
+
 
 class AnalyticsDashboard extends StatefulWidget {
   const AnalyticsDashboard({super.key});
@@ -65,7 +65,7 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
           child: Text(
             'إحصائياتك في القراءة',
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: BookPalette.ink,
+                  color: Theme.of(context).textTheme.titleLarge?.color,
                   fontWeight: FontWeight.bold,
                 ),
           ),
@@ -86,26 +86,26 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
                 icon: Icons.schedule,
                 title: 'وقت القراءة الإجمالي',
                 value: _formatTime(totalReadingTime),
-                color: BookPalette.forest,
+                color: Theme.of(context).primaryColor,
               ),
               _buildStatCard(
                 icon: Icons.book,
                 title: 'الكتب المقروءة',
                 value: totalBooksRead.toString(),
-                color: BookPalette.leather,
+                color: Theme.of(context).colorScheme.secondary,
               ),
               _buildStatCard(
                 icon: Icons.calendar_today,
                 title: 'أيام الدخول',
                 value: totalLoginDays.toString(),
-                color: BookPalette.gold,
+                color: Theme.of(context).colorScheme.tertiary,
               ),
               _buildStatCard(
                 icon: Icons.trending_up,
                 title: 'النشاط الأخير',
                 value: '${loginDates.length} أيام',
                 subtitle: 'آخر 30 يوم',
-                color: BookPalette.forest,
+                color: Theme.of(context).primaryColor,
               ),
             ],
           ),
@@ -119,9 +119,9 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
             margin: const EdgeInsets.symmetric(horizontal: 16.0),
             padding: const EdgeInsets.all(16.0),
             decoration: BoxDecoration(
-              color: BookPalette.paper.withOpacity(0.5),
+              color: Theme.of(context).cardTheme.color,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: BookPalette.ink.withOpacity(0.1)),
+              border: Border.all(color: Theme.of(context).dividerColor),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -129,12 +129,12 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
                 Row(
                   children: [
                     Icon(Icons.local_fire_department,
-                        color: BookPalette.leather, size: 20),
+                        color: Theme.of(context).colorScheme.secondary, size: 20),
                     const SizedBox(width: 8),
                     Text(
                       'نشاطك الأخير',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: BookPalette.ink,
+                            color: Theme.of(context).textTheme.titleMedium?.color,
                             fontWeight: FontWeight.bold,
                           ),
                     ),
@@ -144,15 +144,15 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
                 Text(
                   'دخلت للتطبيق ${loginDates.length} مرة في آخر 30 يوم',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: BookPalette.ink.withOpacity(0.7),
+                        color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.7),
                       ),
                 ),
                 const SizedBox(height: 8),
                 LinearProgressIndicator(
                   value: loginDates.length / 30,
-                  backgroundColor: BookPalette.ink.withOpacity(0.1),
+                  backgroundColor: Theme.of(context).dividerColor,
                   valueColor:
-                      AlwaysStoppedAnimation<Color>(BookPalette.leather),
+                      AlwaysStoppedAnimation<Color>(Theme.of(context).colorScheme.secondary),
                 ),
               ],
             ),
@@ -171,14 +171,14 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('تم إنشاء التقرير الأسبوعي بنجاح!'),
-                  backgroundColor: BookPalette.forest,
+                  backgroundColor: Theme.of(context).primaryColor,
                 ),
               );
             },
             icon: const Icon(Icons.assessment),
             label: const Text('إنشاء تقرير أسبوعي'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: BookPalette.forest,
+              backgroundColor: Theme.of(context).primaryColor,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 12),
               shape: RoundedRectangleBorder(
@@ -214,27 +214,8 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
             value,
             style: TextStyle(
               fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: color,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 12,
-              color: BookPalette.ink.withOpacity(0.7),
-            ),
-          ),
-          if (subtitle != null) ...[
-            const SizedBox(height: 2),
-            Text(
-              subtitle,
-              textAlign: TextAlign.center,
-              style: TextStyle(
                 fontSize: 10,
-                color: BookPalette.ink.withOpacity(0.5),
+                color: Theme.of(context).textTheme.bodySmall?.color?.withOpacity(0.5),
               ),
             ),
           ],

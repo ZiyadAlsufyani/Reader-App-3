@@ -44,7 +44,7 @@ class _MainScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.only(top: 220),
               child: Material(
                 elevation: 8, // Native shadow (Fast)
-                shadowColor: Colors.black45,
+                shadowColor: Theme.of(context).shadowColor.withOpacity(0.45),
                 color: Theme.of(context).scaffoldBackgroundColor,
                 borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(24),

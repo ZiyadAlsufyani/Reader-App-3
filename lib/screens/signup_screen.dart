@@ -4,7 +4,7 @@ import '../network/auth/signup_form.dart';
 import '../network/auth/auth_service.dart';
 import '../screens/main_screen.dart';
 import '../providers/user_provider.dart';
-import 'package:reader_app/core/palette.dart';
+
 import 'package:reader_app/widgets/auth/google_button.dart';
 
 class SignUpScreen extends StatelessWidget {
@@ -25,12 +25,8 @@ class SignUpScreen extends StatelessWidget {
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [BookPalette.paper, BookPalette.paper2],
-          ),
+        decoration: BoxDecoration(
+          color: Theme.of(context).scaffoldBackgroundColor,
         ),
         child: SafeArea(
           child: SingleChildScrollView(
@@ -47,15 +43,11 @@ class SignUpScreen extends StatelessWidget {
                       width: 56,
                       height: 56,
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [BookPalette.forest, BookPalette.leather],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
+                        color: Theme.of(context).primaryColor,
                         borderRadius: BorderRadius.circular(14),
                         boxShadow: [
                           BoxShadow(
-                            color: BookPalette.forest.withOpacity(0.35),
+                            color: Theme.of(context).primaryColor.withOpacity(0.35),
                             blurRadius: 12,
                             offset: const Offset(0, 5),
                           ),
@@ -76,7 +68,7 @@ class SignUpScreen extends StatelessWidget {
                           style: TextStyle(
                             fontSize: titleSize,
                             fontWeight: FontWeight.bold,
-                            color: BookPalette.ink,
+                            color: Theme.of(context).textTheme.titleMedium!.color,
                             letterSpacing: 1.2,
                             shadows: [
                               Shadow(
@@ -93,7 +85,7 @@ class SignUpScreen extends StatelessWidget {
                           'أنشئ حسابك وابدأ رحلتك في عالم القراءة',
                           style: TextStyle(
                             fontSize: subtitleSize,
-                            color: BookPalette.ink.withOpacity(0.8),
+                            color: Theme.of(context).textTheme.bodyMedium!.color!.withOpacity(0.8),
                             height: 1.3,
                           ),
                           textAlign: TextAlign.right,
@@ -107,7 +99,7 @@ class SignUpScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: Theme.of(context).cardTheme.color,
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: [
                       BoxShadow(
@@ -139,7 +131,7 @@ class SignUpScreen extends StatelessWidget {
             Expanded(
               child: Container(
                 height: 1,
-                color: BookPalette.ink.withOpacity(0.2),
+                color: Theme.of(context).dividerColor,
               ),
             ),
             Padding(
@@ -147,7 +139,7 @@ class SignUpScreen extends StatelessWidget {
               child: Text(
                 'أو',
                 style: TextStyle(
-                  color: BookPalette.ink.withOpacity(0.6),
+                  color: Theme.of(context).textTheme.bodySmall!.color,
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
                 ),
@@ -156,7 +148,7 @@ class SignUpScreen extends StatelessWidget {
             Expanded(
               child: Container(
                 height: 1,
-                color: BookPalette.ink.withOpacity(0.2),
+                color: Theme.of(context).dividerColor,
               ),
             ),
           ],
@@ -195,22 +187,22 @@ class SignUpScreen extends StatelessWidget {
                 },
               ),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildSocialButton(
-                icon: Icons.code,
-                label: 'GitHub',
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF333333), Color(0xFF24292e)],
-                ),
-                onTap: () {
-                  // TODO: Implement GitHub sign up
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('GitHub التسجيل قريباً')),
-                  );
-                },
-              ),
-            ),
+            // const SizedBox(width: 12),
+            // Expanded(
+            //   child: _buildSocialButton(
+            //     icon: Icons.code,
+            //     label: 'GitHub',
+            //     gradient: const LinearGradient(
+            //       colors: [Color(0xFF333333), Color(0xFF24292e)],
+            //     ),
+            //     onTap: () {
+            //       // TODO: Implement GitHub sign up
+            //       ScaffoldMessenger.of(context).showSnackBar(
+            //         const SnackBar(content: Text('GitHub التسجيل قريباً')),
+            //       );
+            //     },
+            //   ),
+            // ),
           ],
         ),
       ],

@@ -98,23 +98,23 @@ class _LoginFormState extends State<LoginForm> {
       labelText: label,
       floatingLabelBehavior: FloatingLabelBehavior.auto,
       filled: true,
-      fillColor: Colors.grey.shade50,
+      fillColor: Theme.of(context).inputDecorationTheme.fillColor,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.grey.shade200),
+        borderSide: Theme.of(context).inputDecorationTheme.enabledBorder?.borderSide ?? BorderSide(color: Colors.grey.shade200),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF667eea), width: 2),
+        borderSide: BorderSide(color: Theme.of(context).primaryColor, width: 2),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFff6b6b), width: 1),
+        borderSide: BorderSide(color: Theme.of(context).colorScheme.error, width: 1),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFff6b6b), width: 2),
+        borderSide: BorderSide(color: Theme.of(context).colorScheme.error, width: 2),
       ),
       labelStyle: TextStyle(
         color: Colors.grey.shade600,
@@ -158,11 +158,11 @@ class _LoginFormState extends State<LoginForm> {
                   ),
                 );
               },
-              child: const Text(
+              child: Text(
                 'نسيت كلمة المرور؟',
                 style: TextStyle(
                   fontSize: 12,
-                  color: Color(0xFF667eea),
+                  color: Theme.of(context).primaryColor,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -175,10 +175,10 @@ class _LoginFormState extends State<LoginForm> {
             child: ElevatedButton(
               onPressed: _isLoading ? null : _submit,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF667eea),
+                backgroundColor: Theme.of(context).elevatedButtonTheme.style?.backgroundColor?.resolve({}) ?? Theme.of(context).primaryColor,
                 foregroundColor: Colors.white,
                 elevation: 8,
-                shadowColor: const Color(0xFF667eea).withOpacity(0.3),
+                shadowColor: Theme.of(context).shadowColor.withOpacity(0.3),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -217,11 +217,11 @@ class _LoginFormState extends State<LoginForm> {
                   context,
                   MaterialPageRoute(builder: (_) => const SignUpScreen()),
                 ),
-                child: const Text(
+                child: Text(
                   'سجل الآن',
                   style: TextStyle(
                     fontSize: 14,
-                    color: Color(0xFF667eea),
+                    color: Theme.of(context).primaryColor,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

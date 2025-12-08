@@ -3,9 +3,9 @@ import 'package:reader_app/screens/login_screen.dart';
 import 'validators.dart';
 import 'package:reader_app/Network/auth/auth_service.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
-import 'package:reader_app/core/palette.dart';
 
-const Color primaryColor = Color(0xFF90323D); // New refined color
+
+
 
 class SignUpForm extends StatefulWidget {
   const SignUpForm({super.key});
@@ -92,7 +92,7 @@ class _SignUpFormState extends State<SignUpForm> {
                 const SnackBar(content: Text('تم تأكيد حسابك بنجاح')),
               );
               Navigator.of(context).pushReplacement(
-                MaterialPageRoute(builder: (context) => const LoginScreen()),
+                MaterialPageRoute(builder: (context) => LoginScreen()),
               );
             }
           }
@@ -183,12 +183,12 @@ class _SignUpFormState extends State<SignUpForm> {
             onPressed: _isLoading ? null : (_agreedToPolicy ? _submit : null),
             style: ElevatedButton.styleFrom(
               backgroundColor:
-                  _agreedToPolicy ? BookPalette.forest : Colors.grey.shade300,
+                  _agreedToPolicy ? Theme.of(context).primaryColor : Theme.of(context).disabledColor,
               foregroundColor:
-                  _agreedToPolicy ? Colors.white : Colors.grey.shade600,
+                  _agreedToPolicy ? Theme.of(context).colorScheme.onPrimary : Theme.of(context).disabledColor.withOpacity(0.6),
               elevation: _agreedToPolicy ? 8 : 0,
               shadowColor: _agreedToPolicy
-                  ? BookPalette.forest.withOpacity(0.3)
+                  ? Theme.of(context).primaryColor.withOpacity(0.3)
                   : Colors.transparent,
             ),
             child: _isLoading
@@ -212,7 +212,7 @@ class _SignUpFormState extends State<SignUpForm> {
               TextButton(
                 onPressed: () => Navigator.pushReplacement(
                   context,
-                  MaterialPageRoute(builder: (_) => const LoginScreen()),
+                  MaterialPageRoute(builder: (_) => LoginScreen()),
                 ),
                 child: Text(
                   'سجل دخول',
