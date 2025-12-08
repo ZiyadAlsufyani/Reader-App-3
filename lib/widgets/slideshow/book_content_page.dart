@@ -157,11 +157,11 @@ class _BookContentPageState extends State<BookContentPage>
               decoration: BoxDecoration(
                 color: cs.surface.withOpacity(0.9),
                 borderRadius: BorderRadius.circular(20),
-                boxShadow: const [
+                boxShadow: [
                   BoxShadow(
-                    color: Color(0x22000000),
+                    color: Theme.of(context).shadowColor.withOpacity(0.13),
                     blurRadius: 12,
-                    offset: Offset(0, 6),
+                    offset: const Offset(0, 6),
                   ),
                 ],
                 border: Border.all(color: cs.primary.withOpacity(0.08)),
@@ -198,11 +198,11 @@ class _BookContentPageState extends State<BookContentPage>
                     margin: const EdgeInsets.only(bottom: 20),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(24),
-                      boxShadow: const [
+                      boxShadow: [
                         BoxShadow(
-                          color: Color(0x33000000),
+                          color: Theme.of(context).shadowColor.withOpacity(0.2),
                           blurRadius: 25,
-                          offset: Offset(0, 12),
+                          offset: const Offset(0, 12),
                         ),
                       ],
                     ),
@@ -285,11 +285,11 @@ class _BookContentPageState extends State<BookContentPage>
                   decoration: BoxDecoration(
                     color: cs.surface,
                     borderRadius: BorderRadius.circular(20),
-                    boxShadow: const [
+                    boxShadow: [
                       BoxShadow(
-                        color: Color(0x1A000000),
+                        color: Theme.of(context).shadowColor.withOpacity(0.1),
                         blurRadius: 8,
-                        offset: Offset(0, 4),
+                        offset: const Offset(0, 4),
                       ),
                     ],
                     border: Border.all(
@@ -299,10 +299,9 @@ class _BookContentPageState extends State<BookContentPage>
                   child: Text(
                     text,
                     textAlign: TextAlign.start,
-                    style: TextStyle(
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: cs.onSurface.withOpacity(0.85),
                       height: 1.45,
-                      fontSize: 14.5,
                     ),
                   ),
                 ),

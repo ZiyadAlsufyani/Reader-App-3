@@ -37,7 +37,7 @@ ThemeData buildLightTheme(double scale) {
       ),
       elevation: 0,
     ),
-    bottomAppBarTheme: BottomAppBarTheme(
+    bottomAppBarTheme: BottomAppBarThemeData(
       color: light.bookBackgroundColor,
       elevation: 0,
       padding: EdgeInsets.zero,
@@ -128,7 +128,7 @@ ThemeData buildLightTheme(double scale) {
         fontSize: 16 * scale,
       ),
     ),
-    cardTheme: CardTheme(
+    cardTheme: CardThemeData(
       color: light.bookBackgroundColor,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
@@ -174,7 +174,7 @@ ThemeData buildDarkTheme(double scale) {
       ),
       elevation: 0,
     ),
-    bottomAppBarTheme: BottomAppBarTheme(
+    bottomAppBarTheme: BottomAppBarThemeData(
       color: dark.bookBackgroundColor,
       elevation: 0,
       padding: EdgeInsets.zero,
@@ -265,7 +265,7 @@ ThemeData buildDarkTheme(double scale) {
         fontSize: 16 * scale,
       ),
     ),
-    cardTheme: CardTheme(
+    cardTheme: CardThemeData(
       color: dark.bookBackgroundColor,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),

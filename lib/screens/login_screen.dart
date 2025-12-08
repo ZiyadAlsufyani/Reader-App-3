@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:reader_app/widgets/auth/login_form.dart';
+import 'package:reader_app/Network/auth/auth_service.dart';
+import 'package:reader_app/screens/main_screen.dart';
+import 'package:reader_app/providers/user_provider.dart';
 import 'package:reader_app/services/analytics_service.dart';
-import '../network/auth/login_form.dart';
-import '../network/auth/auth_service.dart';
-import '../screens/main_screen.dart';
-import '../providers/user_provider.dart';
-import 'package:reader_app/core/palette.dart';
 import 'package:reader_app/widgets/auth/google_button.dart';
 
 class LoginScreen extends StatelessWidget {
@@ -19,12 +18,8 @@ class LoginScreen extends StatelessWidget {
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [BookPalette.paper, BookPalette.paper2],
-          ),
+        decoration: BoxDecoration(
+          color: Theme.of(context).scaffoldBackgroundColor,
         ),
         child: SafeArea(
           child: SingleChildScrollView(
@@ -37,15 +32,11 @@ class LoginScreen extends StatelessWidget {
                   width: 70,
                   height: 70,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [BookPalette.forest, BookPalette.leather],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
+                    color: Theme.of(context).primaryColor,
                     borderRadius: BorderRadius.circular(18),
                     boxShadow: [
                       BoxShadow(
-                        color: BookPalette.forest.withOpacity(0.35),
+                        color: Theme.of(context).primaryColor.withOpacity(0.35),
                         blurRadius: 15,
                         offset: const Offset(0, 6),
                       ),
@@ -64,7 +55,7 @@ class LoginScreen extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
-                    color: BookPalette.ink,
+                    color: Theme.of(context).textTheme.titleMedium!.color,
                     letterSpacing: 1.2,
                     shadows: [
                       Shadow(
@@ -81,7 +72,7 @@ class LoginScreen extends StatelessWidget {
                   'أدخل بياناتك للوصول إلى مكتبتك الرقمية',
                   style: TextStyle(
                     fontSize: 14,
-                    color: BookPalette.ink.withOpacity(0.8),
+                    color: Theme.of(context).textTheme.bodyMedium!.color,
                     height: 1.4,
                   ),
                   textAlign: TextAlign.center,
@@ -91,7 +82,7 @@ class LoginScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(28),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: Theme.of(context).cardTheme.color,
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: [
                       BoxShadow(
@@ -123,7 +114,7 @@ class LoginScreen extends StatelessWidget {
             Expanded(
               child: Container(
                 height: 1,
-                color: BookPalette.ink.withOpacity(0.2),
+                color: Theme.of(context).dividerColor,
               ),
             ),
             Padding(
@@ -131,7 +122,7 @@ class LoginScreen extends StatelessWidget {
               child: Text(
                 'أو',
                 style: TextStyle(
-                  color: Colors.white.withOpacity(0.8),
+                  color: Theme.of(context).textTheme.bodySmall!.color,
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
                 ),
@@ -140,7 +131,7 @@ class LoginScreen extends StatelessWidget {
             Expanded(
               child: Container(
                 height: 1,
-                color: BookPalette.ink.withOpacity(0.2),
+                color: Theme.of(context).dividerColor,
               ),
             ),
           ],
@@ -149,56 +140,42 @@ class LoginScreen extends StatelessWidget {
         Row(
           children: [
             Expanded(
-                child: GoogleButton(
-                    height: 48,
-                    borderRadius: 12,
-                    onTap: () async {
-                      try {
-                        // Capture the provider before any await to avoid using BuildContext across async gaps.
-                        final userProvider =
-                            Provider.of<UserProvider>(context, listen: false);
+              child: GoogleButton(
+                height: 48,
+                borderRadius: 12,
+                onTap: () async {
+                  try {
+                    // Capture the provider before any await to avoid using BuildContext across async gaps.
+                    final userProvider =
+                        Provider.of<UserProvider>(context, listen: false);
 
-                        await socialSignIn();
+                    await socialSignIn();
 
-                        if (!context.mounted) return;
+                    if (!context.mounted) return;
 
-                        // Load analytics and user data
-                        await AnalyticsService().trackLogin('google');
-                        await userProvider.loadUser();
+                    // Load analytics and user data
+                    await AnalyticsService().trackLogin('google');
+                    await userProvider.loadUser();
 
-                        if (!context.mounted) return;
+                    if (!context.mounted) return;
 
-                        // Navigate to MainScreen
-                        Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => const MainScreen()),
-                        );
-                      } catch (e) {
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content:
-                                  Text('خطأ في تسجيل الدخول: ${e.toString()}'),
-                              backgroundColor: Colors.red,
-                            ),
-                          );
-                        }
-                      }
-                    })),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildSocialButton(
-                icon: Icons.code,
-                label: 'GitHub',
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF333333), Color(0xFF24292e)],
-                ),
-                onTap: () {
-                  // TODO: Implement GitHub sign in
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('GitHub تسجيل الدخول قريباً')),
-                  );
+                    // Navigate to MainScreen
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => const MainScreen()),
+                    );
+                  } catch (e) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content:
+                              Text('خطأ في تسجيل الدخول: ${e.toString()}'),
+                          backgroundColor: Colors.red,
+                        ),
+                      );
+                    }
+                  }
                 },
               ),
             ),

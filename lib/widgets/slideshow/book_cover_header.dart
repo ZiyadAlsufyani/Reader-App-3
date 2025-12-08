@@ -99,7 +99,7 @@ class _BookCoverHeaderState extends State<BookCoverHeader> {
                       Icons.star,
                       color: i < (widget.rating?.floor() ?? 0)
                           ? Colors.amber
-                          : Colors.grey[300],
+                          : Theme.of(context).disabledColor,
                       size: 20,
                     ),
                   ),

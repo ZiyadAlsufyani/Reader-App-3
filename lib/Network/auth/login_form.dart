@@ -4,7 +4,7 @@ import 'package:reader_app/screens/main_screen.dart';
 import 'package:reader_app/screens/signup_screen.dart';
 import 'package:reader_app/services/analytics_service.dart';
 import 'validators.dart';
-import 'package:reader_app/core/palette.dart';
+
 import 'auth_service.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:reader_app/providers/user_provider.dart';
@@ -113,15 +113,15 @@ class _LoginFormState extends State<LoginForm> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: BookPalette.forest, width: 2),
+        borderSide: BorderSide(color: Theme.of(context).primaryColor, width: 2),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: BookPalette.error, width: 1),
+        borderSide: BorderSide(color: Theme.of(context).colorScheme.error, width: 1),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: BookPalette.error, width: 2),
+        borderSide: BorderSide(color: Theme.of(context).colorScheme.error, width: 2),
       ),
     );
   }
@@ -171,8 +171,8 @@ class _LoginFormState extends State<LoginForm> {
           ElevatedButton(
             onPressed: _isLoading ? null : _submit,
             style: ElevatedButton.styleFrom(
-              backgroundColor: BookPalette.forest,
-              shadowColor: BookPalette.forest.withOpacity(0.3),
+              backgroundColor: Theme.of(context).primaryColor,
+              shadowColor: Theme.of(context).primaryColor.withOpacity(0.3),
             ),
             child:
                 _isLoading ? CircularProgressIndicator() : Text('تسجيل دخول'),

@@ -36,7 +36,7 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
       if (mounted) {
         Provider.of<UserProvider>(context, listen: false).clearUser();
         await Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (_) => const LoginScreen()),
+          MaterialPageRoute(builder: (_) => LoginScreen()),
           (Route<dynamic> route) => false,
         );
       }
@@ -100,7 +100,7 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
             context,
             icon: Icons.logout,
             label: 'تسجيل الخروج',
-            labelColor: Colors.red,
+            labelColor: Theme.of(context).colorScheme.error,
             onTap: _logout,
             addBorder: false, // last item no border
           ),
