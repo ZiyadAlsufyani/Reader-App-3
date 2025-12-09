@@ -330,16 +330,34 @@ class _ExploreScreenState extends State<ExploreScreen> {
   Widget _buildDefaultSections() {
     return Column(
       children: [
-        BookSection(category: "تطوير الذات", booksFuture: personalGrowth),
-        BookSection(category: "الخيال", booksFuture: fiction),
-        BookSection(category: "الفن", booksFuture: art),
-        BookSection(category: "السيرة الذاتية", booksFuture: biography),
-        BookSection(category: "العلوم", booksFuture: science),
-        BookSection(category: "التكنولوجيا", booksFuture: technology),
-        BookSection(category: "الأعمال", booksFuture: business),
-        BookSection(category: "التعليم", booksFuture: education),
-        BookSection(category: "التاريخ", booksFuture: history),
-        BookSection(category: "أخرى", booksFuture: other),
+        BookSection(
+            category: "تطوير الذات",
+            categoryKey: "PERSONAL_GROWTH",
+            booksFuture: personalGrowth),
+        BookSection(
+            category: "الخيال", categoryKey: "FICTION", booksFuture: fiction),
+        BookSection(category: "الفن", categoryKey: "ART", booksFuture: art),
+        BookSection(
+            category: "السيرة الذاتية",
+            categoryKey: "BIOGRAPHY",
+            booksFuture: biography),
+        BookSection(
+            category: "العلوم", categoryKey: "SCIENCE", booksFuture: science),
+        BookSection(
+            category: "التكنولوجيا",
+            categoryKey: "TECHNOLOGY",
+            booksFuture: technology),
+        BookSection(
+            category: "الأعمال",
+            categoryKey: "BUSINESS",
+            booksFuture: business),
+        BookSection(
+            category: "التعليم",
+            categoryKey: "EDUCATION",
+            booksFuture: education),
+        BookSection(
+            category: "التاريخ", categoryKey: "HISTORY", booksFuture: history),
+        BookSection(category: "أخرى", categoryKey: "OTHER", booksFuture: other),
       ],
     );
   }

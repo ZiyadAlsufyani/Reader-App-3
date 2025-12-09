@@ -1,17 +1,42 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:reader_app/Network/cache/cached_read.dart';
+import 'package:reader_app/models/ModelProvider.dart'; // For BookCategory
 import 'package:reader_app/models/Read.dart';
+import 'package:reader_app/providers/user_provider.dart';
 import 'package:reader_app/widgets/common/book_card.dart';
+import 'package:amplify_flutter/amplify_flutter.dart';
 
 class BookSection extends StatelessWidget {
-  final String category;
+  final String category; // Display name
+  final String categoryKey; // Enum key (e.g. "PERSONAL_GROWTH")
   final Future<List<CachedRead>> booksFuture;
 
-  const BookSection(
-      {super.key, required this.category, required this.booksFuture});
+  const BookSection({
+    super.key,
+    required this.category,
+    required this.categoryKey,
+    required this.booksFuture,
+  });
 
   @override
   Widget build(BuildContext context) {
+    // 1. Resolve the enum from the string key safely
+    BookCategory bookCategory;
+    try {
+      bookCategory = BookCategory.values.firstWhere(
+        (e) => e.name == categoryKey,
+        orElse: () => BookCategory.OTHER,
+      );
+    } catch (e) {
+      bookCategory = BookCategory.OTHER;
+    }
+
+    // 2. Watch UserProvider
+    final userProvider = Provider.of<UserProvider>(context);
+    final isFollowing =
+        userProvider.user?.followedCategories?.contains(bookCategory) ?? false;
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Column(
@@ -26,11 +51,20 @@ class BookSection extends StatelessWidget {
                 Text(category, style: Theme.of(context).textTheme.titleMedium),
                 TextButton(
                   onPressed: () {
-                    //TODO: Navigate to full list of books for current tab (ex: books_hot)
-                    // Navigator.push();
+                    if (isFollowing) {
+                      userProvider.unfollowCategory(bookCategory);
+                    } else {
+                      userProvider.followCategory(bookCategory);
+                    }
                   },
-                  child: Text('عرض الكل >',
-                      style: Theme.of(context).textTheme.bodySmall),
+                  child: Text(
+                    isFollowing ? 'إلغاء المتابعة' : 'متابعة',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: !isFollowing
+                              ? Theme.of(context).primaryColor
+                              : null,
+                        ),
+                  ),
                 ),
               ],
             ),

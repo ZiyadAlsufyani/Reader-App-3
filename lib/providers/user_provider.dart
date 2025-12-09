@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
+import 'package:reader_app/models/BookCategory.dart';
 import 'package:reader_app/services/analytics_service.dart';
 import '../models/User.dart';
 import '../Network/API/api_service.dart';
@@ -33,8 +34,7 @@ class UserProvider extends ChangeNotifier {
 
         await AnalyticsService().identifyUser(
           userId,
-          email: _user!
-              .email, 
+          email: _user!.email,
           name: _user!.givenName,
         );
       }
@@ -73,7 +73,8 @@ class UserProvider extends ChangeNotifier {
 
       // Calculate longest streak
       final currentLongest = user.longestStreak ?? 0;
-      final newLongestStreak = newStreak > currentLongest ? newStreak : currentLongest;
+      final newLongestStreak =
+          newStreak > currentLongest ? newStreak : currentLongest;
 
       // Update user with new streak and lastActive time
       final updatedUser = user.copyWith(
@@ -118,6 +119,35 @@ class UserProvider extends ChangeNotifier {
     } catch (e) {
       safePrint('Error updating user data: $e');
       rethrow;
+    }
+  }
+
+  Future<void> followCategory(BookCategory category) async {
+    if (_user == null) return;
+
+    try {
+      final updatedUser = await ApiService.followCategory(_user!.id, category);
+      if (updatedUser != null) {
+        _user = updatedUser;
+        notifyListeners();
+      }
+    } catch (e) {
+      safePrint('Error in UserProvider followCategory: $e');
+    }
+  }
+
+  Future<void> unfollowCategory(BookCategory category) async {
+    if (_user == null) return;
+
+    try {
+      final updatedUser =
+          await ApiService.unfollowCategory(_user!.id, category);
+      if (updatedUser != null) {
+        _user = updatedUser;
+        notifyListeners();
+      }
+    } catch (e) {
+      safePrint('Error in UserProvider unfollowCategory: $e');
     }
   }
 

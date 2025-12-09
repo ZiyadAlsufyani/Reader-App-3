@@ -37,7 +37,7 @@ ThemeData buildLightTheme(double scale) {
       ),
       elevation: 0,
     ),
-    bottomAppBarTheme: BottomAppBarThemeData(
+    bottomAppBarTheme: BottomAppBarTheme(
       color: light.bookBackgroundColor,
       elevation: 0,
       padding: EdgeInsets.zero,
@@ -174,7 +174,7 @@ ThemeData buildDarkTheme(double scale) {
       ),
       elevation: 0,
     ),
-    bottomAppBarTheme: BottomAppBarThemeData(
+    bottomAppBarTheme: BottomAppBarTheme(
       color: dark.bookBackgroundColor,
       elevation: 0,
       padding: EdgeInsets.zero,
