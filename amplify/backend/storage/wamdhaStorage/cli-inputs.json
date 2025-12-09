@@ -2,13 +2,15 @@
   "resourceName": "wamdhaStorage",
   "policyUUID": "afaeab44",
   "bucketName": "wamdha-app-storage",
-  "storageAccess": "auth",
-  "guestAccess": [],
+  "storageAccess": "authAndGuest",
+  "guestAccess": [
+    "READ"
+  ],
   "authAccess": [
     "CREATE_AND_UPDATE",
     "READ",
     "DELETE"
   ],
-  "triggerFunction": "NONE",
+  "triggerFunction": "svgToLottie",
   "groupAccess": {}
 }

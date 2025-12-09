@@ -7,16 +7,11 @@ import sys
 import random
 from typing import Iterable, List, Sequence
 
-# Attempt to import lottie, handling potential missing deps if layer not present (for debug)
-try:
-    from lottie import Point, objects
-    from lottie.exporters import exporters
-    from lottie.importers import importers
-    from lottie.utils.stripper import float_strip
-    from lottie.utils.animation import spring_pull
-except ImportError as e:
-    print(f"Error importing lottie: {e}")
-    # We continue so we can at least log the event if lottie fails
+from lottie import Point, objects
+from lottie.exporters import exporters
+from lottie.importers import importers
+from lottie.utils.stripper import float_strip
+from lottie.utils.animation import spring_pull
 
 s3 = boto3.client('s3')
 
@@ -47,7 +42,7 @@ def to_point(value):
 
 def gather_targets(anim: objects.animation.Animation) -> List[objects.Group]:
     collected: List[objects.Group] = []
-    def recurse_shapes(shapes: Iterable[objects.base.Base]):
+    def recurse_shapes(shapes: Iterable[objects.LottieObject]):
         for shape in shapes:
             if isinstance(shape, objects.Group) and hasattr(shape, "transform"):
                 collected.append(shape)
