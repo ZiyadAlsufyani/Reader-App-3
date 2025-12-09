@@ -20,6 +20,12 @@
       },
       "storage": {
         "wamdhaStorage": {}
+      },
+      "function": {
+        "svgToLottie": {
+          "deploymentBucketName": "amplify-wamdha-dev-f2def-deployment",
+          "s3Key": "amplify-builds/svgToLottie-5370686e694c586e3248-build.zip"
+        }
       }
     }
   },

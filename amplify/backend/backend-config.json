@@ -56,9 +56,44 @@
       "service": "Cognito"
     }
   },
+  "function": {
+    "svgToLottie": {
+      "build": true,
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    }
+  },
+  "parameters": {
+    "AMPLIFY_function_svgToLottie_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "svgToLottie"
+        }
+      ]
+    },
+    "AMPLIFY_function_svgToLottie_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "svgToLottie"
+        }
+      ]
+    }
+  },
   "storage": {
     "wamdhaStorage": {
-      "dependsOn": [],
+      "dependsOn": [
+        {
+          "attributes": [
+            "Name",
+            "Arn",
+            "LambdaExecutionRole"
+          ],
+          "category": "function",
+          "resourceName": "svgToLottie"
+        }
+      ],
       "providerPlugin": "awscloudformation",
       "service": "S3"
     }
