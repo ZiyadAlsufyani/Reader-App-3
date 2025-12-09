@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:reader_app/Network/cache/cached_read.dart';
 import 'package:reader_app/Network/cache/read_repository.dart';
 import 'package:reader_app/models/Read.dart';
+import 'package:reader_app/models/BookCategory.dart';
 import 'package:reader_app/widgets/common/book_card.dart';
 import 'package:reader_app/Network/API/api_service.dart';
 import 'package:reader_app/widgets/mainwidget/book_section.dart';
@@ -159,20 +160,20 @@ class _ExploreScreenState extends State<ExploreScreen> {
             // CATEGORY BUTTON ROW
             //------------------------------------------------------------------
             SizedBox(
-              height: 50,
+              height: 65,
               child: ListView(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: const EdgeInsets.all(8),
                 children: [
-                  _categoryButton("FICTION", "خيال"),
-                  _categoryButton("ART", "فن"),
-                  _categoryButton("BIOGRAPHY", "سيرة"),
-                  _categoryButton("EDUCATION", "تعليم"),
-                  _categoryButton("SCIENCE", "علوم"),
-                  _categoryButton("TECHNOLOGY", "تقنية"),
-                  _categoryButton("BUSINESS", "أعمال"),
                   _categoryButton("PERSONAL_GROWTH", "تطوير الذات"),
                   _categoryButton("HISTORY", "تاريخ"),
+                  _categoryButton("TECHNOLOGY", "تقنية"),
+                  _categoryButton("BIOGRAPHY", "سيرة"),
+                  _categoryButton("SCIENCE", "علوم"),
+                  _categoryButton("EDUCATION", "تعليم"),
+                  _categoryButton("FICTION", "خيال"),
+                  _categoryButton("ART", "فن"),
+                  _categoryButton("BUSINESS", "أعمال"),
                   _categoryButton("OTHER", "أخرى"),
                 ],
               ),
@@ -213,23 +214,21 @@ class _ExploreScreenState extends State<ExploreScreen> {
           selectCategory(key);
         }
       },
-      child: Container(
+      child: Card(
+        elevation: selectedCategory == key ? 1 : 4,
         margin: const EdgeInsets.symmetric(horizontal: 5),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        decoration: BoxDecoration(
-          color: selectedCategory == key
-              ? Theme.of(context).colorScheme.primary
-              : Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.grey.shade300),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 14,
-            color: selectedCategory == key
-                ? Colors.white
-                : Theme.of(context).textTheme.bodyMedium!.color,
+        child: Center(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              color: selectedCategory == key
+                  ? Theme.of(context).colorScheme.primary
+                  : Theme.of(context).cardColor,
+            ),
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
           ),
         ),
       ),
@@ -284,11 +283,33 @@ class _ExploreScreenState extends State<ExploreScreen> {
         if (data.isEmpty) {
           return const Padding(
             padding: EdgeInsets.all(16),
-            child: Text("لا توجد كتب في هذه الفئة"),
+            child: Center(child: Text("لا توجد كتب في هذه الفئة")),
           );
         }
 
-        return _gridOfBooks(data.whereType<Read>().toList());
+        // Convert CachedRead -> Read
+        final List<Read> reads = data.map((cached) {
+          BookCategory? catEnum;
+          try {
+            if (cached.category != null) {
+              catEnum = BookCategory.values.firstWhere(
+                (e) => e.name == cached.category,
+                orElse: () => BookCategory.OTHER,
+              );
+            }
+          } catch (_) {}
+
+          return Read(
+            id: cached.id,
+            title: cached.title,
+            description: cached.description,
+            thumbnailUrl: cached.thumbnailUrl,
+            authorName: cached.authorName,
+            category: catEnum,
+          );
+        }).toList();
+
+        return Center(child: _gridOfBooks(reads));
       },
     );
   }
@@ -335,14 +356,20 @@ class _ExploreScreenState extends State<ExploreScreen> {
             categoryKey: "PERSONAL_GROWTH",
             booksFuture: personalGrowth),
         BookSection(
+            category: "التاريخ", categoryKey: "HISTORY", booksFuture: history),
+        BookSection(
+            category: "العلوم", categoryKey: "SCIENCE", booksFuture: science),
+        BookSection(
             category: "الخيال", categoryKey: "FICTION", booksFuture: fiction),
+        BookSection(
+            category: "التعليم",
+            categoryKey: "EDUCATION",
+            booksFuture: education),
         BookSection(category: "الفن", categoryKey: "ART", booksFuture: art),
         BookSection(
             category: "السيرة الذاتية",
             categoryKey: "BIOGRAPHY",
             booksFuture: biography),
-        BookSection(
-            category: "العلوم", categoryKey: "SCIENCE", booksFuture: science),
         BookSection(
             category: "التكنولوجيا",
             categoryKey: "TECHNOLOGY",
@@ -351,12 +378,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
             category: "الأعمال",
             categoryKey: "BUSINESS",
             booksFuture: business),
-        BookSection(
-            category: "التعليم",
-            categoryKey: "EDUCATION",
-            booksFuture: education),
-        BookSection(
-            category: "التاريخ", categoryKey: "HISTORY", booksFuture: history),
         BookSection(category: "أخرى", categoryKey: "OTHER", booksFuture: other),
       ],
     );
