@@ -149,6 +149,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen>
             readSlides: readSlides,
             readTitle: widget.read.title,
             bookId: widget.read.id,
+            initialPage: _lastReadPage ?? 0,
           ),
         ),
       );

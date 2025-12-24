@@ -1,4 +1,3 @@
-
 // import 'dart:async';
 
 // import 'package:amplify_flutter/amplify_flutter.dart';
@@ -198,6 +197,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:provider/provider.dart';
 
+import 'package:reader_app/Network/API/api_service.dart';
 import 'package:reader_app/models/Slide.dart';
 import 'package:reader_app/providers/read_progress_provider.dart';
 import 'package:reader_app/providers/user_provider.dart';
@@ -209,6 +209,7 @@ class BookContentScreen extends StatefulWidget {
     required this.readSlides,
     required this.readTitle,
     required this.bookId,
+    this.initialPage = 0,
   });
 
   final List<Slide?> readSlides;
@@ -216,18 +217,20 @@ class BookContentScreen extends StatefulWidget {
   final String bookId;
 
   @override
+  @override
   State<BookContentScreen> createState() => _BookContentScreenState();
+
+  final int initialPage;
 }
 
 class _BookContentScreenState extends State<BookContentScreen> {
-  late final PageController _pageController =
-      PageController(viewportFraction: 0.98);
+  late final PageController _pageController;
 
-  final ValueNotifier<int> _currentIndex = ValueNotifier<int>(0);
+  late final ValueNotifier<int> _currentIndex;
   final ValueNotifier<bool> _settled = ValueNotifier<bool>(true);
 
   Timer? _prefetchDebounce;
-  
+
   // Tracking reading time
   DateTime? _startTime;
   UserProvider? _userProvider;
@@ -238,8 +241,27 @@ class _BookContentScreenState extends State<BookContentScreen> {
   void initState() {
     super.initState();
     _startTime = DateTime.now();
+
+    // Initialize current index and page controller with initial page
+    _currentIndex = ValueNotifier<int>(widget.initialPage);
+    _pageController =
+        PageController(viewportFraction: 0.98, initialPage: widget.initialPage);
+
+    // IMPORTANT: Set the current book in the provider so progress saving works
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _precacheAround(context, 0);
+      if (mounted) {
+        context
+            .read<ReadProgressProvider>()
+            .setCurrentBook(widget.bookId, widget.readTitle);
+        // Also ensure the provider knows the current page immediately
+        if (widget.initialPage > 0) {
+          context.read<ReadProgressProvider>().updatePage(widget.initialPage);
+        }
+        context
+            .read<ReadProgressProvider>()
+            .setTotalPages(widget.readSlides.length);
+      }
+      _precacheAround(context, widget.initialPage);
     });
   }
 
@@ -366,6 +388,66 @@ class _BookContentScreenState extends State<BookContentScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(widget.readTitle)),
+      floatingActionButton: ValueListenableBuilder<int>(
+        valueListenable: _currentIndex,
+        builder: (_, index, __) {
+          final isLastPage = index == widget.readSlides.length - 1;
+          if (!isLastPage) return const SizedBox.shrink();
+
+          return Container(
+            margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () async {
+                final user = context.read<UserProvider>().user;
+                if (user == null) return;
+
+                // Show loading dialog
+                showDialog(
+                  context: context,
+                  barrierDismissible: false,
+                  builder: (context) => const Center(
+                    child: CircularProgressIndicator(),
+                  ),
+                );
+
+                // Call API to mark as finished
+                await context
+                    .read<ReadProgressProvider>()
+                    .saveProgressImmediate();
+
+                // We use the direct API call here as requested
+                // Ideally this should be in a provider
+                // ignore: use_build_context_synchronously
+                final result = await ApiService.markBookAsFinished(
+                  user.id,
+                  widget.bookId,
+                  index, // current page is the last page
+                );
+
+                // ignore: use_build_context_synchronously
+                Navigator.pop(context); // Dismiss loading
+
+                if (result != null) {
+                  // ignore: use_build_context_synchronously
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('تم إنهاء الكتاب بنجاح!')),
+                  );
+                  // ignore: use_build_context_synchronously
+                  Navigator.pop(context); // Go back to previous screen
+                } else {
+                  // ignore: use_build_context_synchronously
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('حدث خطأ أثناء إنهاء الكتاب')),
+                  );
+                }
+              },
+              label: const Text('إنهاء الكتاب'),
+              icon: const Icon(Icons.check_circle),
+            ),
+          );
+        },
+      ),
       body: NotificationListener<ScrollNotification>(
         onNotification: (n) {
           if (n is ScrollStartNotification) _settled.value = false;

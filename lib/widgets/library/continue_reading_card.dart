@@ -43,6 +43,8 @@ class _LibraryContinueReadingCardState
     }
 
     final progress = await ApiService.getLastReadProgress(user.id);
+    if (!mounted) return;
+
     if (progress == null) {
       setState(() => _isLoading = false);
       return;
@@ -146,6 +148,7 @@ class _LibraryContinueReadingCardState
                           readSlides: _lastRead!.slides ?? [],
                           readTitle: _lastRead!.title,
                           bookId: _lastRead!.id,
+                          initialPage: _progress!.lastSlideNumber,
                         ),
                       ),
                     );
