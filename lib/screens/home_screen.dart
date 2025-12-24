@@ -122,13 +122,21 @@ class _MainScreenState extends State<HomeScreen> {
                               )
                             else
                               // List of followed categories
-                              ...followedCategories.map((category) {
-                                return BookSection(
-                                  category: _categoryTranslations[category] ??
-                                      category.toString().split('.').last,
-                                  categoryKey:
-                                      category.toString().split('.').last,
-                                  booksFuture: _getBufferedFuture(category),
+                              ...followedCategories
+                                  .asMap()
+                                  .entries
+                                  .map((entry) {
+                                int index = entry.key;
+                                BookCategory category = entry.value;
+                                return _StaggeredBookSection(
+                                  index: index,
+                                  child: BookSection(
+                                    category: _categoryTranslations[category] ??
+                                        category.toString().split('.').last,
+                                    categoryKey:
+                                        category.toString().split('.').last,
+                                    booksFuture: _getBufferedFuture(category),
+                                  ),
                                 );
                               }),
 
@@ -150,4 +158,58 @@ class _MainScreenState extends State<HomeScreen> {
   double get kSafeAreaHeight =>
       MediaQuery.of(context).padding.top +
       MediaQuery.of(context).padding.bottom;
+}
+
+class _StaggeredBookSection extends StatefulWidget {
+  final int index;
+  final Widget child;
+
+  const _StaggeredBookSection({required this.index, required this.child});
+
+  @override
+  State<_StaggeredBookSection> createState() => _StaggeredBookSectionState();
+}
+
+class _StaggeredBookSectionState extends State<_StaggeredBookSection>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _opacity;
+  late Animation<Offset> _slide;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 500));
+    _opacity = Tween(begin: 0.0, end: 1.0)
+        .animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+    _slide = Tween(begin: const Offset(0, 0.1), end: Offset.zero)
+        .animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+
+    if (!mounted) return;
+
+    // Simple staggered delay
+    Future.delayed(Duration(milliseconds: widget.index * 100), () {
+      if (mounted) _controller.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Respect user setting for reduced motion
+    if (MediaQuery.of(context).disableAnimations) {
+      return widget.child;
+    }
+
+    return FadeTransition(
+      opacity: _opacity,
+      child: SlideTransition(position: _slide, child: widget.child),
+    );
+  }
 }

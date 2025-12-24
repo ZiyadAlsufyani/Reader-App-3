@@ -37,35 +37,49 @@ class CustomBottomAppBar extends StatelessWidget {
 
   Widget _iconButton(
       BuildContext context, IconData icon, int index, String label) {
+    final isSelected = selectedIndex == index;
+    final targetColor = isSelected
+        ? Theme.of(context).iconTheme.color
+        : Theme.of(context).textTheme.bodyMedium?.color;
+
     return Expanded(
       child: InkWell(
         onTap: () => (index != selectedIndex) ? onTabSelected(index) : null,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              size: 36,
-              shadows: [
-                Shadow(
-                  color: const Color.fromARGB(50, 0, 0, 0),
-                  offset: Offset(0, 2),
-                  blurRadius: 8,
-                )
-              ],
-              color: selectedIndex == index
-                  ? Theme.of(context).iconTheme.color
-                  : Theme.of(context).textTheme.bodyMedium?.color,
+            TweenAnimationBuilder<Color?>(
+              duration: const Duration(milliseconds: 200),
+              tween: ColorTween(end: targetColor),
+              builder: (context, color, child) {
+                return AnimatedScale(
+                  scale: isSelected ? 1.2 : 1.0,
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeInOut,
+                  child: Icon(
+                    icon,
+                    size: 36,
+                    color: color,
+                    shadows: const [
+                      Shadow(
+                        color: Color.fromARGB(50, 0, 0, 0),
+                        offset: Offset(0, 2),
+                        blurRadius: 8,
+                      )
+                    ],
+                  ),
+                );
+              },
             ),
             const SizedBox(height: 4),
-            Text(
-              label,
+            AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 200),
               style: TextStyle(
                 fontSize: 13,
-                color: selectedIndex == index
-                    ? Theme.of(context).iconTheme.color
-                    : Theme.of(context).textTheme.bodyMedium?.color,
+                color: targetColor,
+                fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
               ),
+              child: Text(label),
             ),
           ],
         ),

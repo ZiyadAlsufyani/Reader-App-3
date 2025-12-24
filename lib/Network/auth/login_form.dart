@@ -21,10 +21,25 @@ class _LoginFormState extends State<LoginForm> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _emailFocus = FocusNode();
+  final _passwordFocus = FocusNode();
   bool _isLoading = false;
 
   @override
+  void initState() {
+    super.initState();
+    _emailFocus.addListener(_onFocusChange);
+    _passwordFocus.addListener(_onFocusChange);
+  }
+
+  void _onFocusChange() {
+    setState(() {});
+  }
+
+  @override
   void dispose() {
+    _emailFocus.dispose();
+    _passwordFocus.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -117,11 +132,13 @@ class _LoginFormState extends State<LoginForm> {
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Theme.of(context).colorScheme.error, width: 1),
+        borderSide:
+            BorderSide(color: Theme.of(context).colorScheme.error, width: 1),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Theme.of(context).colorScheme.error, width: 2),
+        borderSide:
+            BorderSide(color: Theme.of(context).colorScheme.error, width: 2),
       ),
     );
   }
@@ -132,22 +149,22 @@ class _LoginFormState extends State<LoginForm> {
       key: _formKey,
       child: Column(
         children: [
-          TextFormField(
+          _buildAnimatedField(
             controller: _emailController,
-            textAlign: TextAlign.right,
-            keyboardType: TextInputType.emailAddress,
-            decoration: _inputDecoration('البريد الإلكتروني'),
+            label: 'البريد الإلكتروني',
+            icon: Icons.email_outlined,
+            focusNode: _emailFocus,
             validator: validateLoginEmail,
-            style: const TextStyle(fontSize: 15),
+            keyboardType: TextInputType.emailAddress,
           ),
           const SizedBox(height: 18),
-          TextFormField(
+          _buildAnimatedField(
             controller: _passwordController,
-            textAlign: TextAlign.right,
-            obscureText: true,
-            decoration: _inputDecoration('كلمة المرور'),
+            label: 'كلمة المرور',
+            icon: Icons.lock_outline,
+            focusNode: _passwordFocus,
             validator: validateLoginPassword,
-            style: const TextStyle(fontSize: 15),
+            obscureText: true,
           ),
           const SizedBox(height: 8),
           Align(
@@ -168,15 +185,7 @@ class _LoginFormState extends State<LoginForm> {
             ),
           ),
           const SizedBox(height: 24),
-          ElevatedButton(
-            onPressed: _isLoading ? null : _submit,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Theme.of(context).primaryColor,
-              shadowColor: Theme.of(context).primaryColor.withOpacity(0.3),
-            ),
-            child:
-                _isLoading ? CircularProgressIndicator() : Text('تسجيل دخول'),
-          ),
+          _buildAnimatedButton(),
           const SizedBox(height: 18),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -200,6 +209,91 @@ class _LoginFormState extends State<LoginForm> {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildAnimatedField({
+    required TextEditingController controller,
+    required String label,
+    required IconData icon,
+    required FocusNode focusNode,
+    required String? Function(String?) validator,
+    bool obscureText = false,
+    TextInputType? keyboardType,
+  }) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      decoration: BoxDecoration(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: focusNode.hasFocus
+            ? [
+                BoxShadow(
+                  color: Theme.of(context).primaryColor.withOpacity(0.25),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                )
+              ]
+            : [],
+      ),
+      child: TextFormField(
+        controller: controller,
+        focusNode: focusNode,
+        textAlign: TextAlign.right,
+        obscureText: obscureText,
+        keyboardType: keyboardType,
+        decoration: _inputDecoration(label),
+        validator: validator,
+        style: const TextStyle(fontSize: 15),
+      ),
+    );
+  }
+
+  Widget _buildAnimatedButton() {
+    return Center(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeInOut,
+        width: _isLoading ? 50 : 300,
+        height: 50,
+        decoration: BoxDecoration(
+          color: Theme.of(context).primaryColor,
+          borderRadius: BorderRadius.circular(_isLoading ? 25 : 12),
+          boxShadow: [
+            BoxShadow(
+              color: Theme.of(context).primaryColor.withOpacity(0.3),
+              blurRadius: 10,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: _isLoading ? null : _submit,
+            borderRadius: BorderRadius.circular(_isLoading ? 25 : 12),
+            child: Center(
+              child: _isLoading
+                  ? const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : const Text(
+                      'تسجيل دخول',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+            ),
+          ),
+        ),
       ),
     );
   }

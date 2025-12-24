@@ -5,6 +5,8 @@ import 'package:hive/hive.dart';
 import 'package:reader_app/Network/cache/cached_read.dart';
 import 'package:reader_app/models/Read.dart';
 import 'package:reader_app/screens/book_details_screen.dart';
+import 'package:reader_app/widgets/common/bouncing_button.dart';
+import 'package:reader_app/widgets/common/shimmer_loading.dart';
 
 class BookCard extends StatefulWidget {
   final Read read;
@@ -72,7 +74,7 @@ class _BookCardState extends State<BookCard> {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return BouncingButton(
       onTap: () {
         Navigator.push(
           context,
@@ -100,7 +102,10 @@ class _BookCardState extends State<BookCard> {
                         fit: BoxFit.cover,
                       )
                     : const Center(
-                        child: Icon(Icons.image, size: 40),
+                        child: ShimmerLoading(
+                          width: double.infinity,
+                          height: 180,
+                        ),
                       ),
               ),
 
